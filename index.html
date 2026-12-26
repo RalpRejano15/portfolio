@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Lawrenz Rejano, Executive Assistant for marketing and operations support, based in the Philippines.">
+<title>Lawrenz Rejano | Executive Assistant</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Karla:wght@400;600;700&display=swap">
+<style>
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* layout: sticky header, video hero with arched portrait, latte editorial sections, two espresso bands, big footer */
+:root{--latte:#eee3d3;--oat:#e3d2bb;--espresso:#2a1a11;--walnut:#5b3b27;--caramel:#d59a5f;--ink:#3a271b;--soft:#6e5645;--foam:#f7efe3;--rule:#cbb59a;color-scheme:light}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px)}
+body{background:var(--latte);color:var(--ink);font:17px/1.65 Karla,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--espresso);z-index:10}
+h1,h2,h3,.serif{font-family:Newsreader,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+em{color:#94592a}.hero em,.band em{color:var(--caramel)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--caramel);outline-offset:3px}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.in{max-width:1080px;margin:0 auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--espresso);color:var(--foam)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;padding-block:12px}
+.brand{display:flex;gap:12px;align-items:center;margin-right:auto;text-decoration:none}
+.mono{width:40px;height:46px;border:1px solid var(--caramel);border-radius:20px 20px 3px 3px;display:grid;place-items:center;font:italic 20px Newsreader,serif}
+.brand b{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:13px}.brand small{color:var(--rule)}
+header nav{display:flex;gap:20px;flex-wrap:wrap;font-size:15px}header nav a{text-decoration:none}header nav a:hover{color:var(--caramel)}
+#fill{height:3px;background:var(--caramel);width:0}
+.hero{position:relative;overflow:hidden;background:var(--espresso);color:var(--foam)}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(30,18,10,.88),rgba(30,18,10,.45))}
+.hero .in{position:relative;display:grid;grid-template-columns:1.35fr 1fr;gap:48px;align-items:center;padding-block:72px}
+h1{font-size:clamp(2.6rem,6.4vw,4.6rem)}h1 em{display:block}
+.btn{font:700 15px Karla,sans-serif;border:1px solid var(--caramel);border-radius:99px;padding:11px 22px;background:transparent;color:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.solid,.btn[aria-pressed=true]{background:var(--caramel);color:var(--espresso)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+figure{margin:0 auto;width:100%;max-width:340px;text-align:center}
+.arch{aspect-ratio:4/5;border-radius:999px 999px 10px 10px;border:1px solid var(--caramel);padding:10px}
+.arch div{height:100%;grid-template-rows:100%;border-radius:999px 999px 6px 6px;overflow:hidden;background:var(--walnut);display:grid;align-items:end}
+.arch img,.arch svg{width:100%;height:100%;object-fit:cover}
+figcaption{margin:12px 0}
+section{padding-block:84px}
+h2{font-size:clamp(2rem,4vw,2.9rem);margin-bottom:24px}
+.two{display:grid;grid-template-columns:1fr 1.2fr;gap:56px}
+.two>*,.hero .in>*{min-width:0}
+.menu{list-style:none;margin:0;padding:0}
+.menu li{margin-bottom:24px}.menu .top{display:flex;align-items:baseline;gap:10px;font:1.45rem Newsreader,serif}
+.menu .top i{flex:1;border-bottom:2px dotted var(--rule)}.menu .top span:last-child{font:600 14px Karla,sans-serif;color:var(--walnut)}
+.menu p{margin:2px 0;color:var(--soft)}
+.band{background:var(--espresso);color:var(--foam)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-top:28px}
+.card{font:inherit;color:var(--ink);text-align:left;background:var(--foam);border:0;border-radius:6px;padding:12px 12px 18px;cursor:pointer;transition:transform .2s}
+.card:hover{transform:rotate(-1.2deg) translateY(-6px)}
+.art{height:150px;border-radius:3px;background:var(--c);color:var(--foam);display:grid;place-items:center;font:italic 3.4rem Newsreader,serif}
+.art{width:100%;object-fit:cover;object-position:top}#di{display:block;width:100%;max-height:55vh;object-fit:contain;margin-bottom:16px}
+dialog.wide{width:min(720px,92vw);max-width:92vw}#dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+#dg button{padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;cursor:pointer;background:#fff}#dg img{display:block;width:100%;aspect-ratio:1;object-fit:cover}#back{margin-bottom:16px}
+#df{width:100%;height:62vh;border:1px solid var(--rule);border-radius:8px}
+.facts h3{margin-top:22px}.facts h3:first-child{margin-top:0}
+.card h3{margin:14px 6px 0;font-size:1.5rem}.card p{margin:2px 6px 0;color:var(--soft);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border-top:1px solid var(--rule)}
+.steps div{padding:24px 24px 0 0}.steps b{font:italic 1.1rem Newsreader,serif;color:var(--walnut)}.steps h3{font-size:1.7rem;margin:6px 0}.steps p{margin:0;color:var(--soft)}
+.about{background:var(--oat)}
+.facts{border-left:2px solid var(--caramel);padding-left:20px}
+.center{text-align:center}.center .row{justify-content:center}
+footer{background:var(--espresso);color:var(--foam);padding-top:64px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px}
+footer a{display:block;text-decoration:none;color:var(--rule)}footer a:hover{color:var(--caramel)}
+.big{font:italic clamp(3rem,13vw,9rem)/1.1 Newsreader,serif;color:var(--walnut);text-align:center;margin-top:40px;filter:brightness(1.5)}
+.base{border-top:1px solid var(--walnut);padding-block:18px;justify-content:space-between;font-size:14px}
+dialog{background:var(--foam);color:var(--ink);border:0;border-radius:12px;max-width:min(440px,90vw);padding:28px}
+dialog::backdrop{background:rgba(20,10,5,.75)}
+@media(max-width:760px){.hero .in,.two{grid-template-columns:1fr}.two{gap:24px}header{position:static}header .brand small{display:none}
+header nav{order:3;width:100%;justify-content:space-between}header nav a{padding-block:8px}
+video{object-position:70% center}.shade{background:rgba(30,18,10,.66)}
+.hero .in{gap:36px;padding-block:44px;text-align:center}.hero .row{justify-content:center}figure{max-width:250px}
+section{padding-block:56px}.menu .top{flex-wrap:wrap}.base{justify-content:center}}
+.hero{display:flex;min-height:max(580px,calc(100vh - 80px))}.hero>.pad{display:flex;flex:1;position:static}
+.shade{background:linear-gradient(90deg,#2a1a11 0%,#2a1a11 22%,rgba(42,26,17,.88) 40%,rgba(42,26,17,.4) 60%,rgba(42,26,17,.05) 100%)}
+video{object-position:73.4% center}
+.hero .in{width:100%;display:flex;align-items:center;position:static}.copy{position:relative;z-index:2;max-width:600px}
+.me{position:absolute;bottom:0;left:73.4%;transform:translateX(-50%);height:min(86%,52vw);max-width:none;z-index:1;filter:drop-shadow(0 8px 28px rgba(20,10,4,.6))}
+@media(min-width:761px) and (max-width:1000px){h1{font-size:2.7rem}.copy{max-width:46%}.me{height:min(80%,50vw)}}
+@media(max-width:760px){.hero{flex-direction:column;min-height:0}.hero>.pad{flex:none}.hero .in{padding-block:44px 8px}.copy{max-width:none}
+video{object-position:80% center}.shade{background:linear-gradient(180deg,#2a1a11 0%,rgba(42,26,17,.82) 45%,rgba(42,26,17,.25) 100%)}
+.me{position:relative;left:auto;transform:none;display:block;margin:0 auto;height:auto;width:min(84%,360px)}}
+.hero{display:block;min-height:0}.hero>.pad{display:block;position:relative}
+.hero .in{display:block;position:relative;padding-block:72px}.heroimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 68%}
+.copy{max-width:600px}
+.abt{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:start}.abt>*{min-width:0}
+.photo{margin:0;max-width:none}.photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:170px 170px 14px 14px;box-shadow:14px 14px 0 var(--caramel)}
+.photo figcaption{margin:32px 0 0;background:var(--latte);border-radius:12px;padding:14px 18px;text-align:center}.photo figcaption b{display:block;font:400 1.5rem Newsreader,serif}
+.jobs{list-style:none;margin:8px 0 0;padding:0 0 0 22px;border-left:2px solid var(--caramel)}.jobs li{position:relative;margin-bottom:18px}.jobs li::before{content:"";position:absolute;left:-29px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--walnut)}.jobs b{display:block;font:400 1.3rem Newsreader,serif}.jobs span{color:var(--soft);font-size:15px}
+.abt h3{margin:30px 0 12px;font-size:1.6rem}.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.chips li{background:var(--latte);border:1px solid var(--rule);border-radius:99px;padding:5px 14px;font-size:14px}
+@media(max-width:760px){.hero .in{padding-block:52px}.abt{grid-template-columns:minmax(0,1fr);gap:32px}.photo{width:100%;max-width:300px;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+@media(max-width:700px){.hero .shade{background:rgba(43,26,18,.74)}}
+.hero{display:flex!important;flex-direction:column;justify-content:center;min-height:calc(100vh - 76px);min-height:calc(100svh - 76px)}.hero .pad{box-sizing:border-box;width:100%;flex:1;display:flex!important;flex-direction:column;justify-content:center;padding-block:40px}@media(max-width:700px){.hero{min-height:calc(100vh - 124px);min-height:calc(100svh - 124px)}.heroimg{object-position:64% 50%!important}}
+</style>
+</head>
+<body>
+
+<header><div class="pad"><div class="in">
+  <a class="brand" href="#home"><span class="mono">LR</span><span><b>Lawrenz Rejano</b><small>Executive Assistant · Marketing · Operations</small></span></a>
+  <nav aria-label="Main"><a href="#services">Menu</a><a href="#work">Work</a><a href="#process">Process</a><a href="#about">About</a></nav>
+  <a class="btn solid" href="#contact">Say hello</a>
+</div></div><div id="fill"></div></header>
+
+<div class="hero" id="home">
+  <img class="heroimg" src="hero.jpg" alt="Cup of tea on a wooden sill beside a rainy window">
+  <div class="shade"></div>
+  <div class="pad"><div class="in">
+    <div class="copy">
+      <h1>Less Chaos. Faster Decisions. <em>Work That Gets Done.</em></h1>
+      <p>I'm Lawrenz. I help busy leaders win back time by guarding their calendars and inboxes, building systems and turning loose requests into finished work.</p>
+      <div class="row"><a class="btn solid" href="#work">See my work</a><a class="btn" href="https://calendly.com/rlrejano/discovery-call" target="_blank" rel="noopener">Book a discovery call</a></div>
+    </div>
+  </div></div>
+</div>
+
+<section class="pad" id="services"><div class="in two">
+  <div><h2>Today's <em>Menu</em></h2><p>Pick what your business needs. Order one thing or the whole table.</p></div>
+  <ul class="menu">
+    <li><div class="top"><span>Executive Support</span><i></i><span>house favorite</span></div><p>Calendar, inbox, meetings and travel, with a trusted gatekeeper in front of them.</p></li>
+    <li><div class="top"><span>Operations &amp; Projects</span><i></i><span>made to order</span></div><p>Deliverable tracking, reports, SOPs, hiring and onboarding.</p></li>
+    <li><div class="top"><span>Systems &amp; Automation</span><i></i><span>slow brewed</span></div><p>AI and automated workflows that remove repeat work, plus CRM care.</p></li>
+    <li><div class="top"><span>Marketing Support</span><i></i><span>fresh daily</span></div><p>Content writing, proofreading and scheduling, marketing graphics and campaign dashboards.</p></li>
+    <li><div class="top"><span>Books &amp; Billing</span><i></i><span>on the side</span></div><p>Invoicing, bookkeeping, payables and receivables.</p></li>
+  </ul>
+</div></section>
+
+<section class="pad band" id="work"><div class="in">
+  <h2>Pinned to the <em>Corkboard</em></h2>
+  <div class="row" id="filters"></div>
+  <div class="shelf" id="shelf"></div>
+</div></section>
+
+<section class="pad" id="process"><div class="in">
+  <h2>How I Work, <em>Steeped Well</em></h2>
+  <div class="steps">
+    <div><b>First, the leaves</b><h3>Listen</h3><p>I learn your priorities, your calendar and where things keep getting stuck.</p></div>
+    <div><b>Then, the steep</b><h3>Organize</h3><p>I set up the systems, routines and trackers that bring order to the work.</p></div>
+    <div><b>Last, the pour</b><h3>Deliver</h3><p>I run the day to day, follow through and keep improving how it flows.</p></div>
+  </div>
+</div></section>
+
+<section class="pad about" id="about"><div class="in abt">
+  <figure class="photo"><img src="portrait.jpg" alt="Portrait of Lawrenz Rejano"><figcaption><b>Lawrenz Rejano</b>Based in the Philippines<br>Fuelled by a good cup of tea</figcaption></figure>
+  <div><h2>A Little <em>About Me</em></h2><p>I came to operations by way of healthcare. Working on pharmacy claims taught me to prioritize, document carefully and stay calm when things move fast.</p><p>Since then I've led a team of 22 agents and supported a CEO as Executive Assistant. I've also covered for a Production Lead, running daily operations and keeping projects on schedule. I like being the person who brings structure to chaos.</p>
+  <h3>Where I've Worked</h3><ul class="jobs"><li><b>Executive Assistant to CEO</b><span>ATHENA · July 2025 to July 2026</span></li><li><b>Interim Team Point of Contact</b><span>ResultsCX · January to July 2025</span></li><li><b>Pharmacy Claims Specialist</b><span>ResultsCX · July 2024 to July 2025</span></li></ul>
+  <h3>Toolbox</h3><ul class="chips"><li>Asana</li><li>Notion</li><li>Google Workspace</li><li>Microsoft 365</li><li>HubSpot</li><li>GoHighLevel</li><li>QuickBooks</li><li>Zapier</li><li>Meta Ads Manager</li><li>Google Analytics</li><li>ChatGPT</li><li>Claude</li></ul>
+  <h3>Credentials</h3><ul class="chips"><li>EF SET English C2 Proficient (2025)</li><li>HIPAA Certified (2024)</li></ul></div>
+</div></section>
+
+<section class="pad center" id="contact"><div class="in">
+  <h2>Pull Up a Chair. <em>Let's Talk.</em></h2>
+  <p>Tell me what's on your plate, and I'll help you sort it out over a good cup of tea.</p>
+  <div class="row"><a class="btn solid" href="https://calendly.com/rlrejano/discovery-call" target="_blank" rel="noopener">Book a discovery call</a><a class="btn" href="https://wa.me/639652813334?text=Hi%20Lawrenz%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20chat." target="_blank" rel="noopener">Chat on WhatsApp</a><button class="btn" id="copy">Copy email</button><a class="btn" href="https://www.linkedin.com/in/lawrenzrejano/" target="_blank" rel="noopener">Connect on LinkedIn</a></div>
+</div></section>
+
+<footer><div class="pad"><div class="in">
+  <div class="cols">
+    <div><h3>Lawrenz Rejano</h3><p>Executive support, marketing and operations, handled with care.</p></div>
+    <div><b>Wander</b><a href="#services">Menu</a><a href="#work">Work</a><a href="#process">Process</a><a href="#about">About</a></div>
+    <div><b>Find me</b><p style="margin:0;color:var(--rule)">rlrejano@gmail.com</p><a href="https://wa.me/639652813334?text=Hi%20Lawrenz%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20chat." target="_blank" rel="noopener">WhatsApp ↗</a><a href="https://calendly.com/rlrejano/discovery-call" target="_blank" rel="noopener">Book a discovery call ↗</a><a href="https://www.linkedin.com/in/lawrenzrejano/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+  </div>
+  <div class="big" aria-hidden="true">stay cozy</div>
+  <div class="row base"><span>© 2026 Lawrenz Rejano</span><a href="#home">Back to top ↑</a></div>
+</div></div></footer>
+
+<dialog id="d"><h2 id="dt"></h2><p id="dp"></p><img id="di" alt=""><button class="btn" id="back" type="button">← Back</button><div id="dg"></div><div id="dw" hidden><iframe id="df"></iframe><p><a class="btn" id="dfl" target="_blank" rel="noopener">Open full screen ↗</a></p></div><p><a class="btn solid" id="dl" target="_blank" rel="noopener">Visit the website ↗</a></p><form method="dialog" id="cf"><button class="btn">Close</button></form></dialog>
+
+<script>
+const G=[["m-listing.jpg", "Alder Lane Listing Spotlight"], ["m-consult.jpg", "Consultation Invite"], ["m-checklist.jpg", "Homebuyer Checklist"], ["m-guide.jpg", "First-Time Homebuyer Guide Cover"], ["m-market.jpg", "Sacramento Market Update"], ["m-walk.jpg", "Property Walkthrough Cover"], ["m-qa.jpg", "Real Estate Q&A"], ["m-brand.jpg", "Brand Identity"], ["m-tips.jpg", "Home Selling Tips"], ["listing.jpg", "\"Just Sold\" Listing Post"]];
+const G2=[["dash-executive.jpg", "Executive Week", "dash-executive.html"], ["dash-marketing.jpg", "Marketing Performance", "dash-marketing.html"], ["dash-operations.jpg", "Operations Tracker", "dash-operations.html"], ["dashboard.jpg", "Social Media Dashboard (screenshot)"]];
+const GA=[["auto-inbox.jpg", "Urgent Email Triage", "auto-inbox.html"], ["auto-leads.jpg", "Lead Capture and Follow-Up", "auto-leads.html"], ["auto-invoice.jpg", "Invoice Intake", "auto-invoice.html"], ["auto-reminders.jpg", "Overdue Invoice Reminders", "auto-reminders.html"]];
+const GS=[["sop-onboarding.jpg", "New Hire Onboarding", "sop-onboarding.html"], ["sop-content.jpg", "Content Publishing", "sop-content.html"], ["sop-billing.jpg", "Invoicing and Collections", "sop-billing.html"], ["sop-claims.jpg", "Pharmacy Claim Resolution", "sop-claims.html"], ["sop-hipaa.jpg", "HIPAA-Conscious Documentation", "sop-hipaa.html"]];
+const GE=[["exec-inbox.jpg", "Inbox Command Center", "exec-inbox.html"], ["exec-calendar.jpg", "Calendar Design", "exec-calendar.html"], ["exec-travel.jpg", "Travel Itinerary", "exec-travel.html"], ["exec-brief.jpg", "Meeting Brief", "exec-brief.html"], ["exec-report.jpg", "Weekly Executive Report", "exec-report.html"], ["exec-actions.jpg", "Action and Decision Log", "exec-actions.html"], ["exec-comms.jpg", "Email and Client Communication", "exec-comms.html"], ["exec-project.jpg", "Project Plan and Risk Log", "exec-project.html"]];
+const GC=[["cal-reset.jpg", "Before and After", "cal-reset.html"], ["cal-requests.jpg", "Meeting Request Triage", "cal-requests.html"], ["cal-audit.jpg", "Weekly Time Audit", "cal-audit.html"]];
+const GR=[["re-pipeline.jpg", "Lead Follow-Up Pipeline", "re-pipeline.html"], ["re-listing.jpg", "Listing Launch Checklist", "re-listing.html"], ["re-timeline.jpg", "Transaction Timeline", "re-timeline.html"], ["re-cma.jpg", "Market Analysis Summary", "re-cma.html"]];
+const GB=[["fin-invoice.jpg", "Sample Invoice", "fin-invoice.html"], ["fin-expenses.jpg", "Expense Tracker", "fin-expenses.html"], ["fin-receivable.jpg", "Accounts Receivable", "fin-receivable.html"], ["fin-summary.jpg", "Monthly Income and Expense Summary", "fin-summary.html"]];
+const P=[
+ ['Executive Toolkit','Executive','#8a5a3b','Inbox, travel, meeting, reporting, communication and project samples. Tap one to open it.','toolkit.jpg','',GE],
+ ['Books and Billing','Finance','#3f6b52','Sample invoice, expense tracker, receivables list and monthly summary.','books.jpg','',GB],
+ ['Real Estate Support','Real Estate','#4d6b3c','Lead follow-up, listing launch, transaction timeline and market analysis samples.','realestate.jpg','',GR],
+ ['Calendar Management','Executive','#8a5a3b','I restructured an executive calendar and reduced conflicts, saving 5 to 8 hours of executive time each week.','calendar.jpg','',GC],
+ ['Workflow Automations','Operations','#5f5a62','Sample automation designs for inbox, leads, invoices and payment reminders. Tap one to read it.','automations.jpg','',GA],
+ ['SOP Library','Operations','#6f7650','Sample procedures for onboarding, publishing, invoicing and healthcare. Tap one to read it.','sops.jpg','',GS],
+ ['Marketing Materials','Marketing','#a8673f','Sample social posts, lead magnets and brand graphics for real estate. Tap one to see it larger.','marketing.jpg','',G],
+ ['Dashboards','Operations','#94604a','Interactive sample dashboards for executive, marketing and operations work. Tap one to open it.','dashboards.jpg','',G2],
+ ['Property Listing Website','Websites','#8c6a45','Sample website for Reyes Home Group, with property details, photo gallery, open house information and a blog link.','website.jpg','https://real-estate-website-9fa1f6.netlify.app']];
+const $=id=>document.getElementById(id);
+function pick(src,alt){const i=$('di');i.hidden=!src;if(src){i.src=src;i.alt=alt}else i.removeAttribute('src')}
+function frame(page,title){const w=$('dw');w.hidden=!page;if(page){$('df').src=page;$('df').title=title;$('dfl').href=page}else $('df').removeAttribute('src')}
+function gallery(n,m,g){
+  $('d').classList.toggle('wide',!!g);$('back').hidden=true;$('cf').hidden=false;$('dg').hidden=!g;$('dg').replaceChildren();
+  frame('');pick(g?'':m,n);if(!g)return;
+  g.forEach(([src,alt,page])=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<img src="${src}" alt="">`;b.setAttribute('aria-label',alt);b.title=alt;
+    b.onclick=()=>{if(page)frame(page,alt);else pick(src,alt);$('dg').hidden=true;$('back').hidden=false;$('cf').hidden=true};$('dg').append(b)});
+  $('back').onclick=()=>{pick('');frame('');$('dg').hidden=false;$('back').hidden=true;$('cf').hidden=false};
+}
+function show(f){
+  $('shelf').replaceChildren(...P.filter(p=>f==='All'||p[1]===f).map(([n,t,c,d,m,u,g])=>{
+    const b=document.createElement('button');b.className='card';
+    b.innerHTML=`${m?`<img class="art" src="${m}" alt="">`:`<div class="art" style="--c:${c}">${n[0]}</div>`}<h3>${n}</h3><p>${t}</p>`;
+    b.onclick=()=>{$('dt').textContent=n;$('dp').textContent=d;const l=$('dl');l.hidden=!u;if(u)l.href=u;gallery(n,m,g);$('d').showModal()};return b}));
+  [...$('filters').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===f));
+}
+['All','Executive','Operations','Marketing','Real Estate','Finance','Websites'].forEach(f=>{const b=document.createElement('button');b.className='btn';b.textContent=f;b.onclick=()=>show(f);$('filters').append(b)});
+show('All');
+const out=e=>{const r=$('d').getBoundingClientRect();return e.target===$('d')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+let downOut=false;$('d').addEventListener('pointerdown',e=>downOut=out(e));
+$('d').addEventListener('click',e=>{if(downOut&&out(e))$('d').close()});
+addEventListener('scroll',()=>{const h=document.documentElement;$('fill').style.width=100*h.scrollTop/(h.scrollHeight-h.clientHeight||1)+'%'},{passive:true});
+$('copy').onclick=async e=>{try{await navigator.clipboard.writeText('rlrejano@gmail.com');e.target.textContent='Copied'}catch{e.target.textContent='Select the address above to copy'}};
+</script>
+</body>
+</html>
