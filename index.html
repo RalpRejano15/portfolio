@@ -105,6 +105,12 @@ video{object-position:80% center}.shade{background:linear-gradient(180deg,#2a1a1
 .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:0 40px;align-items:start}
 .split>*{min-width:0}
 @media(min-width:1150px){.split{grid-template-columns:minmax(300px,1fr) minmax(0,1.15fr)}}@media(min-width:1000px){.abt{align-items:stretch;grid-template-columns:360px minmax(0,1fr)}.photo{display:flex;flex-direction:column;padding-right:14px}.photo img{flex:1;height:0;min-height:450px;aspect-ratio:auto}}
+#botbtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--caramel);color:var(--espresso);border:2px solid var(--espresso);border-radius:99px;padding:12px 20px;font:700 15px Karla,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(20,10,4,.35)}
+#bot{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:40;width:min(340px,calc(100vw - 32px));max-height:min(520px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--foam);color:var(--ink);border:1px solid var(--rule);border-radius:18px;overflow:hidden;box-shadow:0 14px 40px rgba(20,10,4,.4)}
+#bot .bh{display:flex;justify-content:space-between;align-items:center;background:var(--espresso);color:var(--foam);padding:10px 14px}#bot .bh button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer;padding:4px 8px}
+#botlog{overflow-y:auto;padding:10px 14px;min-height:80px;flex:1;font-size:14px}#botlog p{margin:0 0 8px;background:var(--latte);border-radius:12px;padding:8px 12px;width:fit-content;max-width:92%}#botlog p.u{margin-left:auto;background:var(--walnut);color:var(--foam)}#botlog a{color:inherit;font-weight:700}
+#botq{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--rule)}#botq button{font:600 13px Karla,sans-serif;border:1px solid var(--walnut);background:none;color:var(--walnut);border-radius:99px;padding:6px 11px;cursor:pointer}
+footer{padding-bottom:64px}
 </style>
 </head>
 <body>
@@ -188,7 +194,9 @@ const GE=[["exec-inbox.jpg", "Inbox Command Center", "exec-inbox.html"], ["exec-
 const GC=[["cal-reset.jpg", "Before and After", "cal-reset.html"], ["cal-requests.jpg", "Meeting Request Triage", "cal-requests.html"], ["cal-audit.jpg", "Weekly Time Audit", "cal-audit.html"]];
 const GR=[["re-pipeline.jpg", "Lead Follow-Up Pipeline", "re-pipeline.html"], ["re-listing.jpg", "Listing Launch Checklist", "re-listing.html"], ["re-timeline.jpg", "Transaction Timeline", "re-timeline.html"], ["re-cma.jpg", "Market Analysis Summary", "re-cma.html"]];
 const GB=[["fin-invoice.jpg", "Sample Invoice", "fin-invoice.html"], ["fin-expenses.jpg", "Expense Tracker", "fin-expenses.html"], ["fin-receivable.jpg", "Accounts Receivable", "fin-receivable.html"], ["fin-summary.jpg", "Monthly Income and Expense Summary", "fin-summary.html"]];
+const GAI=[["ai-triage.jpg","Inbox Triage Assistant","ai-triage.html"],["ai-leads.jpg","Lead Qualifier Bot","ai-leads.html"],["ai-meeting.jpg","Meeting Assistant","ai-meeting.html"]];
 const P=[
+ ['AI Projects','AI','#2f5f5a','Interactive demos for inbox triage, lead qualifying and meeting follow-up. Tap one to try it.','ai.jpg','',GAI],
  ['Executive Toolkit','Executive','#8a5a3b','Inbox, travel, meeting, reporting, communication and project samples. Tap one to open it.','toolkit.jpg','',GE],
  ['Books and Billing','Finance','#3f6b52','Sample invoice, expense tracker, receivables list and monthly summary.','books.jpg','',GB],
  ['Real Estate Support','Real Estate','#4d6b3c','Lead follow-up, listing launch, transaction timeline and market analysis samples.','realestate.jpg','',GR],
@@ -215,13 +223,28 @@ function show(f){
     b.onclick=()=>{$('dt').textContent=n;$('dp').textContent=d;const l=$('dl');l.hidden=!u;if(u)l.href=u;gallery(n,m,g);$('d').showModal()};return b}));
   [...$('filters').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===f));
 }
-['All','Executive','Operations','Marketing','Real Estate','Finance','Websites'].forEach(f=>{const b=document.createElement('button');b.className='btn';b.textContent=f;b.onclick=()=>show(f);$('filters').append(b)});
+['All','Executive','Operations','Marketing','Real Estate','Finance','AI','Websites'].forEach(f=>{const b=document.createElement('button');b.className='btn';b.textContent=f;b.onclick=()=>show(f);$('filters').append(b)});
 show('All');
 const out=e=>{const r=$('d').getBoundingClientRect();return e.target===$('d')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
 let downOut=false;$('d').addEventListener('pointerdown',e=>downOut=out(e));
 $('d').addEventListener('click',e=>{if(downOut&&out(e))$('d').close()});
 addEventListener('scroll',()=>{const h=document.documentElement;$('fill').style.width=100*h.scrollTop/(h.scrollHeight-h.clientHeight||1)+'%'},{passive:true});
 
+</script>
+<button id="botbtn" type="button" aria-expanded="false" aria-controls="bot">Ask me</button>
+<div id="bot" role="dialog" aria-label="Quick answers about my work" hidden><div class="bh"><b>Quick Answers</b><button type="button" id="botx" aria-label="Close">✕</button></div><div id="botlog" aria-live="polite"><p>Hi! Tap a question below.</p></div><div id="botq"></div></div>
+<script>
+(()=>{const $=i=>document.getElementById(i),bot=$('bot'),btn=$('botbtn');
+const L=(h,t)=>`<a href="${h}" target="_blank" rel="noopener">${t} ↗</a>`,cal=L('https://calendly.com/rlrejano/discovery-call','Book a discovery call'),wa=L('https://wa.me/639652813334?text=Hi%20Lawrenz%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20chat.','WhatsApp');
+const QA=[['What can you help with?','Executive support, calendar and inbox management, marketing, operations, workflows and SOPs. The work folders show samples.'],
+['What tools do you use?','Asana, Notion, Google Workspace, Microsoft 365, HubSpot, GoHighLevel, QuickBooks, Zapier, Meta Ads Manager, Google Analytics, ChatGPT and Claude.'],
+['What is your background?','I came from pharmacy claims, then led a team and supported a CEO as Executive Assistant. I am based in the Philippines.'],
+['How do we start?',cal+' or message me on '+wa+'.'],
+['Something else','Send me your question on '+wa+'.']];
+const set=o=>{bot.hidden=!o;btn.setAttribute('aria-expanded',o);if(!o)btn.focus()};
+btn.onclick=()=>set(bot.hidden);$('botx').onclick=()=>set(false);
+bot.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
+QA.forEach(([q,a])=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{const l=$('botlog');const u=document.createElement('p');u.className='u';u.textContent=q;const r=document.createElement('p');r.innerHTML=a;l.append(u,r);l.scrollTop=u.offsetTop-l.offsetTop};$('botq').append(b)})})();
 </script>
 </body>
 </html>
