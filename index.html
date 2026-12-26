@@ -96,6 +96,15 @@ video{object-position:80% center}.shade{background:linear-gradient(180deg,#2a1a1
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
 @media(max-width:700px){.hero .shade{background:rgba(43,26,18,.74)}}
 .hero{display:flex!important;flex-direction:column;justify-content:center;min-height:calc(100vh - 76px);min-height:calc(100svh - 76px)}.hero .pad{box-sizing:border-box;width:100%;flex:1;display:flex!important;flex-direction:column;justify-content:center;padding-block:40px}@media(max-width:700px){.hero{min-height:calc(100vh - 124px);min-height:calc(100svh - 124px)}.heroimg{object-position:64% 50%!important}}
+.about{padding-block:56px}
+.jobs{border-left:0;padding-left:30px}
+.jobs li{padding:2px 0}.jobs li:last-child{margin-bottom:0}
+.jobs li::before{left:-30px;top:50%;transform:translateY(-50%);z-index:1}
+.jobs li::after{content:"";position:absolute;left:-25px;width:2px;top:0;bottom:-18px;background:var(--caramel)}
+.jobs li:first-child::after{top:50%}.jobs li:last-child::after{bottom:50%}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:0 40px;align-items:start}
+.split>*{min-width:0}
+@media(min-width:1000px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.abt{align-items:stretch;grid-template-columns:360px minmax(0,1fr)}.photo{display:flex;flex-direction:column;padding-right:14px}.photo img{flex:1;height:0;min-height:450px;aspect-ratio:auto}}
 </style>
 </head>
 <body>
@@ -147,15 +156,15 @@ video{object-position:80% center}.shade{background:linear-gradient(180deg,#2a1a1
 <section class="pad about" id="about"><div class="in abt">
   <figure class="photo"><img src="portrait.jpg" alt="Portrait of Lawrenz Rejano"><figcaption><b>Lawrenz Rejano</b>Based in the Philippines<br>Fuelled by a good cup of tea</figcaption></figure>
   <div><h2>A Little <em>About Me</em></h2><p>I came to operations by way of healthcare. Working on pharmacy claims taught me to prioritize, document carefully and stay calm when things move fast.</p><p>Since then I've led a team of 22 agents and supported a CEO as Executive Assistant. I've also covered for a Production Lead, running daily operations and keeping projects on schedule. I like being the person who brings structure to chaos.</p>
-  <h3>Where I've Worked</h3><ul class="jobs"><li><b>Executive Assistant to CEO</b><span>ATHENA · July 2025 to July 2026</span></li><li><b>Interim Team Point of Contact</b><span>ResultsCX · January to July 2025</span></li><li><b>Pharmacy Claims Specialist</b><span>ResultsCX · July 2024 to July 2025</span></li></ul>
-  <h3>Toolbox</h3><ul class="chips"><li>Asana</li><li>Notion</li><li>Google Workspace</li><li>Microsoft 365</li><li>HubSpot</li><li>GoHighLevel</li><li>QuickBooks</li><li>Zapier</li><li>Meta Ads Manager</li><li>Google Analytics</li><li>ChatGPT</li><li>Claude</li></ul>
-  <h3>Credentials</h3><ul class="chips"><li>EF SET English C2 Proficient (2025)</li><li>HIPAA Certified (2024)</li></ul></div>
+  <div class="split"><div><h3>Where I've Worked</h3><ul class="jobs"><li><b>Executive Assistant to CEO</b><span>ATHENA · July 2025 to July 2026</span></li><li><b>Interim Team Point of Contact</b><span>ResultsCX · January to July 2025</span></li><li><b>Pharmacy Claims Specialist</b><span>ResultsCX · July 2024 to July 2025</span></li></ul>
+  </div><div><h3>Toolbox</h3><ul class="chips"><li>Asana</li><li>Notion</li><li>Google Workspace</li><li>Microsoft 365</li><li>HubSpot</li><li>GoHighLevel</li><li>QuickBooks</li><li>Zapier</li><li>Meta Ads Manager</li><li>Google Analytics</li><li>ChatGPT</li><li>Claude</li></ul>
+  <h3>Credentials</h3><ul class="chips"><li>EF SET English C2 Proficient (2025)</li><li>HIPAA Certified (2024)</li></ul></div></div></div>
 </div></section>
 
 <section class="pad center" id="contact"><div class="in">
   <h2>Pull Up a Chair. <em>Let's Talk.</em></h2>
   <p>Tell me what's on your plate, and I'll help you sort it out over a good cup of tea.</p>
-  <div class="row"><a class="btn solid" href="https://calendly.com/rlrejano/discovery-call" target="_blank" rel="noopener">Book a discovery call</a><a class="btn" href="https://wa.me/639652813334?text=Hi%20Lawrenz%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20chat." target="_blank" rel="noopener">Chat on WhatsApp</a><button class="btn" id="copy">Copy email</button><a class="btn" href="https://www.linkedin.com/in/lawrenzrejano/" target="_blank" rel="noopener">Connect on LinkedIn</a></div>
+  <div class="row"><a class="btn solid" href="https://calendly.com/rlrejano/discovery-call" target="_blank" rel="noopener">Book a discovery call</a><a class="btn" href="https://wa.me/639652813334?text=Hi%20Lawrenz%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20chat." target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn" href="https://www.linkedin.com/in/lawrenzrejano/" target="_blank" rel="noopener">LinkedIn</a></div>
 </div></section>
 
 <footer><div class="pad"><div class="in">
@@ -212,7 +221,7 @@ const out=e=>{const r=$('d').getBoundingClientRect();return e.target===$('d')&&(
 let downOut=false;$('d').addEventListener('pointerdown',e=>downOut=out(e));
 $('d').addEventListener('click',e=>{if(downOut&&out(e))$('d').close()});
 addEventListener('scroll',()=>{const h=document.documentElement;$('fill').style.width=100*h.scrollTop/(h.scrollHeight-h.clientHeight||1)+'%'},{passive:true});
-$('copy').onclick=async e=>{try{await navigator.clipboard.writeText('rlrejano@gmail.com');e.target.textContent='Copied'}catch{e.target.textContent='Select the address above to copy'}};
+
 </script>
 </body>
 </html>
