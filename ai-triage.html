@@ -11,7 +11,7 @@ const t=text.toLowerCase().replace(/’/g,"'");
 const day=(t.match(/\b(?:next |this )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|month)\b|\btoday\b|\btomorrow\b|\bend of (?:the )?(?:day|week)\b/)||[''])[0].replace(/\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/,m=>m[0].toUpperCase()+m.slice(1));
 const time=(t.match(/\b\d{1,2}(?::\d\d)?\s?(?:am|pm)\b/)||[''])[0].toUpperCase();
 const when=[day&&(/^(today|tomorrow|next|this|end)/.test(day)?day:'on '+day),time&&'at '+time].filter(Boolean).join(' ');
-const topic=((t.match(/\b(?:about|on the|regarding)\s+([a-z0-9' -]+?)(?=\s+(?:by|before|and|next|this|today|tomorrow|on|at)\b|[.,!?]|$)/)||[])[1]||'');
+const topic=((t.match(/\b(?:about|on(?= the )|regarding)\s+([a-z0-9' -]+?)(?=\s+(?:by|before|and|next|this|today|tomorrow|on|at)\b|[.,!?]|$)/)||[])[1]||'');
 const has=r=>r.test(t),lines=[];
 const no=has(/\bdeclin|\bcan'?t\b|\bcannot\b|\bnot able\b|\bturn (?:it |them )?down|\bsay no\b|\breject/);
 if(has(/\bthank|\bappreciat/))lines.push('Thank you for your message. I really appreciate it.');
