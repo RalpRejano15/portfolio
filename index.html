@@ -150,6 +150,8 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
 .sendbtn{font:700 14px Karla,sans-serif;margin-top:8px;border:1px solid var(--walnut);border-radius:99px;padding:8px 14px;cursor:pointer;background:var(--walnut);color:var(--foam)}.sendbtn+.sendbtn{background:none;color:inherit}.sendbtn:disabled{opacity:.6}
 #boti{min-width:0}
 #botlog .terms{margin:8px 0;padding-left:18px;font-size:13px;line-height:1.45}#botlog .terms li{margin-bottom:4px}
+#botq[hidden]{display:none}
+#bot:has(#botq[hidden]) #botlog{max-height:none;flex:1;min-height:260px}
 </style>
 </head>
 <body>
@@ -339,7 +341,7 @@ const msgLink=(href,label)=>{const a=document.createElement('a');a.href=href;a.t
 const EMAIL=/[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}/i,PHONE=/\+?\d[\d\s().-]{6,}\d/;
 let step='',form={},sent=0;
 const box=()=>$('boti');
-function ui(hint,max){box().placeholder=hint;box().maxLength=max}
+function ui(hint,max){box().placeholder=hint;box().maxLength=max;$('botq').hidden=!!step}
 function reset(){step='';form={};ui('Ask (no private info)',200)}
 function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.className='sendbtn';
 // stopPropagation: these buttons disappear, which must not count as a tap outside the chat
@@ -347,7 +349,7 @@ b.onclick=e=>{e.stopPropagation();fn()};return b}
 function botSays(text){const r=add('');r.style.whiteSpace='pre-line';r.textContent=text;return r}
 const show=r=>{log.scrollTop=r.offsetTop-log.offsetTop};
 // 1. privacy terms
-function askConsent(r){reset();step='consent';
+function askConsent(r){reset();step='consent';$('botq').hidden=true;
 r.textContent="I'd be happy to take a message for Lawrenz. First, please read and agree to these privacy terms.";
 const list=document.createElement('ul');list.className='terms';TERMS.forEach(t=>{const li=document.createElement('li');li.textContent=t;list.append(li)});
 const row=document.createElement('div');
@@ -397,7 +399,7 @@ if(SEND.test(q)){askConsent(r);return true}
 if(step==='consent'){if(/^\W*(yes|ok(ay)?|i agree|agree|sure)\b/i.test(q)){r.textContent="Please tap I Agree above to continue.";return true}reset()}
 return false}
 async function ask(q){q=q.trim();if(!q||busy)return;busy=true;const u=add('u');u.textContent=q;const r=add('');r.textContent='…';log.scrollTop=log.scrollHeight;
-if(handoff(q,r)){history.push({role:'user',content:'I want to send Lawrenz a message.'},{role:'assistant',content:'The visitor is preparing a message to send with the Send button.'});log.scrollTop=u.offsetTop-log.offsetTop;busy=false;return}
+if(handoff(q,r)){history.push({role:'user',content:'I want to send Lawrenz a message.'},{role:'assistant',content:'The visitor is preparing a message to send with the Send button.'});log.scrollTop=(step==='consent'?r:u).offsetTop-log.offsetTop;busy=false;return}
 let live=null;
 if(location.protocol.startsWith('http'))try{const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,history:history.slice(-8)}),signal:AbortSignal.timeout(20000)});if(res.ok){const j=await res.json();if(typeof j.answer==='string')live=j.answer}}catch{}
 if(live){r.textContent=live;if(/discovery call|whatsapp/i.test(live)){const links=document.createElement('span');links.innerHTML='<br>'+cal+' · '+wa;r.append(links)}}
