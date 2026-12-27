@@ -54,7 +54,7 @@ async function pickAnswers(req, env) {
   try { q = (await req.json()).question; } catch { return json({ error: "json" }, 400); }
   if (typeof q !== "string" || !q.trim() || q.length > 200) return json({ error: "input" }, 400);
   const system = "You route a visitor's question on Lawrenz's portfolio to prepared answers. Topics:\n" + TOPICS +
-    "\nReply with only the ids (at most 2, comma separated) of topics that directly answer the question. " +
+    "\nReply with only the id of the one topic that best answers the question. Add a second id (comma separated) only if the visitor asks two separate things. " +
     "Reply none if no topic directly answers it, for example questions about rates, availability, hours or anything personal.";
   for (const model of MODELS) {
     try {
