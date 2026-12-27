@@ -333,7 +333,7 @@ if(pending&&!sends){if(/\?\s*$/.test(q)){pending=false;return false}
  if(/^\W*(no|cancel|never ?mind|stop)\b/i.test(q)){pending=false;r.textContent="No problem. What else can I help with?";return true}}
 const said=q.match(/\b(?:say(?:ing)?|message is|tell (?:him|lawrenz)(?: that)?)\b[:,]?\s*(.+)/i);
 const text=said?said[1]:(!sends||/\d{7,}|@\S+\.|:\s*\S/.test(q))?q:'';
-if(!text){pending=true;r.textContent="I can't send messages myself, but I can get yours ready. Type your name, your message and how Lawrenz can reach you.";return true}
+if(!text){pending=true;r.textContent="Sure! I can't send it for you, but I'll put it into a WhatsApp or email that you can send in one tap. What's your name, your message and the best way to reach you?";return true}
 pending=false;
 const link=(href,label)=>{const a=document.createElement('a');a.href=href;a.textContent=label;a.target='_blank';a.rel='noopener';return a};
 const e=encodeURIComponent;
