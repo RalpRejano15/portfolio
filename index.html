@@ -149,6 +149,7 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
 @media(prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop,#dg:not([hidden]),#dw:not([hidden]),#di:not([hidden]){animation:none}}
 .sendbtn{font:700 14px Karla,sans-serif;margin-top:8px;border:1px solid var(--walnut);border-radius:99px;padding:8px 14px;cursor:pointer;background:var(--walnut);color:var(--foam)}.sendbtn+.sendbtn{background:none;color:inherit}.sendbtn:disabled{opacity:.6}
 #boti{min-width:0}
+#botlog .terms{margin:8px 0;padding-left:18px;font-size:13px;line-height:1.45}#botlog .terms li{margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -327,43 +328,74 @@ if(named||!t||(t===HOW[id]&&n>2))return "For the finer details, it's best to tal
 return t}
 let busy=false;const history=[];
 const SEND=/\b(send|pass|forward|relay|leave)\b.{0,30}\b(him|lawrenz|my (message|info\w*|details|number|contact))|\bleave a (message|note)\b|\b(pass|send|forward|relay)\b.{0,20}\bmessage\b(?!.*\bmy (clients|team|customers))|\btell (him|lawrenz)\b|\btake (down )?my (info\w*|details|message|number|contact)|\bmy (number|phone|e-?mail) is\b|\b(call|text) me (at|on)\b|^\W*(\+?\d[\d\s-]{7,}|\S+@\S+\.\S+)\W*$/i;
-let pending=false,draft='',sent=0;
 const KEY='528ccefe-2f81-4bab-bbb1-610ec2cc4e42'; // Web3Forms access key, made to be public
+const TERMS_VERSION='27 December 2026';
+const TERMS=['I collect your full name, your message, your WhatsApp number or email if you give one, and the time you agree to these terms.',
+'It is used only to read and reply to your message. It is not sold or used for marketing.',
+'It reaches my email through a form service, which keeps a copy for 30 days.',
+'Please leave out passwords, bank details and health information.',
+'To have your details deleted, email rlrejano@gmail.com.'];
 const msgLink=(href,label)=>{const a=document.createElement('a');a.href=href;a.textContent=label;a.target='_blank';a.rel='noopener';return a};
-const REACH=/\d[\d\s().-]{6,}\d|[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
-const EMAIL=/[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}/i;
-// if sending fails, the visitor can still send it themselves
+const EMAIL=/[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}/i,PHONE=/\+?\d[\d\s().-]{6,}\d/;
+let step='',form={},sent=0;
+const box=()=>$('boti');
+function ui(hint,max){box().placeholder=hint;box().maxLength=max}
+function reset(){step='';form={};ui('Ask (no private info)',200)}
+function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.className='sendbtn';
+// stopPropagation: these buttons disappear, which must not count as a tap outside the chat
+b.onclick=e=>{e.stopPropagation();fn()};return b}
+function botSays(text){const r=add('');r.style.whiteSpace='pre-line';r.textContent=text;return r}
+const show=r=>{log.scrollTop=r.offsetTop-log.offsetTop};
+// 1. privacy terms
+function askConsent(r){reset();step='consent';
+r.textContent="I'd be happy to take a message for Lawrenz. First, please read and agree to these privacy terms.";
+const list=document.createElement('ul');list.className='terms';TERMS.forEach(t=>{const li=document.createElement('li');li.textContent=t;list.append(li)});
+const row=document.createElement('div');
+row.append(button('I Agree',()=>{if(step!=='consent')return;row.remove();
+ form.agreed=new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'long',timeStyle:'short'})+' (Manila time)';
+ step='name';ui('Your full name',80);show(botSays("Thank you! What's your full name?"));box().focus()}),' ',
+ button('No Thanks',()=>{if(step!=='consent')return;row.remove();reset();show(botSays("No problem, nothing was collected. You can still message Lawrenz on WhatsApp or email him at rlrejano@gmail.com."))}));
+r.append(list,row)}
+const skip=()=>{form.reach='';preview(botSays(''))};
+// 5. review and send
+function preview(r){step='review';ui('Ask (no private info)',200);
+const data={...form},text='Name: '+data.name+'\nMessage: '+data.message+'\nReach me at: '+(data.reach||'not given');
+r.textContent="Here's what I have. It's only sent when you tap the button.\n\n"+text+'\n';
+const row=document.createElement('div');
+row.append(button('Send to Lawrenz',async()=>{if(row.dataset.done)return;row.dataset.done=1;
+ if(sent>=3){r.textContent="You've sent a few messages already. For anything more, reach him here:\n";selfSend(r,text);return reset()}
+ row.textContent='Sending\u2026';reset();let ok=false;
+ try{const mail=data.reach.match(EMAIL),body={access_key:KEY,subject:'New message from '+data.name,from_name:'Sid, portfolio assistant',
+  name:data.name,message:data.message,reach_at:data.reach||'not given',
+  privacy_receipt:'Agreed to the privacy terms (version '+TERMS_VERSION+') on '+data.agreed};
+  if(mail)body.email=mail[0];
+  const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+  ok=res.ok&&(await res.json()).success===true}catch{}
+ if(ok){sent++;r.textContent='\u2713 Sent. Thank you, '+data.name+"! Your message is on its way to Lawrenz."}
+ else{r.textContent="Sorry, that didn't go through. You can send it yourself instead:\n";selfSend(r,text)}
+ show(r)}),' ',
+ button('Cancel',()=>{if(row.dataset.done)return;row.dataset.done=1;reset();r.textContent="Okay, I didn't send it."}));
+r.append(row);show(r)}
 function selfSend(r,text){const e=encodeURIComponent;
 r.append(msgLink('https://wa.me/639652813334?text='+e(text),'Send on WhatsApp \u2197'),' \u00b7 ',msgLink('mailto:rlrejano@gmail.com?subject='+e('Message from your portfolio')+'&body='+e(text),'Send by email \u2197'))}
-function preview(r,text){
-r.style.whiteSpace='pre-line';
-r.textContent="Here's your message. It's only sent when you tap the button:\n\u201c"+text+"\u201d\n";
-const send=document.createElement('button'),no=document.createElement('button');
-send.type=no.type='button';send.textContent='Send to Lawrenz';no.textContent='Cancel';send.className=no.className='sendbtn';
-// stopPropagation: these buttons remove themselves, which must not count as a tap outside the chat
-no.onclick=e=>{e.stopPropagation();r.textContent="Okay, I didn't send it."};
-send.onclick=async e=>{e.stopPropagation();
-if(sent>=3){r.textContent="You've sent a few messages already. For anything more, reach him here:\n";selfSend(r,text);return}
-send.disabled=no.disabled=true;send.textContent='Sending\u2026';
-let ok=false;
-try{const mail=text.match(EMAIL),body={access_key:KEY,subject:'New message from your portfolio',from_name:'Sid, portfolio assistant',message:text};
-if(mail)body.email=mail[0];
-const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
-ok=res.ok&&(await res.json()).success===true}catch{}
-if(ok){sent++;r.textContent="\u2713 Sent. Your message is on its way to Lawrenz's email."}
-else{r.textContent="Sorry, that didn't go through. You can send it yourself instead:\n";selfSend(r,text)}};
-r.append(send,' ',no)}
-// Sid only sends a message after the visitor taps the button
+// Sid gathers the details one at a time and sends only after a tap
 function handoff(q,r){
-const sends=SEND.test(q);if(!sends&&!pending)return false;
-if(pending&&!sends){if(/\?\s*$/.test(q)){pending=false;draft='';return false}
- if(/^\W*(no|cancel|never ?mind|stop)\b/i.test(q)){pending=false;draft='';r.textContent="No problem. What else can I help with?";return true}}
-const said=q.match(/\b(?:say(?:ing)?|message is|tell (?:him|lawrenz)(?: that)?)\b[:,]?\s*(.+)/i);
-let text=said?said[1]:(!sends||REACH.test(q)||/:\s*\S/.test(q))?q:'';
-if(!text){pending=true;r.textContent="Sure! What's your message? Include your name and an email or number so he can reply.";return true}
-if(draft){text=draft+'\n'+text;draft=''}
-else if(!REACH.test(text)){draft=text;pending=true;r.textContent="Got it. How can Lawrenz reach you? Type your email or phone number.";return true}
-pending=false;preview(r,text.slice(0,1000));return true}
+if(step&&step!=='review'&&/^\W*(cancel|never ?mind|stop)\b/i.test(q)){reset();r.textContent="No problem, I've cleared it. What else can I help with?";return true}
+if(step==='name'){if(/\?\s*$/.test(q)){reset();return false}
+ if(q.length<2||/\d|@/.test(q)){r.textContent="Please type your full name.";return true}
+ form.name=q.replace(/^(i am|i'm|my name is|this is)\s+/i,'');step='message';ui('Your message',800);
+ r.textContent="Nice to meet you, "+form.name+"! What message would you like to send Lawrenz?";return true}
+if(step==='message'){form.message=q;step='reach';ui('WhatsApp number or email',100);
+ r.textContent="Got it. How can Lawrenz reach you back? Share your WhatsApp number (with country code) or your email. This is optional.";
+ r.append(document.createElement('br'),button('Skip',()=>{if(step==='reach'){skip()}}));return true}
+if(step==='reach'){
+ if(/^\W*(skip|no|none|n\/a)\b/i.test(q)){form.reach='';preview(r);return true}
+ const m=q.match(EMAIL),p=q.match(PHONE);
+ if(!m&&!p){r.textContent="That doesn't look like a WhatsApp number or email. Please try again, or type skip.";return true}
+ form.reach=m?m[0]:'WhatsApp '+p[0].trim();preview(r);return true}
+if(SEND.test(q)){askConsent(r);return true}
+if(step==='consent'){if(/^\W*(yes|ok(ay)?|i agree|agree|sure)\b/i.test(q)){r.textContent="Please tap I Agree above to continue.";return true}reset()}
+return false}
 async function ask(q){q=q.trim();if(!q||busy)return;busy=true;const u=add('u');u.textContent=q;const r=add('');r.textContent='…';log.scrollTop=log.scrollHeight;
 if(handoff(q,r)){history.push({role:'user',content:'I want to send Lawrenz a message.'},{role:'assistant',content:'The visitor is preparing a message to send with the Send button.'});log.scrollTop=u.offsetTop-log.offsetTop;busy=false;return}
 let live=null;
@@ -398,7 +430,7 @@ btn.onclick=()=>set(!shown);$('botx').onclick=()=>set(false);
 document.addEventListener('click',e=>{if(shown&&!e.composedPath().some(n=>n===bot||n===btn||n===hi))set(false,false)});
 bot.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
 $('botf').onsubmit=e=>{e.preventDefault();const q=$('boti').value;$('boti').value='';ask(q)};
-['What can Lawrenz help with?','What tools does he use?','How do we start?'].forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);$('botq').append(b)})})();
+['What can Lawrenz help with?','What tools does he use?','How do we start?'].forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{reset();ask(q)};$('botq').append(b)})})();
 </script>
 </body>
 </html>
