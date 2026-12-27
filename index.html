@@ -283,12 +283,26 @@ return 'Yes, '+f[1]}
 const g=F.find(x=>x[0]===ids[1]),both=g&&CANDO.includes(f[0])&&CANDO.includes(g[0])&&new RegExp(g[2]||'$^','i').test(q);
 const links=['contact','availability'].includes(f[0])?' '+cal+' · '+wa:'';
 return (yesNo&&CANDO.includes(f[0])?'Yes, ':'')+f[1]+(both?' '+g[1].replace(/^Lawrenz/,'He'):'')+links}
+const MORE={"automation": ["He's built Zapier automations, mainly around Gmail. His samples cover urgent email triage, lead capture and follow-up, invoice intake and overdue invoice reminders.", "For AI, he has demos for inbox triage, lead qualifying and meeting follow-up. Open the AI Projects folder to try them."], "executive": ["His samples include an inbox command center, calendar design, meeting briefs, travel itineraries, action logs and weekly reports. Open the Executive Toolkit folder to see them."], "operations": ["His SOP samples cover new hire onboarding, content publishing, invoicing and collections, and HIPAA-conscious documentation. There's also a project plan with a risk log in the Executive Toolkit."], "leadgen": ["One sample workflow saves each new inquiry to the CRM and sends a welcome email, so nobody waits for a reply. There's also a lead qualifier demo in AI Projects."], "marketing": ["You can see listing spotlights, buyer guides and social graphics in Marketing Materials, plus a performance view in the Dashboards folder."], "books": ["His samples include an invoice, an expense tracker, an accounts receivable list and a monthly income and expense summary, all in Books and Billing."], "realestate": ["His samples include a comparative market analysis, a listing launch checklist, a lead follow-up pipeline and a transaction timeline."], "experience": ["In his Executive Assistant role, he managed calendars, inboxes and travel, tracked projects, handled invoicing and bookkeeping, and supported hiring and marketing."], "healthcare": ["In pharmacy claims, he handled coverage, eligibility and reimbursement concerns, and improved documentation workflows to cut turnaround times."], "samples": ["A good place to begin is the Executive Toolkit, then Workflow Automations and AI Projects, where you can try the demos yourself."]};
+let last=null;const seen={};
+const FOLLOW=/tell me more|more (about|detail|info)|what (kind|type|sort)|such as|examples?\b|like what|how so|which ones?|elaborate|how (does|do) (he|you) use|^\W*(and|what else|anything else)\b/i;
+const REPEAT=['contact','availability','privacy','greeting','sid','location','credentials'];
+function next(q,ids){
+let id=ids[0];
+if(last&&FOLLOW.test(q)&&(!id||id===last||id==='samples'))id=last;
+if(!id)return reply(q,ids);
+const n=REPEAT.includes(id)?0:(seen[id]||0);seen[id]=(seen[id]||0)+1;last=id;
+if(!n)return reply(q,[id,ids[1]]);
+const t=(MORE[id]||[])[n-1];
+const yes=/^\W*(can|could|would|will|do|does|is|has|have)\b/i.test(q)&&!FOLLOW.test(q);
+if(!t)return (yes?'Yes, Lawrenz can '+(TOOLIDS.includes(id)?'do that in '+NAMES[id]+'! ':'help with that. '):"That's what I can share here. ")+'For specifics, '+cal.replace('>Book','>book')+' with him.';
+return yes?'Yes, '+t.replace(/^(He|His)\b/,m=>m.toLowerCase()):t}
 let busy=false;
 async function ask(q){q=q.trim();if(!q||busy)return;busy=true;const u=add('u');u.textContent=q;const r=add('');r.textContent='…';log.scrollTop=log.scrollHeight;
 let ids=null;
-try{if(location.protocol.startsWith('http')){const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q}),signal:AbortSignal.timeout(12000)});if(res.ok){const j=await res.json();if(Array.isArray(j.ids))ids=j.ids}}}catch{}
+try{if(location.protocol.startsWith('http')){const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,last}),signal:AbortSignal.timeout(12000)});if(res.ok){const j=await res.json();if(Array.isArray(j.ids))ids=j.ids}}}catch{}
 if(!ids)ids=keywords(q);
-r.innerHTML=reply(q,ids);
+r.innerHTML=next(q,ids);
 log.scrollTop=u.offsetTop-log.offsetTop;busy=false}
 const hi=$('bothi'),hide=()=>{hi.classList.add('bye');setTimeout(()=>hi.hidden=true,400)};
 setTimeout(hide,10000);hi.onclick=()=>{hi.hidden=true;set(true)};

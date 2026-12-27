@@ -50,8 +50,8 @@ async function pickAnswers(req, env) {
   const recent = (hits.get(key) || []).filter(t => now - t < 60000);
   if (recent.length >= 10) return json({ error: "slow down" }, 429);
   hits.set(key, [...recent, now]);
-  let q;
-  try { q = (await req.json()).question; } catch { return json({ error: "json" }, 400); }
+  let q, last;
+  try { ({ question: q, last } = await req.json()); } catch { return json({ error: "json" }, 400); }
   if (typeof q !== "string" || !q.trim() || q.length > 200) return json({ error: "input" }, 400);
   const system = "You route a visitor's question on Lawrenz's portfolio to prepared answers. Topics:\n" + TOPICS +
     "\nReply with only the id of the one topic that best answers the question. Add a second id (comma separated) only if the visitor asks two separate things. " +
@@ -62,7 +62,7 @@ async function pickAnswers(req, env) {
     "Reply none if no topic directly answers it, for example questions about rates, personal matters, or anything unrelated to his work.";
   for (const model of MODELS) {
     try {
-      const out = await env.AI.run(model, { max_tokens: 20, temperature: 0, messages: [{ role: "system", content: system }, { role: "user", content: q }] });
+      const out = await env.AI.run(model, { max_tokens: 20, temperature: 0, messages: [{ role: "system", content: system + (IDS.includes(last) ? " The previous answer was about " + last + ". If this is a follow-up to it, reply " + last + "." : "") }, { role: "user", content: q }] });
       const text = out?.response ?? out?.choices?.[0]?.message?.content;
       if (typeof text !== "string") continue;
       const words = text.toLowerCase().match(/[a-z]+/g) || [];
