@@ -176,6 +176,10 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
 @keyframes tout{to{opacity:0;transform:scale(.85) translateY(20px)}}
 @keyframes tfade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#terms[open],#terms.bye,#terms::backdrop{animation-duration:.01s}}
+.tlink{display:block;font:700 13px Karla,sans-serif;background:none;border:0;padding:4px 0;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+.tick{display:flex;gap:9px;align-items:flex-start;margin:8px 0 2px;font-size:13px;line-height:1.45;font-weight:700;cursor:pointer}
+.tick input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--walnut)}
+#botlog .terms{max-height:min(96px,13vh);overflow-y:auto;border-block:1px solid var(--rule);padding-block:6px}
 </style>
 </head>
 <body>
@@ -384,12 +388,17 @@ const show=r=>{log.scrollTop=r.offsetTop-log.offsetTop};
 function askConsent(r){reset();step='consent';$('botq').hidden=true;
 r.textContent="I'd be happy to take a message for Lawrenz. First, please read and agree to these privacy terms.";
 const list=document.createElement('ul');list.className='terms';TERMS.forEach(t=>{const li=document.createElement('li');li.textContent=t;list.append(li)});
+const full=button('Read the full Terms and Conditions',()=>openTerms());full.className='tlink';
+const label=document.createElement('label');label.className='tick';
+const tick=document.createElement('input');tick.type='checkbox';
+label.append(tick,'I have read and agree to the Privacy Terms and the Terms and Conditions.');
 const row=document.createElement('div');
-row.append(button('I Agree',()=>{if(step!=='consent')return;row.remove();
+const go=button('Continue',()=>{if(step!=='consent'||!tick.checked)return;tick.disabled=true;row.remove();
  form.agreed=new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'long',timeStyle:'short'})+' (Manila time)';
- step='first';ui('Your first name',60);later(botSays("Thank you! What's your first name?"));box().focus()}),' ',
- button('No Thanks',()=>{if(step!=='consent')return;row.remove();reset();later(botSays("No problem, nothing was collected. You can still message Lawrenz on WhatsApp or email him at rlrejano@gmail.com."))}));
-r.append(list,row)}
+ step='first';ui('Your first name',60);later(botSays("Thank you! What's your first name?"));box().focus()});
+go.disabled=true;tick.onchange=()=>go.disabled=!tick.checked;
+row.append(go,' ',button('No Thanks',()=>{if(step!=='consent')return;tick.disabled=true;row.remove();reset();later(botSays("No problem, nothing was collected. You can still message Lawrenz on WhatsApp or email him at rlrejano@gmail.com."))}));
+r.append(list,full,label,row)}
 const skip=()=>{form.phone='';const r=botSays('');askMessage(r);later(r)};
 // 5. review and send
 function preview(r){step='review';ui('Ask (no private info)',200);
@@ -401,7 +410,7 @@ row.append(button('Send to Lawrenz',async()=>{if(row.dataset.done)return;row.dat
  row.textContent='Sending\u2026';reset();let ok=false;
  try{const body={access_key:KEY,subject:'New message from '+data.name,from_name:'Sid, portfolio assistant',
   name:data.name,email:data.email,whatsapp:data.phone||'not given',message:data.message,
-  privacy_receipt:'Agreed to the privacy terms (version '+TERMS_VERSION+') on '+data.agreed};
+  privacy_receipt:'Ticked the box agreeing to the Privacy Terms and the Terms and Conditions (both version '+TERMS_VERSION+') on '+data.agreed};
   const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
   ok=res.ok&&(await res.json()).success===true}catch{}
  if(ok){sent++;r.textContent='\u2713 Sent. Thank you, '+data.first+"! Your message is on its way to Lawrenz."}
@@ -439,9 +448,10 @@ if(step==='phone'){
 if(step==='message'){form.message=q;preview(r);return true}
 if(ASKSID.test(q)){askConsent(r);return true}
 if(SEND.test(q)){reset();contacts(r,/\d{7}|\S@\S|\b(call|text) me\b/i.test(q));return 'contacts'}
-if(step==='consent'){if(/^\W*(yes|ok(ay)?|i agree|agree|sure)\b/i.test(q)){r.textContent="Please tap I Agree above to continue.";return true}reset()}
+if(step==='consent'){if(/^\W*(yes|ok(ay)?|i agree|agree|sure)\b/i.test(q)){r.textContent="Please tick the box above, then tap Continue.";return true}reset()}
 return false}
 function solo(q){
+if(/\b(this|our|the|my) (conversation|chat)\b.{0,30}\b(record|sav|stor|log|kept|monitor|private)\w*|\b(record|sav|stor|log|keep|monitor)\w* (this|our|my) (conversation|chat|data|info\w*|message)|\bare (you|we) record/i.test(q))return "This website doesn't save our chat, and it clears when you reload the page. Replies are processed automatically, so please leave out sensitive details. The one exception is a message you choose to send him: you'd agree to the terms first, it goes to his email only when you tap Send, and a form service keeps a copy for 30 days.";
 if(/^(?=.*\b(did|was|is)\b)(?=.*\b(ai|chat ?gpt|claude)\b)(?=.*\b(web ?site|site|page|portfolio)\b)/i.test(q))return "I'm not sure of the details of how this website was put together, so it's best to ask Lawrenz directly.";
 if(/\bhelp from\b|\b(who|anyone|someone|somebody)( else)? (helped|assisted)\b|\b(did|has) (anyone|someone|somebody)( else)? (help|assist)|\b(did|does) (he|lawrenz) (have|get|need|hire)\b.{0,20}\b(help|team|assistants?|someone)\b|\bdoes (he|lawrenz) (have|work with|use) (a |an )?(team|assistants?|subcontractors?|partners?|agency)\b|\bdoes (he|lawrenz) (work (alone|by himself|on his own)|outsource)/i.test(q))return "Lawrenz works on his own as an independent contractor. The only people he has worked alongside are those from his past clients and employers.";
 if(/\b(who (built|made|created|designed|coded|developed)|(did|has) (he|lawrenz)\b.{0,30}\b(build|built|make|made|create|created|design|designed|code|coded|develop|developed))\b.{0,30}\b(web ?site|site|page|portfolio|this|it)\b/i.test(q))return "Yes, Lawrenz built this website himself. He's an independent contractor and does his work on his own.";
@@ -520,7 +530,8 @@ if(!o&&refocus)btn.focus()};
 // terms pop-up: the chat stays open behind it
 const terms=$('terms');let closing;
 const shutTerms=()=>{if(!terms.open)return;terms.classList.add('bye');closing=setTimeout(()=>{terms.close();terms.classList.remove('bye')},220)};
-$('termsopen').onclick=()=>{clearTimeout(closing);terms.classList.remove('bye');if(!terms.open)terms.showModal();terms.querySelector('.tbody').scrollTop=0};
+const openTerms=()=>{clearTimeout(closing);terms.classList.remove('bye');if(!terms.open)terms.showModal();terms.querySelector('.tbody').scrollTop=0};
+$('termsopen').onclick=openTerms;
 terms.addEventListener('click',e=>{e.stopPropagation();if(e.target===terms)shutTerms()});
 terms.addEventListener('cancel',e=>{e.preventDefault();shutTerms()});
 $('termsx').onclick=shutTerms;
