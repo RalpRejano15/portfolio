@@ -137,6 +137,16 @@ footer{padding-bottom:88px}
 #bot .who img{width:48px;height:48px;border-radius:50%;border:2px solid var(--caramel);flex:none}
 #bot .who small{display:block;font-weight:400;font-size:13px;opacity:.8}
 #bot .who .av{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--caramel);color:var(--espresso)}
+dialog[open]{animation:zin .26s cubic-bezier(.2,.8,.3,1.15)}
+dialog[open]::backdrop{animation:fin .26s ease}
+dialog[open].zout{animation:zout .22s ease-in forwards}
+dialog[open].zout::backdrop{animation:fout .22s ease forwards}
+#dg:not([hidden]),#dw:not([hidden]),#di:not([hidden]){animation:zin .24s ease-out}
+@keyframes zin{from{opacity:0;transform:scale(.72)}}
+@keyframes zout{to{opacity:0;transform:scale(.72)}}
+@keyframes fin{from{opacity:0}}
+@keyframes fout{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop,#dg:not([hidden]),#dw:not([hidden]),#di:not([hidden]){animation:none}}
 </style>
 </head>
 <body>
@@ -254,7 +264,13 @@ function show(f){
 show('All');
 const out=e=>{const r=$('d').getBoundingClientRect();return e.target===$('d')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
 let downOut=false;$('d').addEventListener('pointerdown',e=>downOut=out(e));
-$('d').addEventListener('click',e=>{if(downOut&&out(e))$('d').close()});
+// folders zoom in and out
+const dlg=$('d'),shut=()=>{if(!dlg.open||dlg.classList.contains('zout'))return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return dlg.close();
+ dlg.classList.add('zout');setTimeout(()=>{dlg.classList.remove('zout');dlg.close()},220)};
+dlg.addEventListener('cancel',e=>{e.preventDefault();shut()});
+dlg.addEventListener('submit',e=>{e.preventDefault();shut()});
+$('d').addEventListener('click',e=>{if(downOut&&out(e))shut()});
 addEventListener('scroll',()=>{const h=document.documentElement;$('fill').style.width=100*h.scrollTop/(h.scrollHeight-h.clientHeight||1)+'%'},{passive:true});
 
 </script>
@@ -308,7 +324,26 @@ const t=(MORE[id]||[])[n-1]||HOW[id];
 if(named||!t||(t===HOW[id]&&n>2))return "For the finer details, it's best to talk it through with Lawrenz. You can "+ASKLINK()+" with him.";
 return t}
 let busy=false;const history=[];
+const SEND=/\b(send|pass|forward|relay|leave)\b.{0,30}\b(him|lawrenz|my (message|info\w*|details|number|contact))|\bleave a (message|note)\b|\b(pass|send|forward|relay)\b.{0,20}\bmessage\b(?!.*\bmy (clients|team|customers))|\btell (him|lawrenz)\b|\btake (down )?my (info\w*|details|message|number|contact)|\bmy (number|phone|e-?mail) is\b|\b(call|text) me (at|on)\b|^\W*(\+?\d[\d\s-]{7,}|\S+@\S+\.\S+)\W*$/i;
+let pending=false;
+// Sid cannot deliver anything, so it prepares the message and the visitor sends it
+function handoff(q,r){
+const sends=SEND.test(q);if(!sends&&!pending)return false;
+if(pending&&!sends){if(/\?\s*$/.test(q)){pending=false;return false}
+ if(/^\W*(no|cancel|never ?mind|stop)\b/i.test(q)){pending=false;r.textContent="No problem. What else can I help with?";return true}}
+const said=q.match(/\b(?:say(?:ing)?|message is|tell (?:him|lawrenz)(?: that)?)\b[:,]?\s*(.+)/i);
+const text=said?said[1]:(!sends||/\d{7,}|@\S+\.|:\s*\S/.test(q))?q:'';
+if(!text){pending=true;r.textContent="I can't send messages myself, but I can get yours ready. Type your name, your message and how Lawrenz can reach you.";return true}
+pending=false;
+const link=(href,label)=>{const a=document.createElement('a');a.href=href;a.textContent=label;a.target='_blank';a.rel='noopener';return a};
+const e=encodeURIComponent;
+r.textContent="This hasn't been sent yet. Tap a button to send it to Lawrenz yourself:\n\u201c"+text+"\u201d\n";
+r.style.whiteSpace='pre-line';
+r.append(link('https://wa.me/639652813334?text='+e(text),'Send on WhatsApp \u2197'),' \u00b7 ',link('mailto:rlrejano@gmail.com?subject='+e('Message from your portfolio')+'&body='+e(text),'Send by email \u2197'));
+return true}
+
 async function ask(q){q=q.trim();if(!q||busy)return;busy=true;const u=add('u');u.textContent=q;const r=add('');r.textContent='…';log.scrollTop=log.scrollHeight;
+if(handoff(q,r)){history.push({role:'user',content:'I want to send Lawrenz a message.'},{role:'assistant',content:'I cannot send it myself, so the visitor sends it by WhatsApp or email.'});log.scrollTop=u.offsetTop-log.offsetTop;busy=false;return}
 let live=null;
 if(location.protocol.startsWith('http'))try{const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,history:history.slice(-8)}),signal:AbortSignal.timeout(20000)});if(res.ok){const j=await res.json();if(typeof j.answer==='string')live=j.answer}}catch{}
 if(live){r.textContent=live;if(/discovery call|whatsapp/i.test(live)){const links=document.createElement('span');links.innerHTML='<br>'+cal+' · '+wa;r.append(links)}}
@@ -318,8 +353,27 @@ history.push({role:'user',content:q},{role:'assistant',content:live||r.textConte
 log.scrollTop=u.offsetTop-log.offsetTop;busy=false}
 const hi=$('bothi'),hide=()=>{hi.classList.add('bye');setTimeout(()=>hi.hidden=true,400)};
 setTimeout(hide,10000);hi.onclick=()=>{hi.hidden=true;set(true)};
-const set=o=>{if(o)hi.hidden=true;bot.hidden=!o;btn.setAttribute('aria-expanded',o);if(!o)btn.focus()};
-btn.onclick=()=>set(bot.hidden);$('botx').onclick=()=>set(false);
+let shown=false,anim;
+const full='polygon(0% 0%,100% 0%,100% 100%,0% 100%)';
+// the chat stretches out of the icon like a genie, and is drawn back in on close
+const genie=[{transform:'scale(.04,.06)',clipPath:'polygon(62% 40%,80% 40%,92% 100%,86% 100%)',opacity:.3,offset:0},
+{transform:'scale(.34,.92) skewX(-11deg)',clipPath:'polygon(12% 0%,72% 0%,96% 100%,80% 100%)',opacity:1,offset:.36},
+{transform:'scale(.9,1.07) skewX(5deg)',clipPath:'polygon(0% 0%,100% 0%,95% 100%,52% 100%)',offset:.68},
+{transform:'scale(1.02,.98) skewX(-1.5deg)',clipPath:full,offset:.86},
+{transform:'none',clipPath:full,offset:1}];
+const set=(o,refocus=true)=>{if(o)hi.hidden=true;if(o===shown)return;shown=o;btn.setAttribute('aria-expanded',o);anim?.cancel();
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches||!bot.animate;
+if(o)bot.hidden=false;
+if(still)bot.hidden=!o;else{
+ const r=bot.getBoundingClientRect(),k=btn.getBoundingClientRect();
+ bot.style.transformOrigin=(k.left+k.width/2-r.left)+'px '+(k.top+k.height/2-r.top)+'px';
+ anim=bot.animate(genie,{duration:o?560:400,easing:o?'cubic-bezier(.3,.7,.3,1)':'linear',direction:o?'normal':'reverse'});
+ if(!o)anim.onfinish=()=>{bot.hidden=true};
+ btn.animate([{transform:'none'},{transform:'scale(.86,1.14)'},{transform:'scale(1.1,.9)'},{transform:'none'}],{duration:380,delay:o?0:260})}
+if(!o&&refocus)btn.focus()};
+btn.onclick=()=>set(!shown);$('botx').onclick=()=>set(false);
+// tapping elsewhere closes it; scrolling does not, and the conversation stays
+document.addEventListener('click',e=>{if(shown&&!e.composedPath().some(n=>n===bot||n===btn||n===hi))set(false,false)});
 bot.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
 $('botf').onsubmit=e=>{e.preventDefault();const q=$('boti').value;$('boti').value='';ask(q)};
 ['What can Lawrenz help with?','What tools does he use?','How do we start?'].forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);$('botq').append(b)})})();
