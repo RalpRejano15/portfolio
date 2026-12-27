@@ -40,8 +40,39 @@ async function draftReply(req, env) {
   return json({ error: "ai" }, 502);
 }
 
+const TOPICS = "services: what services he offers, what he can help with\nexecutive: calendar, inbox, email, meetings, travel, executive assistant work\noperations: operations, projects, reports, SOPs, hiring, onboarding\nautomation: automation, AI, workflows, CRM, Zapier\nmarketing: marketing, content writing, proofreading, social media, graphics, campaigns, ads\nbooks: bookkeeping, invoicing, payables, receivables, accounting\nrealestate: real estate experience or support\nhealthcare: healthcare, medical, pharmacy, HIPAA\ntools: software and tools he uses\nexperience: work history, experience, background, previous roles\nleadership: leading a team, management experience\ncredentials: certifications, credentials, English level\nlocation: where he is based\nprocess: how he works, his process\nsamples: examples of his work, portfolio samples\ncontact: how to contact, hire, book or start working with him\ngreeting: greetings such as hello or hi";
+const IDS = ["services", "executive", "operations", "automation", "marketing", "books", "realestate", "healthcare", "tools", "experience", "leadership", "credentials", "location", "process", "samples", "contact", "greeting"];
+async function pickAnswers(req, env) {
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  const origin = req.headers.get("origin");
+  if (!origin || new URL(origin).host !== new URL(req.url).host) return json({ error: "origin" }, 403);
+  const key = "ask:" + (req.headers.get("cf-connecting-ip") || "?"), now = Date.now();
+  const recent = (hits.get(key) || []).filter(t => now - t < 60000);
+  if (recent.length >= 10) return json({ error: "slow down" }, 429);
+  hits.set(key, [...recent, now]);
+  let q;
+  try { q = (await req.json()).question; } catch { return json({ error: "json" }, 400); }
+  if (typeof q !== "string" || !q.trim() || q.length > 200) return json({ error: "input" }, 400);
+  const system = "You route a visitor's question on Lawrenz's portfolio to prepared answers. Topics:\n" + TOPICS +
+    "\nReply with only the ids (at most 2, comma separated) of topics that directly answer the question. " +
+    "Reply none if no topic directly answers it, for example questions about rates, availability, hours or anything personal.";
+  for (const model of MODELS) {
+    try {
+      const out = await env.AI.run(model, { max_tokens: 20, temperature: 0, messages: [{ role: "system", content: system }, { role: "user", content: q }] });
+      const text = out?.response ?? out?.choices?.[0]?.message?.content;
+      if (typeof text !== "string") continue;
+      const words = text.toLowerCase().match(/[a-z]+/g) || [];
+      return json({ ids: [...new Set(words.filter(x => IDS.includes(x)))].slice(0, 2) });
+    } catch (e) { console.error("workers-ai", model, String(e)); }
+  }
+  return json({ error: "ai" }, 502);
+}
+
 export default {
   fetch(req, env) {
-    return new URL(req.url).pathname === "/api/draft" ? draftReply(req, env) : env.ASSETS.fetch(req);
+    const path = new URL(req.url).pathname;
+    if (path === "/api/draft") return draftReply(req, env);
+    if (path === "/api/ask") return pickAnswers(req, env);
+    return env.ASSETS.fetch(req);
   }
 };
