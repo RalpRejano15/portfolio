@@ -152,6 +152,11 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
 #botlog .terms{margin:8px 0;padding-left:18px;font-size:13px;line-height:1.45}#botlog .terms li{margin-bottom:4px}
 #botq[hidden]{display:none}
 #bot:has(#botq[hidden]) #botlog{max-height:none;flex:1;min-height:260px}
+#botlog .typing{display:flex;gap:5px;padding:13px 14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--walnut);animation:typing 1.2s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes typing{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none;opacity:.6}}
 </style>
 </head>
 <body>
@@ -356,10 +361,10 @@ const list=document.createElement('ul');list.className='terms';TERMS.forEach(t=>
 const row=document.createElement('div');
 row.append(button('I Agree',()=>{if(step!=='consent')return;row.remove();
  form.agreed=new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'long',timeStyle:'short'})+' (Manila time)';
- step='name';ui('Your full name',80);show(botSays("Thank you! What's your full name?"));box().focus()}),' ',
- button('No Thanks',()=>{if(step!=='consent')return;row.remove();reset();show(botSays("No problem, nothing was collected. You can still message Lawrenz on WhatsApp or email him at rlrejano@gmail.com."))}));
+ step='name';ui('Your full name',80);later(botSays("Thank you! What's your full name?"));box().focus()}),' ',
+ button('No Thanks',()=>{if(step!=='consent')return;row.remove();reset();later(botSays("No problem, nothing was collected. You can still message Lawrenz on WhatsApp or email him at rlrejano@gmail.com."))}));
 r.append(list,row)}
-const skip=()=>{form.reach='';preview(botSays(''))};
+const skip=()=>{form.reach='';const r=botSays('');preview(r);later(r)};
 // 5. review and send
 function preview(r){step='review';ui('Ask (no private info)',200);
 const data={...form},text='Name: '+data.name+'\nMessage: '+data.message+'\nReach me at: '+(data.reach||'not given');
@@ -439,11 +444,16 @@ const before=all.slice(0,i);let p=s?'his':/\b(message|reach|ask|contact|to|with|
 return /(^|[.!?]\s+)$/.test(before)?p[0].toUpperCase()+p.slice(1):p})}}
 function polish(r,q){const prev=[...history].reverse().find(m=>m.role==='assistant');vary(r,!!prev&&/\b(Lawrenz|he|him|his)\b/i.test(prev.content));
 if(FIX.test(q)&&!/^\W*(oh+|ah+|got it|my (mistake|bad)|i see|sorry)\b/i.test(r.textContent))r.prepend("Ohh, I see, my mistake! ")}
-async function ask(q){q=q.trim();if(!q||busy)return;busy=true;const u=add('u');u.textContent=q;const r=add('');r.textContent='…';log.scrollTop=log.scrollHeight;
+// Sid takes a moment and shows typing dots, like a person would
+function dots(r){r.hidden=true;const d=document.createElement('p');d.className='typing';d.setAttribute('aria-label','Sid is typing');d.innerHTML='<i></i><i></i><i></i>';r.before(d);return d}
+async function think(r,d,since){const want=Math.min(3600,1400+r.textContent.length*8+Math.random()*500);
+await new Promise(done=>setTimeout(done,Math.max(0,want-(performance.now()-since))));d.remove();r.hidden=false}
+function later(r){busy=true;const d=dots(r);log.scrollTop=log.scrollHeight;think(r,d,performance.now()).then(()=>{busy=false;show(r)})}
+async function ask(q){q=q.trim();if(!q||busy)return;busy=true;const u=add('u');u.textContent=q;const r=add(''),d=dots(r),t0=performance.now();log.scrollTop=log.scrollHeight;
 const h=handoff(q,r);
-if(h){history.push({role:'user',content:h==='contacts'?'How can I contact Lawrenz?':'I want to send Lawrenz a message.'},{role:'assistant',content:h==='contacts'?r.textContent:'The visitor is preparing a message to send with the Send button.'});log.scrollTop=(step==='consent'?r:u).offsetTop-log.offsetTop;busy=false;return}
+if(h){history.push({role:'user',content:h==='contacts'?'How can I contact Lawrenz?':'I want to send Lawrenz a message.'},{role:'assistant',content:h==='contacts'?r.textContent:'The visitor is preparing a message to send with the Send button.'});await think(r,d,t0);log.scrollTop=(step==='consent'?r:u).offsetTop-log.offsetTop;busy=false;return}
 const own=HELLO.test(q)?'Hi! How can I help you today?':solo(q);
-if(own){r.textContent=own;polish(r,q);history.push({role:'user',content:q},{role:'assistant',content:r.textContent});log.scrollTop=u.offsetTop-log.offsetTop;busy=false;return}
+if(own){r.textContent=own;polish(r,q);history.push({role:'user',content:q},{role:'assistant',content:r.textContent});await think(r,d,t0);log.scrollTop=u.offsetTop-log.offsetTop;busy=false;return}
 let live=null;
 if(location.protocol.startsWith('http'))try{const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,history:history.slice(-8)}),signal:AbortSignal.timeout(20000)});if(res.ok){const j=await res.json();if(typeof j.answer==='string')live=j.answer}}catch{}
 if(live){r.textContent=live;if(/discovery call|whatsapp/i.test(live)){const links=document.createElement('span');links.innerHTML='<br>'+cal+' · '+wa;r.append(links)}}
@@ -451,7 +461,7 @@ else r.innerHTML=concern(q)||next(q,keywords(q));
 polish(r,q);
 $('botmode').textContent="Lawrenz's virtual assistant · "+(live?'live':'quick answers');
 history.push({role:'user',content:q},{role:'assistant',content:r.textContent});
-log.scrollTop=u.offsetTop-log.offsetTop;busy=false}
+await think(r,d,t0);log.scrollTop=u.offsetTop-log.offsetTop;busy=false}
 const hi=$('bothi'),hide=()=>{hi.classList.add('bye');setTimeout(()=>hi.hidden=true,400)};
 setTimeout(hide,10000);hi.onclick=()=>{hi.hidden=true;set(true)};
 let shown=false,anim;
@@ -476,8 +486,8 @@ btn.onclick=()=>set(!shown);$('botx').onclick=()=>set(false);
 // tapping elsewhere closes it; scrolling does not, and the conversation stays
 document.addEventListener('click',e=>{if(shown&&!e.composedPath().some(n=>n===bot||n===btn||n===hi))set(false,false)});
 bot.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
-$('botf').onsubmit=e=>{e.preventDefault();const q=$('boti').value;$('boti').value='';ask(q)};
-['What can Lawrenz help with?','What tools does he use?','How do we start?'].forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{reset();ask(q)};$('botq').append(b)})})();
+$('botf').onsubmit=e=>{e.preventDefault();if(busy)return;const q=$('boti').value;$('boti').value='';ask(q)};
+['What can Lawrenz help with?','What tools does he use?','How do we start?'].forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{if(busy)return;reset();ask(q)};$('botq').append(b)})})();
 </script>
 </body>
 </html>
