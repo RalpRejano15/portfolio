@@ -1,0 +1,10 @@
+.git
+.assetsignore
+.wrangler
+node_modules
+netlify
+api
+cloudflare
+wrangler.jsonc
+package.json
+package-lock.json
