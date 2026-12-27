@@ -410,35 +410,47 @@ return ''}
 let talk=null;
 const HELLO=/^\W*(hi+|hello+|hey+|yo|good (morning|afternoon|evening|day))( there)?( sid)?\W*$/i;
 const PAINS=[
-[/onboard/i,"Onboarding is much easier when every step happens in the same order.","Is it new clients or new team members you're onboarding?","Which part slows you down the most right now?","building a clear onboarding process with checklists, SOPs and automated follow-ups"],
-[/overload|overwhelm|swamped|too (much|many)|stretched|burn(ed|t)? ?out|keep up|workload|no time/i,"That's a lot to carry, and it usually starts slipping into the important work.","Which tasks are taking up most of the time?","Roughly how many people are feeling the load?","taking over admin, organizing the workflow and automating repeat tasks"],
-[/\bleads?\b|prospect|sales|follow.?up|\bcrm\b|\bclients?\b.*\b(more|find|get|losing)\b|\b(more|find|get|losing)\b.*\bclients?\b/i,"Good leads can easily go cold when follow-up depends on memory.","Where do most of your leads come from?","What happens to a new lead today, from first message to follow-up?","lead generation, follow-up and keeping your CRM tidy"],
-[/e-?mail|inbox|calendar|schedul|meeting/i,"A busy inbox or calendar can eat the whole day.","What piles up the most, emails, meetings or scheduling?","Who handles it at the moment?","managing inboxes and calendars so your priorities stay clear"],
-[/invoic|bookkeep|payment|receivable|payable|expense|cash ?flow/i,"Money tasks are stressful when they're running late.","Is it mostly invoicing, collecting payments or recording expenses?","How do you keep track of it now?","invoicing, bookkeeping, payables and receivables"],
-[/marketing|social|content|post|brand|campaign|audience/i,"Staying visible is hard when you're also running the business.","What are you hoping your marketing brings in?","Which channels are you using now?","marketing, content and graphics"],
-[/process|system|sop|organi[sz]|report|project|deadline|mess|chaos|track/i,"It's tiring when the work depends on chasing people and remembering everything.","Where do things usually get stuck or lost?","Is any of it written down as a process yet?","setting up systems, SOPs, reports and project tracking"]];
-const OTHER=["","Happy to help you sort that out.","Can you tell me a bit more about what's happening?","What would you most like to be different?","executive support, operations, automation, marketing and bookkeeping"];
+[/client.*onboard|onboard.*client/i,"Ahh, client onboarding. First impressions matter a lot there.","What happens right after a new client says yes?","Which part of that takes the most back and forth?","setting up welcome steps, forms, checklists and automated follow-ups for new clients"],
+[/(hire|employee|staff|team member).*onboard|onboard.*(hire|employee|staff|team)/i,"Ahh, getting new people settled can take a lot out of you.","What does their first week look like right now?","Where do they usually get stuck?","building onboarding checklists and SOPs so new hires know what to do"],
+[/onboard/i,"Sure, we can dig into onboarding.","Do you mean onboarding new clients or new team members?","Got a sense of which step slows things down?","building a clear onboarding process with checklists, SOPs and automated follow-ups"],
+[/overload|overwhelm|swamped|too (much|many)|stretched|burn(ed|t)? ?out|keep up|workload|no time/i,"Oh, that sounds like a lot to juggle.","What's eating up most of the time?","About how many people are feeling it?","taking over admin, organizing the workflow and automating repeat tasks"],
+[/\bleads?\b|prospect|sales|follow.?up|\bcrm\b|\bclients?\b.*\b(more|find|get|losing)\b|\b(more|find|get|losing)\b.*\bclients?\b/i,"Ah, it's frustrating when good leads go quiet.","Where do most of your leads come from?","What happens after someone first reaches out?","lead generation, follow-up and keeping your CRM tidy"],
+[/e-?mail|inbox|calendar|schedul|meeting/i,"Oh, a busy inbox or calendar can eat the whole day.","What piles up the most, emails or meetings?","Who's handling it at the moment?","managing inboxes and calendars so your priorities stay clear"],
+[/invoic|bookkeep|payment|receivable|payable|expense|cash ?flow/i,"Yeah, money tasks are stressful when they fall behind.","Is it mostly invoicing, collecting or recording expenses?","How are you keeping track of it now?","invoicing, bookkeeping, payables and receivables"],
+[/marketing|social|content|post|brand|campaign|audience/i,"True, staying visible is tough while you're running everything else.","What are you hoping your marketing brings in?","Which channels are you using now?","marketing, content and graphics"],
+[/process|system|sop|organi[sz]|report|project|deadline|mess|chaos|track/i,"Oh, chasing people and remembering everything gets tiring fast.","Where do things usually get stuck?","Is any of it written down yet?","setting up systems, SOPs, reports and project tracking"]];
+const OTHER=["","Sure, happy to help you sort it out.","What's been happening?","What would you love to see change first?","executive support, operations, automation, marketing and bookkeeping"];
 const PAIN=/^(?!.*\b(to|wanna) (know|see|ask|view|check|send|contact|talk|message|hire|book)\b)(?!.*\b(his|samples?|resume)\b).*(\b(i|we|i'm|we're|im|my|our)\b.*\b(need|help|struggl\w*|overwhelm\w*|overload\w*|swamped|behind|drowning|mess|disorgani[sz]ed|too (much|many)|keep up|no time|losing|missing|slow|chaos|stuck|issues?|problems?|hard time|looking for)\b)/i;
 function concern(q){
+if(FIX.test(q)){const rest=q.replace(/^.*\b(mean|meant)\b/i,''),x=PAINS.find(x=>x[0].test(rest));if(x){talk={p:x,n:1};return "Ohh, I see, my mistake! "+x[1].replace(/^(Ahh|Oh|Ah|Sure|Yeah|True),? /,'').replace(/^./,c=>c.toUpperCase())+' '+x[2]}}
 const ask=/\?\s*$|^\s*(what|how|who|where|when|why|can|could|do|does|did|is|are|will|would)\b/i.test(q);
 if(talk&&!ask){
  if(/^\W*(no|nope|stop|never ?mind|not now)\b/i.test(q)){talk=null;return "No problem. I'm here if you have other questions."}
- if(talk.n===1){talk.n=2;return "I see, that helps. "+talk.p[3]}
+ if(talk.n===1){talk.n=2;return "Got it, that helps. "+talk.p[3]}
  const p=talk.p;talk=null;
- return "Thanks for sharing that. Lawrenz can help with "+p[4]+". The best next step is to talk it through with him on WhatsApp, at <a href='mailto:rlrejano@gmail.com'>rlrejano@gmail.com</a>, or in a discovery call:<br>"+wa+' · '+cal}
+ return "Thanks for walking me through that. Lawrenz can help with "+p[4]+". Want to talk it through with him? You can reach him on WhatsApp, at <a href='mailto:rlrejano@gmail.com'>rlrejano@gmail.com</a>, or book a discovery call:<br>"+wa+' · '+cal}
 if(!PAIN.test(q))return '';
 const p=PAINS.find(x=>x[0].test(q))||OTHER;talk={p,n:1};return p[1]+' '+p[2]}
+const FIX=/^\W*(no+|nope|nah|actually|sorry)\b.*\b(i mean|i meant|not that|not what)\b|^\W*(i mean|i meant|not that)\b|\bnot what i (mean|meant|asked)\b|\bthat'?s not (it|right|what)\b/i;
+// use his name once, then "he", "him" or "his"
+function vary(el,named){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(/\bI'm Sid\b|Rejano/.test(el.textContent))return;
+n.data=n.data.replace(/\bLawrenz(['’]s)?/g,(m,s,i,all)=>{if(!named){named=true;return m}
+const before=all.slice(0,i);let p=s?'his':/\b(message|reach|ask|contact|to|with|for|from|tell|email|call|about)\s+$/i.test(before)?'him':'he';
+return /(^|[.!?]\s+)$/.test(before)?p[0].toUpperCase()+p.slice(1):p})}}
+function polish(r,q){const prev=[...history].reverse().find(m=>m.role==='assistant');vary(r,!!prev&&/\b(Lawrenz|he|him|his)\b/i.test(prev.content));
+if(FIX.test(q)&&!/^\W*(oh+|ah+|got it|my (mistake|bad)|i see|sorry)\b/i.test(r.textContent))r.prepend("Ohh, I see, my mistake! ")}
 async function ask(q){q=q.trim();if(!q||busy)return;busy=true;const u=add('u');u.textContent=q;const r=add('');r.textContent='…';log.scrollTop=log.scrollHeight;
 const h=handoff(q,r);
 if(h){history.push({role:'user',content:h==='contacts'?'How can I contact Lawrenz?':'I want to send Lawrenz a message.'},{role:'assistant',content:h==='contacts'?r.textContent:'The visitor is preparing a message to send with the Send button.'});log.scrollTop=(step==='consent'?r:u).offsetTop-log.offsetTop;busy=false;return}
 const own=HELLO.test(q)?'Hi! How can I help you today?':solo(q);
-if(own){r.textContent=own;history.push({role:'user',content:q},{role:'assistant',content:own});log.scrollTop=u.offsetTop-log.offsetTop;busy=false;return}
+if(own){r.textContent=own;polish(r,q);history.push({role:'user',content:q},{role:'assistant',content:r.textContent});log.scrollTop=u.offsetTop-log.offsetTop;busy=false;return}
 let live=null;
 if(location.protocol.startsWith('http'))try{const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,history:history.slice(-8)}),signal:AbortSignal.timeout(20000)});if(res.ok){const j=await res.json();if(typeof j.answer==='string')live=j.answer}}catch{}
 if(live){r.textContent=live;if(/discovery call|whatsapp/i.test(live)){const links=document.createElement('span');links.innerHTML='<br>'+cal+' · '+wa;r.append(links)}}
 else r.innerHTML=concern(q)||next(q,keywords(q));
+polish(r,q);
 $('botmode').textContent="Lawrenz's virtual assistant · "+(live?'live':'quick answers');
-history.push({role:'user',content:q},{role:'assistant',content:live||r.textContent});
+history.push({role:'user',content:q},{role:'assistant',content:r.textContent});
 log.scrollTop=u.offsetTop-log.offsetTop;busy=false}
 const hi=$('bothi'),hide=()=>{hi.classList.add('bye');setTimeout(()=>hi.hidden=true,400)};
 setTimeout(hide,10000);hi.onclick=()=>{hi.hidden=true;set(true)};
