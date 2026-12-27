@@ -40,8 +40,8 @@ async function draftReply(req, env) {
   return json({ error: "ai" }, 502);
 }
 
-const TOPICS = "services: what services he offers, what he can help with\nexecutive: calendar, inbox, email, meetings, travel, executive assistant work\noperations: operations, projects, reports, SOPs, hiring, onboarding\nautomation: automation, AI, workflows, CRM, Zapier\nmarketing: marketing, content writing, proofreading, social media, graphics, campaigns, ads\nbooks: bookkeeping, invoicing, payables, receivables, accounting\nrealestate: real estate experience or support\nhealthcare: healthcare, medical, pharmacy, HIPAA\ntools: software and tools he uses\nexperience: work history, experience, background, previous roles\nleadership: leading a team, management experience\ncredentials: certifications, credentials, English level\nlocation: where he is based\nprocess: how he works, his process\nsamples: examples of his work, portfolio samples\ncontact: how to contact, hire, book or start working with him\ngreeting: greetings such as hello or hi";
-const IDS = ["services", "executive", "operations", "automation", "marketing", "books", "realestate", "healthcare", "tools", "experience", "leadership", "credentials", "location", "process", "samples", "contact", "greeting"];
+const TOPICS = "services: what services he offers, what he can help with\nleadgen: lead generation, prospecting, finding, qualifying or following up leads\nexecutive: executive assistant and admin tasks: calendar, scheduling appointments, inbox, email, meetings, travel, data entry, research\noperations: operations and project tasks: project coordination, task tracking, follow-ups, reports, SOPs, documentation, hiring, recruiting, onboarding\nautomation: automation tasks: AI tools, chatbots, workflows, Zapier, CRM setup and upkeep\nmarketing: marketing tasks: content writing, social media, proofreading, post scheduling, graphics, ad campaigns\nbooks: bookkeeping tasks: invoicing, bookkeeping, payables, receivables, expense tracking\nrealestate: real estate tasks: listings, transaction coordination, buyer and seller follow-up\nhealthcare: healthcare, medical, pharmacy, HIPAA\ntools: software and tools he uses\nexperience: work history, experience, background, previous roles\nleadership: leading a team, management experience\ncredentials: certifications, credentials, English level\nlocation: where he is based\nprocess: how he works, his process\nsamples: examples of his work, portfolio samples\ncontact: how to contact, hire, book or start working with him\ngreeting: greetings such as hello or hi";
+const IDS = ["services", "leadgen", "executive", "operations", "automation", "marketing", "books", "realestate", "healthcare", "tools", "experience", "leadership", "credentials", "location", "process", "samples", "contact", "greeting"];
 async function pickAnswers(req, env) {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   const origin = req.headers.get("origin");
@@ -55,6 +55,8 @@ async function pickAnswers(req, env) {
   if (typeof q !== "string" || !q.trim() || q.length > 200) return json({ error: "input" }, 400);
   const system = "You route a visitor's question on Lawrenz's portfolio to prepared answers. Topics:\n" + TOPICS +
     "\nReply with only the id of the one topic that best answers the question. Add a second id (comma separated) only if the visitor asks two separate things. " +
+    "Treat a task as covered when it clearly belongs to one of the task topics, even if not named word for word. " +
+    "Work from a different profession, such as video editing, software development, legal or medical advice, is not covered. " +
     "Reply none if no topic directly answers it, for example questions about rates, availability, hours or anything personal.";
   for (const model of MODELS) {
     try {
