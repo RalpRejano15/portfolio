@@ -184,6 +184,8 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
 .tbody h3{font:700 14px Karla,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
 .tbody p{display:flex;gap:8px}
 .tbody p span{flex:none;width:30px;font-variant-numeric:tabular-nums;opacity:.75}
+#termsfoot{font:inherit;background:none;border:0;padding:0;color:var(--rule);cursor:pointer}
+#termsfoot:hover{color:var(--caramel)}
 </style>
 </head>
 <body>
@@ -253,7 +255,7 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
     <div><b>Find me</b><p style="margin:0;color:var(--rule)">rlrejano@gmail.com</p><a href="https://calendly.com/rlrejano/discovery-call" target="_blank" rel="noopener">Book a discovery call ↗</a><a href="https://wa.me/639652813334?text=Hi%20Lawrenz%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20chat." target="_blank" rel="noopener">WhatsApp ↗</a><a href="https://www.linkedin.com/in/lawrenzrejano/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
   </div>
   <div class="big" aria-hidden="true">stay cozy</div>
-  <div class="row base"><span>© 2026 Lawrenz Rejano</span><a href="#home">Back to top ↑</a></div>
+  <div class="row base"><span>© 2026 Lawrenz Rejano</span><button type="button" id="termsfoot" aria-haspopup="dialog">Terms and Conditions</button><a href="#home">Back to top ↑</a></div>
 </div></div></footer>
 
 <dialog id="d"><h2 id="dt"></h2><p id="dp"></p><img id="di" alt=""><button class="btn" id="back" type="button">← Back</button><div id="dg"></div><div id="dw" hidden><iframe id="df"></iframe><p><a class="btn" id="dfl" target="_blank" rel="noopener">Open full screen ↗</a></p></div><p><a class="btn solid" id="dl" target="_blank" rel="noopener">Visit the website ↗</a></p><form method="dialog" id="cf"><button class="btn">Close</button></form></dialog>
@@ -412,7 +414,7 @@ const row=document.createElement('div');
 row.append(button('Send to Lawrenz',async()=>{if(row.dataset.done)return;row.dataset.done=1;
  if(sent>=3){r.textContent="You've sent a few messages already. For anything more, reach him here:\n";selfSend(r,text);return reset()}
  row.textContent='Sending\u2026';reset();let ok=false;
- try{const body={access_key:KEY,subject:'New message from '+data.name,from_name:'Sid, portfolio assistant',
+ try{const body={access_key:KEY,subject:'New message from '+data.first+' | '+data.name.slice(data.first.length+1),from_name:'Sid, portfolio assistant',
   name:data.name,email:data.email,whatsapp:data.phone||'not given',message:data.message,
   privacy_receipt:'Ticked the box agreeing to the Privacy Terms and the Terms and Conditions (both version '+TERMS_VERSION+') on '+data.agreed};
   const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
@@ -536,6 +538,7 @@ const terms=$('terms');let closing;
 const shutTerms=()=>{if(!terms.open)return;terms.classList.add('bye');closing=setTimeout(()=>{terms.close();terms.classList.remove('bye')},220)};
 const openTerms=()=>{clearTimeout(closing);terms.classList.remove('bye');if(!terms.open)terms.showModal();terms.querySelector('.tbody').scrollTop=0};
 $('termsopen').onclick=openTerms;
+$('termsfoot').onclick=e=>{e.stopPropagation();openTerms()};
 terms.addEventListener('click',e=>{e.stopPropagation();if(e.target===terms)shutTerms()});
 terms.addEventListener('cancel',e=>{e.preventDefault();shutTerms()});
 $('termsx').onclick=shutTerms;
