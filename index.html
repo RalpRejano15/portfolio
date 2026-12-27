@@ -401,9 +401,17 @@ if(ASKSID.test(q)){askConsent(r);return true}
 if(SEND.test(q)){reset();contacts(r,/\d{7}|\S@\S|\b(call|text) me\b/i.test(q));return 'contacts'}
 if(step==='consent'){if(/^\W*(yes|ok(ay)?|i agree|agree|sure)\b/i.test(q)){r.textContent="Please tap I Agree above to continue.";return true}reset()}
 return false}
+function solo(q){
+if(/^(?=.*\b(did|was|is)\b)(?=.*\b(ai|chat ?gpt|claude)\b)(?=.*\b(web ?site|site|page|portfolio)\b)/i.test(q))return "I'm not sure of the details of how this website was put together, so it's best to ask Lawrenz directly.";
+if(/\bhelp from\b|\b(who|anyone|someone|somebody)( else)? (helped|assisted)\b|\b(did|has) (anyone|someone|somebody)( else)? (help|assist)|\b(did|does) (he|lawrenz) (have|get|need|hire)\b.{0,20}\b(help|team|assistants?|someone)\b|\bdoes (he|lawrenz) (have|work with|use) (a |an )?(team|assistants?|subcontractors?|partners?|agency)\b|\bdoes (he|lawrenz) (work (alone|by himself|on his own)|outsource)/i.test(q))return "Lawrenz works on his own as an independent contractor. The only people he has worked alongside are those from his past clients and employers.";
+if(/\b(who (built|made|created|designed|coded|developed)|(did|has) (he|lawrenz)\b.{0,30}\b(build|built|make|made|create|created|design|designed|code|coded|develop|developed))\b.{0,30}\b(web ?site|site|page|portfolio|this|it)\b/i.test(q))return "Yes, Lawrenz built this website himself. He's an independent contractor and does his work on his own.";
+if(/\b(did|does|has) (he|lawrenz)\b.{0,60}\b(himself|alone|on his own|by himself)\b/i.test(q))return "Yes, Lawrenz does the work himself. He's an independent contractor, so you deal with him directly.";
+return ''}
 async function ask(q){q=q.trim();if(!q||busy)return;busy=true;const u=add('u');u.textContent=q;const r=add('');r.textContent='…';log.scrollTop=log.scrollHeight;
 const h=handoff(q,r);
 if(h){history.push({role:'user',content:h==='contacts'?'How can I contact Lawrenz?':'I want to send Lawrenz a message.'},{role:'assistant',content:h==='contacts'?r.textContent:'The visitor is preparing a message to send with the Send button.'});log.scrollTop=(step==='consent'?r:u).offsetTop-log.offsetTop;busy=false;return}
+const own=solo(q);
+if(own){r.textContent=own;history.push({role:'user',content:q},{role:'assistant',content:own});log.scrollTop=u.offsetTop-log.offsetTop;busy=false;return}
 let live=null;
 if(location.protocol.startsWith('http'))try{const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,history:history.slice(-8)}),signal:AbortSignal.timeout(20000)});if(res.ok){const j=await res.json();if(typeof j.answer==='string')live=j.answer}}catch{}
 if(live){r.textContent=live;if(/discovery call|whatsapp/i.test(live)){const links=document.createElement('span');links.innerHTML='<br>'+cal+' · '+wa;r.append(links)}}
