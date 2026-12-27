@@ -157,6 +157,7 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
 .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
 @keyframes typing{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.typing i{animation:none;opacity:.6}}
+#botcc{flex:none;width:104px;font:16px Karla,sans-serif;border:1px solid var(--rule);border-radius:99px;padding:8px 6px;background:#fff;color:#2b1a12}
 </style>
 </head>
 <body>
@@ -337,8 +338,8 @@ let busy=false;const history=[];
 const ASKSID=/(\b(can|could|would|will) (you|u|sid)\b|\b(you|sid)( to)?(?= (send|pass|forward|relay|deliver))|\bsid[,:]?(?= )|^\W*(please |pls )?)\s*(please |pls )?(also )?\b(send|pass|forward|relay|deliver|take)\b(?! me\b).{0,30}\b(him|lawrenz|my (message|info\w*|details|number|contact|e-?mail)|for me)\b|(\b(can|could|would|will) (you|u|sid)\b|\b(you|sid) to\b|^\W*(please |pls )?|\bsid[,:]?)\s*(please |pls )?\btell (him|lawrenz)\b|\b(send|pass|forward|relay|leave)\b.{0,30}\b(through you|with you)\b|\b(can|could|would|will) (you|u|sid) take (a|my) message\b/i;
 const SEND=/\b(send|pass|forward|relay|leave)\b.{0,30}\b(him|lawrenz|my (message|info\w*|details|number|contact))|\bleave a (message|note)\b|\b(pass|send|forward|relay)\b.{0,20}\bmessage\b(?!.*\bmy (clients|team|customers))|\btell (him|lawrenz)\b|\btake (down )?my (info\w*|details|message|number|contact)|\bmy (number|phone|e-?mail) is\b|\b(call|text) me (at|on)\b|^\W*(\+?\d[\d\s-]{7,}|\S+@\S+\.\S+)\W*$/i;
 const KEY='528ccefe-2f81-4bab-bbb1-610ec2cc4e42'; // Web3Forms access key, made to be public
-const TERMS_VERSION='27 December 2026';
-const TERMS=['I collect your full name, your message, your WhatsApp number or email if you give one, and the time you agree to these terms.',
+const TERMS_VERSION='28 December 2026';
+const TERMS=['I collect your first and last name, email address, WhatsApp number if you give one, your message, and the time you agree to these terms.',
 'It is used only to read and reply to your message. It is not sold or used for marketing.',
 'It reaches my email through a form service, which keeps a copy for 30 days.',
 'Please leave out passwords, bank details and health information.',
@@ -347,8 +348,14 @@ const msgLink=(href,label)=>{const a=document.createElement('a');a.href=href;a.t
 const EMAIL=/[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}/i,PHONE=/\+?\d[\d\s().-]{6,}\d/;
 let step='',form={},sent=0;
 const box=()=>$('boti');
-function ui(hint,max){box().placeholder=hint;box().maxLength=max;$('botq').hidden=!!step}
+function ui(hint,max){box().placeholder=hint;box().inputMode='text';const c=$('botcc');if(c)c.hidden=true;box().maxLength=max;$('botq').hidden=!!step}
 function reset(){step='';form={};ui('Ask (no private info)',200)}
+// country codes for the WhatsApp step
+const cc=document.createElement('select');cc.id='botcc';cc.hidden=true;cc.setAttribute('aria-label','Country code');
+cc.add(new Option('Code',''));
+'PH +63,US +1,CA +1,GB +44,AU +61,NZ +64,SG +65,HK +852,MY +60,ID +62,TH +66,VN +84,JP +81,KR +82,CN +86,TW +886,IN +91,PK +92,BD +880,AE +971,SA +966,QA +974,KW +965,IL +972,TR +90,IE +353,DE +49,FR +33,ES +34,PT +351,IT +39,NL +31,BE +32,CH +41,AT +43,SE +46,NO +47,DK +45,FI +358,PL +48,RO +40,GR +30,CZ +420,HU +36,UA +380,ZA +27,NG +234,KE +254,GH +233,EG +20,MA +212,MX +52,BR +55,AR +54,CL +56,CO +57,PE +51'.split(',').forEach(x=>cc.add(new Option(x,x.split(' ')[1])));
+box().before(cc);
+const askMessage=r=>{step='message';ui('Your message',800);r.textContent="Great, "+form.first+". What message would you like to send Lawrenz?"};
 function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.className='sendbtn';
 // stopPropagation: these buttons disappear, which must not count as a tap outside the chat
 b.onclick=e=>{e.stopPropagation();fn()};return b}
@@ -361,25 +368,24 @@ const list=document.createElement('ul');list.className='terms';TERMS.forEach(t=>
 const row=document.createElement('div');
 row.append(button('I Agree',()=>{if(step!=='consent')return;row.remove();
  form.agreed=new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'long',timeStyle:'short'})+' (Manila time)';
- step='name';ui('Your full name',80);later(botSays("Thank you! What's your full name?"));box().focus()}),' ',
+ step='first';ui('Your first name',60);later(botSays("Thank you! What's your first name?"));box().focus()}),' ',
  button('No Thanks',()=>{if(step!=='consent')return;row.remove();reset();later(botSays("No problem, nothing was collected. You can still message Lawrenz on WhatsApp or email him at rlrejano@gmail.com."))}));
 r.append(list,row)}
-const skip=()=>{form.reach='';const r=botSays('');preview(r);later(r)};
+const skip=()=>{form.phone='';const r=botSays('');askMessage(r);later(r)};
 // 5. review and send
 function preview(r){step='review';ui('Ask (no private info)',200);
-const data={...form},text='Name: '+data.name+'\nMessage: '+data.message+'\nReach me at: '+(data.reach||'not given');
+const data={...form},text='Name: '+data.name+'\nEmail: '+data.email+'\nWhatsApp: '+(data.phone||'not given')+'\nMessage: '+data.message;
 r.textContent="Here's what I have. It's only sent when you tap the button.\n\n"+text+'\n';
 const row=document.createElement('div');
 row.append(button('Send to Lawrenz',async()=>{if(row.dataset.done)return;row.dataset.done=1;
  if(sent>=3){r.textContent="You've sent a few messages already. For anything more, reach him here:\n";selfSend(r,text);return reset()}
  row.textContent='Sending\u2026';reset();let ok=false;
- try{const mail=data.reach.match(EMAIL),body={access_key:KEY,subject:'New message from '+data.name,from_name:'Sid, portfolio assistant',
-  name:data.name,message:data.message,reach_at:data.reach||'not given',
+ try{const body={access_key:KEY,subject:'New message from '+data.name,from_name:'Sid, portfolio assistant',
+  name:data.name,email:data.email,whatsapp:data.phone||'not given',message:data.message,
   privacy_receipt:'Agreed to the privacy terms (version '+TERMS_VERSION+') on '+data.agreed};
-  if(mail)body.email=mail[0];
   const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
   ok=res.ok&&(await res.json()).success===true}catch{}
- if(ok){sent++;r.textContent='\u2713 Sent. Thank you, '+data.name+"! Your message is on its way to Lawrenz."}
+ if(ok){sent++;r.textContent='\u2713 Sent. Thank you, '+data.first+"! Your message is on its way to Lawrenz."}
  else{r.textContent="Sorry, that didn't go through. You can send it yourself instead:\n";selfSend(r,text)}
  show(r)}),' ',
  button('Cancel',()=>{if(row.dataset.done)return;row.dataset.done=1;reset();r.textContent="Okay, I didn't send it."}));
@@ -390,18 +396,28 @@ r.append(msgLink('https://wa.me/639652813334?text='+e(text),'Send on WhatsApp \u
 function contacts(r,shared){r.innerHTML=(shared?"Just so you know, that hasn't been sent to Lawrenz. ":'')+"You can reach Lawrenz directly on WhatsApp, by email at <a href='mailto:rlrejano@gmail.com'>rlrejano@gmail.com</a>, or through a discovery call:<br>"+wa+' · '+cal}
 function handoff(q,r){
 if(step&&step!=='review'&&/^\W*(cancel|never ?mind|stop)\b/i.test(q)){reset();r.textContent="No problem, I've cleared it. What else can I help with?";return true}
-if(step==='name'){if(/\?\s*$/.test(q)){reset();return false}
- if(q.length<2||/\d|@/.test(q)){r.textContent="Please type your full name.";return true}
- form.name=q.replace(/^(i am|i'm|my name is|this is)\s+/i,'');step='message';ui('Your message',800);
- r.textContent="Nice to meet you, "+form.name+"! What message would you like to send Lawrenz?";return true}
-if(step==='message'){form.message=q;step='reach';ui('WhatsApp number or email',100);
- r.textContent="Got it. How can Lawrenz reach you back? Share your WhatsApp number (with country code) or your email. This is optional.";
- r.append(document.createElement('br'),button('Skip',()=>{if(step==='reach'){skip()}}));return true}
-if(step==='reach'){
- if(/^\W*(skip|no|none|n\/a)\b/i.test(q)){form.reach='';preview(r);return true}
- const m=q.match(EMAIL),p=q.match(PHONE);
- if(!m&&!p){r.textContent="That doesn't look like a WhatsApp number or email. Please try again, or type skip.";return true}
- form.reach=m?m[0]:'WhatsApp '+p[0].trim();preview(r);return true}
+const NAME=q=>q.replace(/^(i am|i'm|my name is|this is)\s+/i,'').trim();
+if(step==='first'||step==='last'){if(/\?\s*$/.test(q)){reset();return false}
+ const v=NAME(q);
+ if(!v||/\d|@/.test(v)){r.textContent="Please type your "+step+" name.";return true}
+ if(step==='first'){form.first=v;step='last';ui('Your last name',60);r.textContent="Thanks! And your last name?";return true}
+ form.name=form.first+' '+v;step='email';ui('Your email address',100);box().inputMode='email';
+ r.textContent="Nice to meet you, "+form.first+"! What's your email address?";return true}
+if(step==='email'){if(/\?\s*$/.test(q)){reset();return false}
+ const m=q.match(EMAIL);
+ if(!m){r.textContent="That email doesn't look right. Could you type it again? For example, name@example.com.";return true}
+ form.email=m[0];step='phone';ui('Number',20);box().inputMode='tel';cc.hidden=false;
+ r.textContent="Got it, "+form.first+". Do you have a WhatsApp number? Pick your country code and type the number, or tap Skip.";
+ r.append(document.createElement('br'),button('Skip',()=>{if(step==='phone')skip()}));return true}
+if(step==='phone'){
+ if(/^\W*(skip|no|none|n\/a)\b/i.test(q)){form.phone='';askMessage(r);return true}
+ const plus=q.trim().startsWith('+'),code=cc.value;let n=q.replace(/\D/g,'');
+ if(!/^[\d\s().+-]+$/.test(q.trim())||n.length<6||n.length>15){r.textContent="That number doesn't look right. Please try again, or type skip.";return true}
+ if(!plus&&!code){r.textContent="Please pick your country code from the list, then send the number again.";box().value=q;return true}
+ // a leading 0 is dropped after a country code, except for Italy
+ if(!plus&&code!=='+39')n=n.replace(/^0+/,'');
+ form.phone=plus?'+'+n:code+' '+n;askMessage(r);return true}
+if(step==='message'){form.message=q;preview(r);return true}
 if(ASKSID.test(q)){askConsent(r);return true}
 if(SEND.test(q)){reset();contacts(r,/\d{7}|\S@\S|\b(call|text) me\b/i.test(q));return 'contacts'}
 if(step==='consent'){if(/^\W*(yes|ok(ay)?|i agree|agree|sure)\b/i.test(q)){r.textContent="Please tap I Agree above to continue.";return true}reset()}
