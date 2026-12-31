@@ -547,12 +547,17 @@ function dots(r){r.hidden=true;const d=document.createElement('p');d.className='
 async function think(r,d,since){const want=Math.min(3600,1400+r.textContent.length*8+Math.random()*500);
 await new Promise(done=>setTimeout(done,Math.max(0,want-(performance.now()-since))));d.remove();r.hidden=false}
 function later(r){busy=true;const d=dots(r);log.scrollTop=log.scrollHeight;think(r,d,performance.now()).then(()=>{busy=false;show(r)})}
+// shift and status are public on the team view; the team worker words the answer
+const HOURS=/\b(shift|schedule|timesheet|(working|office|business) hours|availability|time ?zone|day off)\b|\b(he|lawrenz)\b.{0,30}\b(available|online|around|working|in today|on duty|on break|busy|free|status)\b|\b(is|are) (he|lawrenz) (in|there|off|out|away)\b|\b(lawrenz'?s?|his) (status|hours)\b|\bwhen (does|will|is) (he|lawrenz)\b.{0,30}\b(work|start|finish|back|online|in)\b/i;
 async function ask(q,from){q=q.trim();if(!q||busy)return;
 if(offer&&/^(yes|yes please|ok|okay|sure|please|go|sige)[.!]*$/i.test(q)){add('u').textContent=q;return offer.click()}
 if(offer){offer.remove();offer=null}
 busy=true;const u=add(from?'note':'u');u.textContent=from?'You asked '+from+': “'+q+'”':q;const r=add(''),d=dots(r),t0=performance.now();log.scrollTop=log.scrollHeight;
 const h=handoff(q,r);
 if(h){history.push({role:'user',content:h==='contacts'?'How can I contact Lawrenz?':'I want to send Lawrenz a message.'},{role:'assistant',content:h==='contacts'?r.textContent:'The visitor is preparing a message to send with the Send button.'});await think(r,d,t0);log.scrollTop=(step==='consent'?r:u).offsetTop-log.offsetTop;busy=false;return}
+if((!step||step==='review')&&HOURS.test(q)){
+let said='';try{const res=await fetch('https://team-public.rlrejano.workers.dev/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:'website',text:q}),signal:AbortSignal.timeout(15000)});const j=await res.json();if(/shift|schedule/i.test(j.reply||''))said=j.reply}catch{}
+if(said){r.textContent=(from?from+' sent you my way! ':'')+said;history.push({role:'user',content:q},{role:'assistant',content:r.textContent});await think(r,d,t0);log.scrollTop=u.offsetTop-log.offsetTop;busy=false;return}}
 const t=!step||step==='review'?teamRule(q,!!from):null;
 if(t){r.textContent=(from?from+' sent you my way! ':'')+t.text;history.push({role:'user',content:q},{role:'assistant',content:r.textContent});
 await think(r,d,t0);if(t.go){offer=button('🛎️ Go to '+(t.go==='inbox'?'Iris':'Wes'),()=>walkOver(t.go,q));r.after(offer)}
