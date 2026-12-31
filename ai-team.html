@@ -22,6 +22,9 @@
   button.main{background:var(--tan);color:var(--brown)}
   select,input,textarea{border:1px solid var(--tan);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);font-weight:400}
   [hidden]{display:none !important}
+  .wait{opacity:0;transform:translateY(34px)} .arrive{transition:opacity .8s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+  .note-line{font-style:italic;font-size:12px;color:var(--muted);text-align:center;margin:4px 0 8px} #threads div div.note-line{width:auto;max-width:100%;padding:0;margin:4px auto 8px;background:none}
+  #threads .go{display:block;margin:0 0 8px;border-radius:12px;padding:8px 14px}
   .head{position:sticky;top:0;z-index:5;width:100%;margin-bottom:14px;padding:14px 0 12px;background:linear-gradient(180deg,#38281b,#2a1d13);border-bottom:2px solid var(--tan);box-shadow:0 6px 18px #0006}
   #menu{font-size:20px;line-height:1;padding:10px 13px;border-radius:10px;color:var(--cream)}
   #now{color:var(--soft);font-size:13px;margin-top:3px;font-variant-numeric:tabular-nums}
@@ -155,20 +158,26 @@
   @media (max-width:1000px){#team{grid-template-columns:repeat(2,minmax(0,1fr))} #lists{grid-template-columns:1fr}}
   @media (max-width:560px){#team{grid-template-columns:1fr} .empty{display:none} #floor{aspect-ratio:4/3}}
   @media (prefers-reduced-motion:reduce){#dot.on{animation:none}}
+  #approvals.box,#lists #approvals{padding:0}
+  #approvals>.bar:first-child{padding:10px 14px;border-bottom:1px solid var(--line)} #approvals>.bar:first-child h2{font-size:20px}
+  #approvals>.note,#approvals>#abar,#approvals>#plist{padding-left:14px;padding-right:14px} #approvals>.note:empty{display:none}
+  #approvals #plist .none{padding:14px 0}
+  #office,.box,#charts,#metrics,#periodbar,#sections,#urgent>*{margin-bottom:10px} #urgent:empty{display:none} #lists{gap:10px} #lists>*{margin:0}
 
   body{padding:0;overflow:hidden}
   #widget{position:relative;padding:12px;min-height:560px}
   #office{margin:0}
   .right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  #chatbtn{position:static;padding:8px 14px;box-shadow:none}
   #chatpanel{position:absolute;right:12px;bottom:auto;top:56px;width:min(360px,calc(100% - 24px));height:460px;transform-origin:90% -8%}
   #pop{padding-right:34px}
   #pop .x{position:absolute;top:4px;right:4px;margin:0;width:24px;height:24px;padding:0;line-height:1;border:0;color:var(--cream);font-size:18px}
   @media (max-width:560px){#team{grid-template-columns:repeat(2,minmax(0,1fr))} .card .name{font-size:18px} #team .hud{font-size:8px}}
+  .hint{font-size:12px;color:var(--soft);margin:-2px 0 8px}
 
   /* website theme: colors, fonts, borders and corners only */
-  body{background:transparent}
-  #widget{background:var(--brown);border:1px solid #cbb59a;border-radius:12px}
+  body{background:transparent;margin:0}
+  #widget{background:transparent;border:0;padding:0 6px}
+  #office{margin:0;background:transparent;border:0}
   h1,h2,h3,.name,.tile b,.chathead strong{font-family:Newsreader,Georgia,serif;font-weight:400}
   .card,.empty{border-radius:6px}
   .empty,.seg,.chip,#viewctl button{border-color:#5b3b27}
@@ -184,8 +193,8 @@
 <div id="widget">
   <section id="office" aria-label="My AI team, live">
     <div class="bar"><div class="live"><span id="dot"></span><span id="summary">Connecting…</span></div>
-      <div class="right"><div id="views" class="seg" role="group" aria-label="View"></div><button id="chatbtn" type="button">💬 Chat</button></div></div>
-    <div class="legend" id="legend"></div>
+      <div class="right"><div id="views" class="seg" role="group" aria-label="View"></div></div></div>
+    <div class="legend" id="legend"></div><div class="hint">Tap a teammate to say hello 👋</div>
     <div id="stage"><canvas id="floor" role="img" aria-label="The office. Use the Cameras view for a keyboard friendly list."></canvas><div id="tip" hidden></div><div id="pop" hidden></div></div>
     <div id="team" hidden></div>
     <div class="under"><div id="zones"></div><div id="viewctl" role="group" aria-label="Adjust the view"></div></div>
@@ -913,7 +922,7 @@
     $('pop').hidden = $('tip').hidden = true;
     [...$('views').children].forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); });
   }
-  [['iso', '2.5D'], ['top', 'Pixel'], ['cams', 'Cameras']].forEach(v => {
+  [['iso', '2.5D'], ['top', 'Top view'], ['cams', 'Cameras']].forEach(v => {
     const b = el('button', '', v[1]); b.type = 'button'; b.dataset.v = v[0]; b.onclick = () => setView(v[0]); $('views').append(b);
   });
   [['Working', COLOR.work], ['Just finished', COLOR.done], ['Waiting for you', COLOR.queue], ['On break', COLOR.idle], ['Needs help', COLOR.help], ['Off', COLOR.gone]].forEach(x => {
@@ -1028,6 +1037,44 @@
     closing = setTimeout(() => { box.hidden = true; box.classList.remove('closing'); if (warp) warp.cancel(); }, calm ? 0 : 370);
   }
 
+  // ---------- Sid is one person: inside the website, his chat is the website's own ----------
+  const embedded = parent !== window;
+  const toSite = message => { if (embedded) parent.postMessage(message, location.origin); };
+  let waitingFor = null;
+  // The chat grows out of whichever Chat button was tapped.
+  function anchor(k) {
+    const box = $('chatpanel'), frame = $('widget').getBoundingClientRect();
+    box.classList.remove('closing'); box.hidden = false;
+    if (warp) warp.cancel();
+    const w = box.offsetWidth, h = box.offsetHeight, x = k.left + k.width / 2 - frame.left, y = k.top + k.height / 2 - frame.top;
+    const clamp = (v, max) => Math.max(0, Math.min(max, v));
+    // above the button when there is room, otherwise beside it so the button stays visible
+    const above = y - h - 24, right = x + k.width / 2 + 12, leftSide = x - k.width / 2 - 12 - w;
+    const beside = above >= 0 ? null : right + w <= frame.width ? right : leftSide >= 0 ? leftSide : null;
+    const left = beside !== null ? beside : clamp(x - w * .8, frame.width - w);
+    const top = clamp(above >= 0 ? above : beside !== null ? y - h * .8 : y + 24, frame.height - h);
+    Object.assign(box.style, { left: left + 'px', top: top + 'px', right: 'auto', transformOrigin: (x - left) + 'px ' + (y - top) + 'px' });
+    box.hidden = true;
+  }
+  function talkTo(id, from) {
+    if (id === 'website' && embedded) { closeChat(); return toSite({ aiTeam: 'sid' }); }
+    if (from) anchor(from);
+    showChat(); openChat(id);
+  }
+  function walkedOver(d) {
+    if (!chats[d.id]) return void (waitingFor = d);
+    waitingFor = null;
+    Object.assign($('chatpanel').style, { left: '', top: '', right: '', transformOrigin: '' });
+    showChat(); openChat(d.id);
+    note(d.id, 'You asked Sid: “' + d.question + '”');
+    ask(d.id, d.question, 'website');
+  }
+  addEventListener('message', e => {
+    if (!embedded || e.source !== parent || e.origin !== location.origin || !e.data) return;
+    if (e.data.aiTeam === 'close') { closePop(); closeChat(); }
+    if (e.data.aiTeam === 'open') walkedOver(e.data);
+  });
+
   // ---------- Tap a team member ----------
   const closePop = () => { $('pop').hidden = true; };
   $('floor').onclick = e => {
@@ -1038,14 +1085,16 @@
     const rows = [x, ...details(w)];
     if (w.id !== 'boss') {
       const talk = el('button', 'main', '💬 Chat with ' + w.name); talk.type = 'button';
-      talk.onclick = () => { closePop(); showChat(); openChat(w.id); };
+      if (w.id === 'website') talk.dataset.sid = 1;
+      talk.onclick = () => { const k = talk.getBoundingClientRect(); closePop(); talkTo(w.id, k); };
       rows.push(talk);
     }
     $('pop').replaceChildren(...rows); place($('pop'), p);
   };
   addEventListener('pointerdown', e => {
+    if (!e.target.closest('[data-sid]')) toSite({ aiTeam: 'tap' });
     if (!e.target.closest('#pop, #floor')) closePop();
-    if (!e.target.closest('#chatpanel, #chatbtn, #pop')) closeChat();
+    if (!e.target.closest('#chatpanel, #pop')) closeChat();
   });
   addEventListener('blur', () => { closePop(); closeChat(); });          // a click elsewhere on the website
   addEventListener('keydown', e => { if (e.key === 'Escape') { closePop(); closeChat(); } });
@@ -1070,41 +1119,67 @@
     $('chatsub').textContent = id ? chats[id].sub : '';
     Object.keys(chats).forEach(k => { chats[k].thread.hidden = k !== id; feeds[k].faces = [chats[k].face].concat(k === id ? [$('headface')] : []); });
     $('headface').drawn = 0;
+    if (id && cameBack[id]) { say(id, 'them', 'Welcome back! Did ' + cameBack[id] + ' help you out? 😊'); delete cameBack[id]; }
     if (id) { $('say').focus({ preventScroll: true }); $('threads').scrollTop = $('threads').scrollHeight; }
   }
   function addChat(a) {
     const button = el('button', 'person'), face = el('canvas', 'face'), text = el('span'), status = el('small');
     button.type = 'button'; face.width = face.height = 104;
     text.append(el('strong', '', a.name), status); button.append(face, text);
-    button.onclick = () => openChat(a.id);
+    if (a.id === 'website') button.dataset.sid = 1;
+    button.onclick = () => talkTo(a.id);
     $('people').append(button);
     const thread = el('div'); thread.hidden = true; $('threads').append(thread);
     chats[a.id] = { name: a.name, face, status, thread, history: [], sub: '' };
     feeds[a.id].faces = [face];
     say(a.id, 'them', HELLO[a.id] || 'Hi! I\'m ' + a.name + '.');
   }
-  $('chatbtn').onclick = () => { if ($('chatpanel').hidden || $('chatpanel').classList.contains('closing')) { showChat(); openChat(''); } else closeChat(); };
   $('close').onclick = closeChat;
   $('back').onclick = () => openChat('');
   $('say').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('send').requestSubmit(); } };
+  // Hand-overs: one button, gone once used, the question carried across.
+  const offers = {}, cameBack = {};
+  const note = (id, text) => { chats[id].thread.append(el('div', 'note-line', text)); $('threads').scrollTop = $('threads').scrollHeight; };
+  function offer(id, to, question) {
+    const b = el('button', 'main go', '🛎️ Go to ' + chats[to].name); b.type = 'button';
+    if (to === 'website') b.dataset.sid = 1;
+    b.onclick = e => {
+      e.stopPropagation(); b.remove(); delete offers[id];
+      note(id, chats[id].name + ' walks you over to ' + chats[to].name + ' 🛎️');
+      cameBack[id] = chats[to].name;
+      if (to === 'website' && embedded) { closeChat(); return toSite({ aiTeam: 'sid', question, from: chats[id].name }); }
+      openChat(to);
+      note(to, 'You asked ' + chats[id].name + ': “' + question + '”');
+      ask(to, question, id);
+    };
+    chats[id].thread.append(offers[id] = b);
+    $('threads').scrollTop = $('threads').scrollHeight;
+  }
+  async function ask(id, text, from) {
+    const history = chats[id].history.slice(-6);
+    chats[id].history.push({ who: 'you', text });
+    const bubble = say(id, 'them', ''); bubble.classList.add('typing'); bubble.append(el('i'), el('i'), el('i'));
+    let answer = {};
+    try {
+      const doing = walkers[id] ? tagOf(walkers[id]).label : '';
+      const res = await fetch(TEAM_API + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, text, history, doing, from }) });
+      answer = await res.json();
+    } catch (err) { /* answered below */ }
+    const reply = answer.reply || 'I\'m a bit tied up right now 😅 The contact form on this site reaches Lawrenz directly.';
+    bubble.classList.remove('typing'); bubble.textContent = reply;
+    chats[id].history.push({ who: 'them', text: reply });
+    if (answer.go && chats[answer.go]) offer(id, answer.go, text);
+    $('threads').scrollTop = $('threads').scrollHeight;
+  }
   $('send').onsubmit = async e => {
     e.preventDefault();
     const id = talkingTo, text = $('say').value.trim();
     if (!id || !text) return;
     $('say').value = '';
     say(id, 'you', text);
-    const history = chats[id].history.slice(-6);
-    chats[id].history.push({ who: 'you', text });
-    const bubble = say(id, 'them', ''); bubble.classList.add('typing'); bubble.append(el('i'), el('i'), el('i'));
-    let reply;
-    try {
-      const res = await fetch(TEAM_API + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, text, history }) });
-      reply = (await res.json()).reply;
-    } catch (err) { /* answered below */ }
-    reply = reply || 'I\'m a bit tied up right now 😅 The contact form on this site reaches Lawrenz directly.';
-    bubble.classList.remove('typing'); bubble.textContent = reply;
-    chats[id].history.push({ who: 'them', text: reply });
-    $('threads').scrollTop = $('threads').scrollHeight;
+    if (offers[id] && /^(yes|yes please|ok|okay|sure|please|go|sige)[.!]*$/i.test(text)) return offers[id].click();
+    if (offers[id]) { offers[id].remove(); delete offers[id]; }
+    ask(id, text);
   };
 
   // ---------- Camera cards ----------
@@ -1117,7 +1192,8 @@
     feeds[id] = { canvas, g: canvas.getContext('2d'), state, faces: [] };
     if (id !== 'boss') {
       const actions = el('div', 'links'), talk = el('button', '', '💬 Chat'); talk.type = 'button';
-      talk.onclick = () => { showChat(); openChat(id); };
+      if (id === 'website') talk.dataset.sid = 1;
+      talk.onclick = () => talkTo(id, talk.getBoundingClientRect());
       actions.append(talk); card.append(actions);
     }
     $('team')[id === 'boss' ? 'prepend' : 'append'](card);
@@ -1141,6 +1217,7 @@
       const w = walkers[a.id] || (walkers[a.id] = { id: a.id, slot: i, seed: i + 1, x: 11, y: 8, path: [], look: LOOKS[a.id] || LOOKS.spare });
       w.name = a.name; w.agent = a;
     });
+    if (waitingFor) walkedOver(waitingFor);
     if (!walkers.boss) walkers.boss = { id: 'boss', name: 'Lawrenz', slot: 1, seed: 5, x: 15.6, y: 1.45, path: [], look: LOOKS.boss };
     const boss = cards.boss || (cards.boss = buildCard('boss', 'Lawrenz', 'Head of the team'));
     boss.task.textContent = MINE[data.settings.status][2] + ' ' + MINE[data.settings.status][0];

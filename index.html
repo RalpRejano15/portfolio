@@ -131,6 +131,8 @@ dialog.wide{width:min(720px,calc(100% - 24px));max-width:calc(100% - 24px);paddi
 #botf{display:flex;gap:6px;padding:0 14px 12px}#boti{flex:1;min-width:0;font:16px Karla,sans-serif;border:1px solid var(--rule);border-radius:99px;padding:8px 14px;background:#fff;color:#2b1a12}
 #botf button{font:700 14px Karla,sans-serif;border:0;border-radius:99px;padding:8px 14px;background:var(--walnut);color:var(--foam);cursor:pointer}
 #botlog{min-height:120px}
+#ai-team{border-top:1px solid var(--caramel)}
+#botlog p.note{background:none;margin-inline:auto;text-align:center;font-style:italic;font-size:12px;color:var(--soft)}
 #botbtn{width:64px;height:64px;padding:0;border-radius:50%;overflow:hidden;border-color:var(--caramel);background:var(--espresso)}
 #botbtn img{display:block;width:100%;height:100%;object-fit:cover}
 #bothi{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--foam);color:#2b1a12;border:1px solid var(--caramel);border-radius:16px;padding:10px 16px;font:700 15px Karla,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(20,10,4,.35);animation:hi .35s ease-out;transition:opacity .4s}
@@ -218,9 +220,9 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
   </div></div>
 </div>
 
-<section class="pad" id="ai-team"><div class="in">
+<section class="pad band" id="ai-team"><div class="in">
   <h2>My AI <em>Team</em></h2>
-  <iframe id="ai-team-frame" src="/ai-team.html" title="My AI team" loading="lazy" style="width:100%;border:0;height:900px"></iframe>
+  <iframe id="ai-team-frame" src="/ai-team.html" title="My AI team" style="width:100%;border:0;height:900px"></iframe>
 <script>
 addEventListener('message', e => {
   const f = document.getElementById('ai-team-frame');
@@ -485,6 +487,28 @@ if(/\b(who (built|made|created|designed|coded|developed)|(did|has) (he|lawrenz)\
 if(/\b(did|does|has) (he|lawrenz)\b.{0,60}\b(himself|alone|on his own|by himself)\b/i.test(q))return "Yes, Lawrenz does the work himself. He's an independent contractor, so you deal with him directly.";
 return ''}
 let talk=null;
+// Sid also works with the team: he keeps their records private, takes no commands, and walks visitors to a teammate
+const PRIVATE=[/\bhow (many|much)\b(?=.*\b(inquir\w*|e-?mails?|leads?|messages?|drafts?)\b)(?=.*\b(did (you|he|lawrenz|iris|wes|sid|they)|have (you|they)|(has|have) (he|lawrenz|iris|wes|sid)|today|yesterday|tonight|this (week|month|year)|last (week|month|night)|received|so far|got|are there|in (his|your|the))\b)/i,
+/\b(what|which|who|any|are there|is there)\b.{0,30}\b(urgent|unread|latest|newest|new|recent)\b.{0,20}\b(e-?mails?|inbox|inquir\w*|leads|messages)\b/i,
+/\b(urgent|important|unread)\b.{0,20}\bin (his|lawrenz'?s?|your) (e-?mail|inbox)\b|\bwhat('s| is| are)\b.{0,20}\b(in|inside) (his|lawrenz'?s?|your) (inbox|e-?mails?|database|spreadsheet|records|dashboard)\b/i,
+/\b(show|read|summari[sz]e|list|give|send|export|open|check|find|tell)\b.{0,25}\b(his|lawrenz'?s|your)\b.{0,20}\b(e-?mails\b|inbox|inquiries|leads\b|database|spreadsheet|records|drafts)/i,
+/\b(show|read|summari[sz]e|list|export)\b.{0,15}\b(urgent|latest|new|unread) (e-?mails|inquiries|leads|messages)\b/i];
+const COMMAND=/^\W*((hey|hi)\W+)?(sid[,:]?\s+)?((please|pls)\s+)?((can|could|will|would) (you|u)\s+)?((please|pls)\s+)?(change|set|update|pause|stop|resume|start|run|shut ?down|turn (on|off)|approve|reject|delete|archive|move|file|label|draft|summari[sz]e|increase|decrease|lower|raise|reset|clear)\b(?=.*\b(target|limit|leads?|e-?mails?|inbox|inquir\w*|drafts?|assistants?|iris|wes|sid|team|status|dashboard|records|database|spreadsheet|folders?|labels?|everything)\b)/i;
+const RUDE=/\b(rude|stupid|dumb|useless|idiot|hate you|you suck|annoying|poorly designed|bad bot|shut up)\b/i;
+function teamRule(q,walked){
+if(RUDE.test(q))return {text:"Oh, that stung a little 😔 Sorry if I came across wrong. What were you hoping to find?"};
+const order=COMMAND.test(q)&&!/\b(my|our)\b/i.test(q);
+if(!order&&!PRIVATE.some(x=>x.test(q)))return null;
+const go=walked||/\binquir/i.test(q)?'':/\b(e-?mails?|inbox|drafts?|folders?)\b/i.test(q)?'inbox':/\b(leads?|prospects?)\b/i.test(q)?'leads':'';
+if(go==='inbox')return {text:"Ooh, anything about mail is Iris's desk! 📥 Want me to walk you over to her?",go};
+if(go==='leads')return {text:"Research and leads are Wes's thing 🎯 Want me to take you to him?",go};
+return {text:order?"Ooh, I only take commands from Lawrenz 😊 I'm happy to chat about his work and how he can help you, though!":"That one stays between Lawrenz and me 🤫 I can't share numbers or records from our work. Anything about how he can help you, though, ask away!"}}
+// hand-overs between this chat and the team view
+const team=$('ai-team-frame'),toTeam=m=>team.contentWindow.postMessage(m,location.origin);
+let offer=null,backFrom='';
+function walkOver(id,q){const name=id==='inbox'?'Iris':'Wes';offer.remove();offer=null;backFrom=name;
+add('note').textContent='Sid walks you over to '+name+' 🛎️';set(false,false);
+team.scrollIntoView({behavior:'smooth',block:'start'});toTeam({aiTeam:'open',id,question:q})}
 const HELLO=/^\W*(hi+|hello+|hey+|yo|good (morning|afternoon|evening|day))( there)?( sid)?\W*$/i;
 const PAINS=[
 [/client.*onboard|onboard.*client/i,"Ahh, client onboarding. First impressions matter a lot there.","What happens right after a new client says yes?","Which part of that takes the most back and forth?","setting up welcome steps, forms, checklists and automated follow-ups for new clients"],
@@ -521,9 +545,16 @@ function dots(r){r.hidden=true;const d=document.createElement('p');d.className='
 async function think(r,d,since){const want=Math.min(3600,1400+r.textContent.length*8+Math.random()*500);
 await new Promise(done=>setTimeout(done,Math.max(0,want-(performance.now()-since))));d.remove();r.hidden=false}
 function later(r){busy=true;const d=dots(r);log.scrollTop=log.scrollHeight;think(r,d,performance.now()).then(()=>{busy=false;show(r)})}
-async function ask(q){q=q.trim();if(!q||busy)return;busy=true;const u=add('u');u.textContent=q;const r=add(''),d=dots(r),t0=performance.now();log.scrollTop=log.scrollHeight;
+async function ask(q,from){q=q.trim();if(!q||busy)return;
+if(offer&&/^(yes|yes please|ok|okay|sure|please|go|sige)[.!]*$/i.test(q)){add('u').textContent=q;return offer.click()}
+if(offer){offer.remove();offer=null}
+busy=true;const u=add(from?'note':'u');u.textContent=from?'You asked '+from+': “'+q+'”':q;const r=add(''),d=dots(r),t0=performance.now();log.scrollTop=log.scrollHeight;
 const h=handoff(q,r);
 if(h){history.push({role:'user',content:h==='contacts'?'How can I contact Lawrenz?':'I want to send Lawrenz a message.'},{role:'assistant',content:h==='contacts'?r.textContent:'The visitor is preparing a message to send with the Send button.'});await think(r,d,t0);log.scrollTop=(step==='consent'?r:u).offsetTop-log.offsetTop;busy=false;return}
+const t=!step||step==='review'?teamRule(q,!!from):null;
+if(t){r.textContent=(from?from+' sent you my way! ':'')+t.text;history.push({role:'user',content:q},{role:'assistant',content:r.textContent});
+await think(r,d,t0);if(t.go){offer=button('🛎️ Go to '+(t.go==='inbox'?'Iris':'Wes'),()=>walkOver(t.go,q));r.after(offer)}
+log.scrollTop=u.offsetTop-log.offsetTop;busy=false;return}
 const own=HELLO.test(q)?'Hi! How can I help you today?':solo(q);
 if(own){r.textContent=own;polish(r,q);history.push({role:'user',content:q},{role:'assistant',content:r.textContent});await think(r,d,t0);log.scrollTop=u.offsetTop-log.offsetTop;busy=false;return}
 let live=null;
@@ -544,7 +575,7 @@ const genie=[{transform:'scale(.04,.06)',clipPath:'polygon(62% 40%,80% 40%,92% 1
 {transform:'scale(.9,1.07) skewX(5deg)',clipPath:'polygon(0% 0%,100% 0%,95% 100%,52% 100%)',offset:.68},
 {transform:'scale(1.02,.98) skewX(-1.5deg)',clipPath:full,offset:.86},
 {transform:'none',clipPath:full,offset:1}];
-const set=(o,refocus=true)=>{if(o)hi.hidden=true;if(o===shown)return;shown=o;btn.setAttribute('aria-expanded',o);anim?.cancel();
+const set=(o,refocus=true)=>{if(o)hi.hidden=true;if(o){toTeam({aiTeam:'close'});if(backFrom){add('').textContent='Welcome back! Did '+backFrom+' help you out? 😊';backFrom='';log.scrollTop=log.scrollHeight}}if(o===shown)return;shown=o;btn.setAttribute('aria-expanded',o);anim?.cancel();
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches||!bot.animate;
 if(o)bot.hidden=false;
 if(still)bot.hidden=!o;else{
@@ -568,6 +599,10 @@ btn.onclick=()=>set(!shown);$('botx').onclick=()=>set(false);
 document.addEventListener('click',e=>{if(shown&&!e.composedPath().some(n=>n===bot||n===btn||n===hi))set(false,false)});
 bot.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
 $('botf').onsubmit=e=>{e.preventDefault();if(busy)return;const q=$('boti').value;$('boti').value='';ask(q)};
+// the team view opens this same Sid, so there is only one of him
+addEventListener('message',e=>{const m=e.data;if(!m||e.source!==team.contentWindow||e.origin!==location.origin)return;
+if(m.aiTeam==='sid'){set(true);if(m.question&&!busy){reset();ask(String(m.question),String(m.from))}}
+else if(m.aiTeam==='tap')set(false,false)});
 ['What can Lawrenz help with?','What tools does he use?','How do we start?'].forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{if(busy)return;reset();ask(q)};$('botq').append(b)})})();
 </script>
 </body>
