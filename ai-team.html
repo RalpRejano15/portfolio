@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My AI team</title>
+<link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;700&family=Newsreader:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+
+  :root{--brown:#2a1a11;--panel:#f7efe3;--cream:#f7efe3;--tan:#d59a5f;--ink:#3a271b;--muted:#6e5645;--line:#e3d2bb;--soft:#cbb59a}
+  *{box-sizing:border-box}
+  body{font-family:Karla,system-ui,sans-serif;margin:0;padding:0 0 100px;background:var(--brown);color:var(--cream)}
+  .wrap{max-width:1300px;margin:0 auto;padding:0 20px}
+  .headin{max-width:1300px;margin:0 auto;padding:0 20px;display:flex;gap:14px;align-items:center;justify-content:space-between}
+  h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:500}
+  h1{font-size:34px;margin:0;line-height:1.1} h1 em{color:var(--tan)} h2{font-size:22px;margin:0} h3{font-size:18px;margin:0 0 8px}
+  button,select,input,textarea{font:700 13px Karla,system-ui,sans-serif}
+  button{border:1px solid var(--tan);background:transparent;color:inherit;border-radius:99px;padding:7px 14px;cursor:pointer}
+  button:disabled{opacity:.35;cursor:default}
+  button{transition:transform .09s ease,filter .09s ease} button:active:not(:disabled){transform:scale(.92);filter:brightness(1.25)}
+  button.busy:disabled{opacity:.9;cursor:progress}
+  button.main{background:var(--tan);color:var(--brown)}
+  select,input,textarea{border:1px solid var(--tan);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);font-weight:400}
+  [hidden]{display:none !important}
+  .head{position:sticky;top:0;z-index:5;width:100%;margin-bottom:14px;padding:14px 0 12px;background:linear-gradient(180deg,#38281b,#2a1d13);border-bottom:2px solid var(--tan);box-shadow:0 6px 18px #0006}
+  #menu{font-size:20px;line-height:1;padding:10px 13px;border-radius:10px;color:var(--cream)}
+  #now{color:var(--soft);font-size:13px;margin-top:3px;font-variant-numeric:tabular-nums}
+  .credit{font-size:11px;color:var(--muted);line-height:1.6;margin-top:14px}
+  #banner{background:#b3362b;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  #office{margin-bottom:16px}
+  #office .bar{margin-bottom:8px}
+  .live{display:flex;align-items:center;gap:9px;font-size:14px}
+  #dot{width:11px;height:11px;border-radius:50%;background:#8d8d8d;flex:none}
+  #dot.on{background:#34e27a;animation:pulse 1.3s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #34e27a88,0 0 4px #34e27a;transform:scale(.85)}50%{box-shadow:0 0 0 6px #34e27a00,0 0 12px #34e27a;transform:scale(1.12)}}
+  .seg{display:inline-flex;gap:2px;padding:3px;border:1px solid #6b5442;border-radius:10px;background:#1d130c}
+  .seg button{border:0;border-radius:7px;padding:6px 13px;color:var(--soft)}
+  .seg button.on{background:var(--tan);color:var(--brown)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-bottom:8px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  #stage{position:relative}
+  #floor{display:block;width:100%;aspect-ratio:12/7;border-radius:14px;background:#1b1020;border:1px solid #4a3321;touch-action:pan-y}
+  #tip,#pop{position:absolute;z-index:3;background:var(--brown);border:1px solid var(--tan);border-radius:10px;padding:10px 12px;font-size:12px;width:230px;box-shadow:0 6px 20px #0008}
+  #tip{pointer-events:none} #pop button{margin:8px 6px 0 0}
+  .under{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;align-items:flex-start}
+  #zones{font-size:14px;line-height:1.7;color:var(--soft);font-variant-numeric:tabular-nums} #zones b{color:var(--cream)}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #6b5442;border-radius:99px;padding:2px 10px;font-size:12px;color:var(--cream)}
+  .chip i{width:9px;height:9px;border-radius:50%}
+  #viewctl{display:flex;gap:6px;flex-wrap:wrap} #viewctl button{border-color:#6b5442;border-radius:9px;min-width:36px;color:var(--cream)}
+  .box{background:var(--panel);color:var(--ink);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  #log{font-size:13px} #log h3{margin:14px 0 4px} #log div{border-top:1px solid var(--line);padding:6px 0;font-variant-numeric:tabular-nums}
+  #cityhits{border:1px solid var(--tan);border-radius:10px;background:#fff;overflow:hidden;margin-top:-4px}
+  #cityhits button{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:9px 12px;color:var(--ink)} #cityhits button:hover,#cityhits button.on{background:#efe3d1}
+  .menu{display:flex;flex-direction:column;gap:8px;padding:14px 0}
+  .menu>button,#stop{display:block;width:100%;text-align:left;color:var(--ink);border-radius:10px;padding:11px 14px} .menu>button.on{background:var(--tan)}
+  .menu .drop::after{content:'▾';float:right} .menu .drop[aria-expanded=true]::after{content:'▴'} .menu .drop span{color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+  .choices{border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:#fff}
+  .choices [role=radio]{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:9px 10px;color:var(--ink)} .choices [role=radio]:hover{background:#efe3d1} .choices [role=radio][aria-checked=true]{background:var(--tan);font-weight:700}
+  .choices .link{border:0;color:#8a5a2b;padding:8px 10px}
+  #emojis{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0} #emojis button{padding:5px 8px;border-radius:8px;border-color:var(--line);font-size:18px} #emojis button.on{background:var(--tan);border-color:var(--brown)}
+  #custombox label{display:block;margin-bottom:8px} #custombox input{display:block;width:100%}
+  #page-settings{max-width:620px;margin:0 auto} #page-settings label{display:block;margin:10px 0} #page-settings label input:not([type=checkbox]),#page-settings select{display:block;width:100%;margin-top:4px}
+  #page-settings .days{display:flex;flex-wrap:wrap;gap:10px} #page-settings .days label{margin:4px 0} #page-settings .credit{color:var(--soft)}
+  .card .links{margin-top:auto;padding-top:10px;align-items:center} .card .links button{height:36px;padding-top:0;padding-bottom:0}
+  #atabs{background:#fff;border-color:var(--line)} #atabs button{color:var(--muted)} #atabs button.on{color:var(--brown)}
+  #abar{margin:8px 0} .pick{display:flex;gap:8px;align-items:center;font-size:13px} .item>input{flex:none;width:17px;height:17px;accent-color:var(--brown)}
+  .speaker{position:absolute;right:8px;bottom:8px;z-index:2;font-size:15px;line-height:1;padding:6px 8px;border-radius:99px;background:#140c22cc;border:1px solid #ff2a4d;cursor:pointer}
+  #pop .speaker{position:static}
+  .stamp{display:block;font-size:10px;opacity:.65;margin-top:3px}
+  #sections{display:block;margin:6px 0 12px;min-width:240px;max-width:100%;appearance:none;-webkit-appearance:none;font:700 15px inherit;font-family:inherit;color:#f7efe3;background:#1d130c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23cd9c6a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;border:1px solid var(--tan);border-radius:12px;padding:11px 44px 11px 16px;cursor:pointer}
+  #periodbar{margin-bottom:10px} .meter{display:block;height:4px;border-radius:4px;background:#0000001f;margin-top:3px;overflow:hidden} .meter i{display:block;height:100%;background:#1fa597} .meter i.high{background:#e5484d}
+  .yesno{display:flex;gap:8px;margin-top:8px} .yesno button{padding:5px 18px}
+  .typing i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:currentColor;animation:dot 1s infinite} .typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes dot{0%,60%,100%{opacity:.25}30%{opacity:1}}
+  .pages{display:flex;gap:8px;padding:12px 0} .pages button{flex:1;color:var(--ink);border-radius:10px;padding:10px} .pages button.on{background:var(--tan)}
+  .bulk{display:flex;gap:8px;flex-wrap:wrap}
+  .item{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line)} .item .prop{flex:1;min-width:0;border:0} .item>button:not(.prop){flex:none;padding:6px 12px}
+  @media (max-width:560px){.item{flex-wrap:wrap} .item .prop{flex-basis:80%}}
+  #team{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .card,.empty{border-radius:10px;padding:10px}
+  .card{background:var(--panel);color:var(--ink);display:flex;flex-direction:column;gap:5px}
+  .empty{border:2px dashed #6b5442;color:var(--soft);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px}
+  .cam{position:relative;border-radius:8px;overflow:hidden;background:#140c22;aspect-ratio:4/3}
+  .cam canvas{display:block;width:100%;height:100%}
+  .hud{position:absolute;left:8px;right:8px;top:6px;display:flex;justify-content:space-between;color:#fff;font:600 10px ui-monospace,monospace;text-shadow:0 1px 3px #000}
+  .name{font:500 22px Newsreader,Georgia,serif} .role,.meta{color:var(--muted);font-size:12px;line-height:1.5}
+  .task{font-size:14px;height:38px;overflow:hidden;overflow-wrap:anywhere}
+  #plist{max-height:350px;overflow-y:auto}
+  .prop{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 4px;font-weight:400;overflow-wrap:anywhere;color:var(--ink)}
+  .prop:hover{background:#efe3d1} .prop strong{display:block;font-size:14px} .prop small{display:block;color:var(--muted)}
+  .prop em{font-style:normal;color:#8a5a2b;font-weight:700} .prop em.hot{color:#b3362b}
+  .note{font-size:13px;color:#8a5a2b}
+  #periods{margin:0}
+  #metrics{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px}
+  @media (max-width:700px){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .tile,.chart{background:var(--panel);color:var(--ink);border-radius:8px;padding:10px 14px;min-width:0}
+  .tile{height:112px;overflow:hidden;display:flex;flex-direction:column} .tile b{font:500 28px/1.15 Newsreader,Georgia,serif;white-space:nowrap} .tile span{font-size:12px;line-height:1.3;color:var(--muted);height:32px;margin-top:2px;overflow:hidden}
+  .tile small{font-size:11px;line-height:14px;color:#9a5b2c;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #charts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-bottom:14px}
+  .chart .seg{background:#fff;border-color:var(--line)} .chart .seg button{color:var(--muted);padding:3px 9px;font-size:12px} .chart .seg button.on{color:var(--brown)}
+  .bars{display:flex;gap:3px;align-items:flex-end;justify-content:center;height:118px;margin-top:8px}
+  .bars div{flex:1;max-width:220px;min-width:0;text-align:center;font-size:10px;color:var(--muted);line-height:1.2}
+  .bars i{display:block;background:var(--tan);border-radius:3px 3px 0 0;margin:2px auto;max-width:72px;border-bottom:2px solid var(--line)}
+  #lists{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #lists #approvals{margin:0;min-width:0;box-sizing:border-box;height:348px;display:flex;flex-direction:column;overflow:hidden} #approvals>*{flex:none} #approvals #plist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  #charts .chart{box-sizing:border-box;height:200px;display:flex;flex-direction:column;overflow:hidden} #charts .chart .bars{margin-top:auto} .chart .hbar{margin-top:auto;height:52px} .chart .hbar>div{height:44px} .chart .axis{margin-bottom:auto} #urgent{margin-bottom:14px}
+  .panel.tasks{height:auto;max-height:460px} .panel.tasks .rows{overflow-y:auto} .panel .none{padding:14px;text-align:left}
+  .todo{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)} .todo>b{flex:none;width:56px;font-size:11px;text-transform:uppercase}
+  .todo>div{flex:1;min-width:0} .todo strong{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .todo small{display:block;color:var(--muted);font-size:12px} .todo em{font-style:normal;font-weight:700;color:var(--brown)}
+  .todo>b.Urgent{color:#b3362c} .todo>b.Reply{color:#2f6d8a} .todo>b.Inquiry{color:#2f7a4f}
+  .todo select{font:inherit;font-size:12px;border:1px solid var(--tan);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink)} .todo time{font-size:12px;color:var(--muted);white-space:nowrap} .todo a{font-size:12px}
+  @media (max-width:640px){.todo{flex-wrap:wrap} .todo>div{flex-basis:calc(100% - 70px)}}
+  .hbar{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px} .hbar span{width:96px;flex:none;color:var(--muted)} .hbar>div{flex:1;background:#0000000f;border-radius:6px;height:22px;position:relative} .hbar i{display:block;height:100%;background:var(--tan);border-radius:6px} .hbar i.over{background:#e5484d} .hbar u{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed var(--brown)} .hbar b{width:44px;text-align:right}
+  .axis{display:flex;justify-content:space-between;margin:4px 54px 2px 106px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:2px}
+  .panel{background:var(--panel);color:var(--ink);border-radius:10px;height:348px;display:flex;flex-direction:column;overflow:hidden}
+  .panel header{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .panel header h2{flex:1;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .count{font-size:12px;color:var(--muted);white-space:nowrap} .panel header button{padding:4px 10px}
+  .rows{flex:1;overflow:hidden} .rows.scroll{overflow-y:auto}
+  .row{display:flex;gap:10px;align-items:center;height:48px;padding:0 14px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px}
+  .row b{font-size:11px;text-transform:uppercase;color:#8a5a2b;flex:none;width:52px} .row b.Urgent{color:#b3362b} .row b.Reply{color:#2f6d8a}
+  .row span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .row time{flex:none;font-size:11px;color:var(--muted)}
+  .none{padding:14px 4px;font-size:13px;color:var(--muted)}
+  #shade{position:fixed;inset:0;background:#0009;z-index:8}
+  #drawer{position:fixed;right:0;top:0;bottom:0;z-index:9;width:min(360px,92vw);overflow-y:auto;background:var(--panel);color:var(--ink);padding:18px;transform:translateX(102%);transition:transform .28s ease;visibility:hidden}
+  #drawer.open{transform:none;visibility:visible;box-shadow:-8px 0 30px #0008}
+  #drawer section{border-top:1px solid var(--line);padding:14px 0} #drawer label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+  #drawer select,#drawer input:not([type=checkbox]){display:block;width:100%;margin-top:4px}
+  .days{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px} #drawer .days label{display:flex;gap:4px;align-items:center;margin:0;font-size:12px}
+  #stop{background:#b3362b;border-color:#b3362b;color:#fff;width:100%;padding:11px} #stop.off{background:#2f7d4f;border-color:#2f7d4f}
+  .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px} .links a{border:1px solid var(--tan);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none}
+  .modal{position:fixed;inset:0;z-index:10;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal>div{background:var(--panel);color:var(--ink);border-radius:12px;border-top:6px solid var(--tan);padding:18px;width:min(760px,100%);max-height:92vh;overflow-y:auto}
+  #confirm>div{max-width:420px;border-top-color:#b3362b}
+  .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .msg{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff}
+  .msg b{display:block;margin-bottom:4px}
+  #pdraft{width:100%;min-height:200px;margin-top:6px;line-height:1.5;font-size:14px}
+  #psig{white-space:pre-wrap;font-size:13px;color:var(--muted);padding:4px 2px}
+  #chatbtn{position:fixed;right:20px;bottom:20px;z-index:6;padding:14px 22px;background:var(--tan);color:var(--brown);box-shadow:0 4px 14px #0007}
+  #chatpanel{position:fixed;right:20px;bottom:80px;z-index:6;width:min(360px,calc(100vw - 40px));height:min(460px,70vh);display:flex;flex-direction:column;background:var(--panel);color:var(--ink);border:2px solid var(--tan);border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #0009;transform-origin:85% 112%}
+  #chatpanel.closing{pointer-events:none}
+  .chathead{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .chathead .who{flex:1;min-width:0} .chathead strong{display:block;font:500 20px Newsreader,Georgia,serif;line-height:1.1} .chathead small{display:block;font-size:12px;color:var(--muted)}
+  #people{flex:1;overflow-y:auto;overscroll-behavior:contain}
+  .person{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px;text-align:left}
+  .person strong{display:block;font-size:15px} .person small{color:var(--muted);font-weight:400;font-size:12px}
+  .face{width:52px;height:52px;border-radius:50%;border:2px solid var(--tan);flex:none}
+  .chathead .face{width:38px;height:38px}
+  #threads{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;font-size:13px;padding:12px}
+  #threads div div{white-space:pre-wrap;overflow-wrap:anywhere;padding:7px 11px;border-radius:12px;margin:0 0 6px;width:fit-content;max-width:90%}
+  #threads .them{background:#eaddc8} #threads .you{background:var(--brown);color:var(--cream);margin-left:auto}
+  #send{display:flex;gap:8px;padding:10px 12px} #say{flex:1;min-width:0;border-radius:18px;resize:none;font:inherit;line-height:1.4;padding:7px 14px;max-height:110px;overflow-y:auto} #send{align-items:flex-end}
+  @media (max-width:1000px){#team{grid-template-columns:repeat(2,minmax(0,1fr))} #lists{grid-template-columns:1fr}}
+  @media (max-width:560px){#team{grid-template-columns:1fr} .empty{display:none} #floor{aspect-ratio:4/3}}
+  @media (prefers-reduced-motion:reduce){#dot.on{animation:none}}
+
+  body{padding:0;overflow:hidden}
+  #widget{position:relative;padding:12px;min-height:560px}
+  #office{margin:0}
+  .right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  #chatbtn{position:static;padding:8px 14px;box-shadow:none}
+  #chatpanel{position:absolute;right:12px;bottom:auto;top:56px;width:min(360px,calc(100% - 24px));height:460px;transform-origin:90% -8%}
+  #pop{padding-right:34px}
+  #pop .x{position:absolute;top:4px;right:4px;margin:0;width:24px;height:24px;padding:0;line-height:1;border:0;color:var(--cream);font-size:18px}
+  @media (max-width:560px){#team{grid-template-columns:repeat(2,minmax(0,1fr))} .card .name{font-size:18px} #team .hud{font-size:8px}}
+
+  /* website theme: colors, fonts, borders and corners only */
+  body{background:transparent}
+  #widget{background:var(--brown);border:1px solid #cbb59a;border-radius:12px}
+  h1,h2,h3,.name,.tile b,.chathead strong{font-family:Newsreader,Georgia,serif;font-weight:400}
+  .card,.empty{border-radius:6px}
+  .empty,.seg,.chip,#viewctl button{border-color:#5b3b27}
+  .seg{background:#1f130c;border-radius:99px} .seg button{border-radius:99px}
+  #viewctl button{border-radius:99px}
+  .cam{border-radius:4px}
+  #floor{border-radius:8px;border-color:#5b3b27}
+  #chatpanel{border-radius:12px}
+  #say{border-color:#cbb59a;border-radius:99px}
+</style>
+</head>
+<body>
+<div id="widget">
+  <section id="office" aria-label="My AI team, live">
+    <div class="bar"><div class="live"><span id="dot"></span><span id="summary">Connecting…</span></div>
+      <div class="right"><div id="views" class="seg" role="group" aria-label="View"></div><button id="chatbtn" type="button">💬 Chat</button></div></div>
+    <div class="legend" id="legend"></div>
+    <div id="stage"><canvas id="floor" role="img" aria-label="The office. Use the Cameras view for a keyboard friendly list."></canvas><div id="tip" hidden></div><div id="pop" hidden></div></div>
+    <div id="team" hidden></div>
+    <div class="under"><div id="zones"></div><div id="viewctl" role="group" aria-label="Adjust the view"></div></div>
+  </section>
+  <section id="chatpanel" hidden aria-label="Chat with the team">
+    <div class="chathead"><button id="back" type="button" aria-label="Back to the team" hidden>‹</button><canvas id="headface" class="face" width="104" height="104" hidden></canvas><div class="who"><strong id="chattitle">The team</strong><small id="chatsub"></small></div><button id="close" type="button" aria-label="Close chat">✕</button></div>
+    <div id="people"></div>
+    <div id="threads" hidden></div>
+    <form id="send" hidden><textarea id="say" rows="1" maxlength="300" placeholder="Say hello" aria-label="Your message"></textarea><button class="main">Send</button></form>
+  </section>
+</div>
+<script>
+(() => {
+
+  
+  const $ = id => document.getElementById(id);
+  // textContent only: email subjects and visitor names must never run as HTML.
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  const remember = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  const time = t => t ? new Date(t).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '—';
+  let calm = remember('calm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- Characters: smooth vector chibi, used in the office and on the cameras ----------
+  const LOOKS = {
+    boss:    { woman: false, style: 'boss', skin: '#e8ae84', hair: '#2b1a12', hair2: '#5a3a26', eye: '#8a5a3b', top: '#8a5a3b', legs: '#33261f', neon: '#ffd08a' },
+    inbox:   { woman: true,  style: 'iris', skin: '#ffd2bd', hair: '#8b45d6', hair2: '#2fd9c5', eye: '#ff4fb0', top: '#322a63', legs: '#231d45', neon: '#ff61a6' },
+    website: { woman: false, style: 'sid', skin: '#e8ae84', hair: '#2f47a0', hair2: '#41e0cb', eye: '#1fb6a0', top: '#2a3f6b', legs: '#1d2646', neon: '#41e0cb' },
+    leads:   { woman: false, style: 'wes', skin: '#7a4a32', hair: '#17100d', hair2: '#3a2a22', eye: '#4a2a14', top: '#e0762f', legs: '#6b6444', neon: '#ffd23f' },
+    spare:   { woman: true,  skin: '#b97a58', hair: '#c42f6c', hair2: '#ffc857', eye: '#ffb02e', top: '#4a2c60', legs: '#2c1c3a', neon: '#ffc857' }
+  };
+  const INK = '#1a0f26';
+  function kit(g) {
+    const oval = (x, y, rx, ry, c, rot) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); g.fill(); };
+    const rr = (x, y, w, h, c, r) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, Math.max(0, Math.min(r || 0, w / 2, h / 2))); g.fill(); };
+    const poly = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.closePath(); g.fill(); };
+    const line = (pts, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.stroke(); };
+    return { oval, rr, poly, line };
+  }
+
+  /**
+   * Draws a person standing on (x, y). s = size. o: look, t, seed, pose ('stand'|'walk'|'sit'|'low'),
+   * back (seen from behind), hold ('cup'|'bowl'|'phone'|'book'|'paper'|'paddle'|'pad'), typing, shut (eyes), wave.
+   */
+  function chibi(g, x, y, s, o) {
+    const { oval, rr, poly, line } = kit(g), L = o.look, t = o.t || 0, seed = o.seed || 1, w = L.woman;
+    const walk = o.pose === 'walk', sit = o.pose === 'sit' || o.pose === 'low';
+    g.save(); g.translate(x, y); g.scale(s, s);
+    const step = walk ? Math.sin(t / 110) : 0;
+    const bob = walk ? -Math.abs(step) * 1.4 : -(Math.sin(t / (600 + seed * 70) + seed * 2) + 1) * .35;
+    const down = o.pose === 'low' ? 7 : sit ? 4 : 0;
+    if (o.panic) g.translate(Math.sin(t / 38) * 1.3, -Math.abs(Math.sin(t / 95)) * 1.8);    // trembling and hopping
+    // legs
+    if (sit && !o.back) {
+      rr(-8, -10, 7, 6, L.legs, 3); rr(1, -10, 7, 6, L.legs, 3); rr(-7.5, -6, 5.5, 8, L.legs, 2.5); rr(2, -6, 5.5, 8, L.legs, 2.5);
+      oval(-4.8, 2.6, 4, 2.2, INK); oval(4.8, 2.6, 4, 2.2, INK);
+    } else if (sit) {
+      rr(-7.5, -10, 15, 7, L.legs, 3);
+    } else {
+      rr(-6.5, -13 + Math.max(0, step * 3), 5.5, 13 - Math.abs(step) * 2, L.legs, 2.6); rr(1, -13 + Math.max(0, -step * 3), 5.5, 13 - Math.abs(step) * 2, L.legs, 2.6);
+      oval(-3.8, Math.min(0, -step * 3), 3.8, 2, INK); oval(3.8, Math.min(0, step * 3), 3.8, 2, INK);
+    }
+    g.translate(0, bob + down);
+    const wes = L.style === 'wes', iris = L.style === 'iris', sid = L.style === 'sid', boss = L.style === 'boss';
+    const hairBack = () => {
+      if (iris) {                                   // one high ponytail, swinging
+        const k = Math.sin(t / 500) * 1.5;
+        g.fillStyle = L.hair; g.beginPath(); g.moveTo(3, -47); g.bezierCurveTo(22, -52, 22 + k, -30, 15 + k, -16); g.bezierCurveTo(14, -28, 12, -36, 5, -40); g.fill();
+        poly([[14, -34], [17.5 + k, -28], [15 + k, -17]], L.hair2); return;
+      }
+      if (w) { rr(-13.5, -45, 27, 27, L.hair, 12); poly([[4, -32], [13.5, -36], [13.5, -21], [8, -18]], L.hair2); }
+    };
+    if (!o.back) hairBack();
+    // torso
+    const half = wes ? 12.5 : iris ? 7.5 : w ? 8 : 10.5;
+    poly([[-half + 2.5, -27], [half - 2.5, -27], [half, -23], [half - 1.2, -11], [-half + 1.2, -11], [-half, -23]], L.top);
+    poly([[2, -27], [half - 2.5, -27], [half, -23], [half - 1.2, -11], [3, -11]], 'rgba(0,0,0,.18)');
+    if (wes) {                                      // orange hoodie: hood, drawstrings, front pocket
+      oval(0, -26.5, 8.5, 3, '#b85a1c');
+      if (!o.back) { line([[-2.5, -25], [-3, -18]], '#fff4e6', .9); line([[2.5, -25], [3, -18]], '#fff4e6', .9); poly([[-7, -17], [7, -17], [9, -12], [-9, -12]], 'rgba(0,0,0,.2)'); }
+      else oval(0, -23, 7, 4.5, '#b85a1c');
+    } else if (iris) {                              // cream turtleneck under an open cardigan, and a skirt
+      rr(-4, -30, 8, 4, '#f4e9da', 1.5);
+      if (!o.back) { poly([[-3.6, -27], [3.6, -27], [2.4, -11], [-2.4, -11]], '#f4e9da'); line([[-3.6, -27], [-2.4, -11]], L.neon, .7); line([[3.6, -27], [2.4, -11]], L.neon, .7); oval(4.8, -20, 1.3, 1.3, '#ffc857'); }
+      if (!sit) poly([[-7, -12], [7, -12], [9.5, -5], [-9.5, -5]], '#5a2a6e');
+    }
+    else if (sid) {
+      poly([[-half + 2.5, -27], [half - 2.5, -27], [half, -23], [half - 1.2, -11], [-half + 1.2, -11], [-half, -23]], '#1fa597');
+      rr(-half + 1.2, -13, half * 2 - 2.4, 2.4, '#167b70', 1);
+      if (!o.back) { poly([[-4.5, -27.5], [0, -23.5], [-2, -22]], '#fff'); poly([[4.5, -27.5], [0, -23.5], [2, -22]], '#fff'); }
+    }
+    else if (!o.back) { poly([[-3.4, -27], [3.4, -27], [0, -20.5]], w ? '#140f2a' : '#eef6ff'); line([[-4, -27], [0, -20], [4, -27]], L.neon, 1.3); line([[0, -20], [0, -12]], L.neon, .5); rr(2.5, -18, 3.5, 1.4, L.neon, .7); }
+    else line([[-half + 2, -14], [half - 2, -14]], L.neon, .8);
+    // arms and hands
+    const arm = (side, hx, hy) => { line([[side * (half - 1), -23.5], [hx, hy]], L.top, 4.6); oval(hx, hy, 2.5, 2.5, L.skin); };
+    const tap = o.typing ? Math.sin(t / 75 + seed) * 1.6 : 0, swing = walk ? step * 3.5 : 0;
+    const items = () => {
+      if (o.panic) {                                // both arms flailing overhead, or clutching the head
+        if ((t / 1100 + seed) % 2 < 1) [-1, 1].forEach(k => arm(k, k * (half + 6 + Math.sin(t / 70 + k) * 3), -36 + Math.cos(t / 60 + k) * 5));
+        else [-1, 1].forEach(k => arm(k, k * 10.5, -38 + Math.sin(t / 50) * .8));
+        return;
+      }
+      if (o.wave) { arm(-1, -half - 2, -15); arm(1, half + 5 + Math.sin(t / 110) * 2.5, -33); return; }
+      if (o.typing) { arm(-1, -6, -16 + tap); arm(1, 6, -16 - tap); return; }
+      const h = o.hold;
+      if (h === 'cup') { const up = (t / 1000 + seed * 2) % 7 < 1.6; const hy = up ? -27 : -17; arm(-1, -half - 2, -14); rr(2, hy - 4, 7, 7.5, '#fff', 1.6); rr(2, hy - 1.5, 7, 2.4, L.neon); line([[9, hy - 2], [11, hy - .5], [9, hy + 1.5]], '#fff', 1.2); arm(1, 9, hy + 1);
+        if (!up) [0, 1].forEach(n => line([[4 + n * 3, hy - 6], [5 + n * 3 + Math.sin(t / 260 + n), hy - 9], [4 + n * 3, hy - 12]], 'rgba(255,255,255,.7)', .8)); }
+      else if (h === 'bowl') { const up = Math.sin(t / 380 + seed) > 0; g.fillStyle = '#f2e3c8'; g.beginPath(); g.arc(-2, -16, 7, 0, Math.PI); g.fill(); rr(-9, -16.8, 14, 1.8, L.neon, .9);
+        arm(-1, -8, -14); arm(1, up ? 4 : 7, up ? -26 : -17); line([[up ? 4 : 7, up ? -26 : -17], [up ? 0 : 1, up ? -29 : -16]], '#c28e5e', .9); }
+      else if (h === 'phone') { rr(-3.5, -21, 7, 10, INK, 1.4); rr(-2.6, -20, 5.2, 7.6, '#8fe3ff', .8); arm(-1, -4.5, -14); arm(1, 4.5, -14 + Math.sin(t / 420) * .8); }
+      else if (h === 'book') { poly([[-9, -20], [0, -17], [0, -9], [-9, -12]], '#f5eee2'); poly([[9, -20], [0, -17], [0, -9], [9, -12]], '#e6d9c6'); line([[0, -17], [0, -9]], L.neon, .8); arm(-1, -8, -13); arm(1, 8, -13); }
+      else if (h === 'pad') { rr(-6.5, -18, 13, 7, '#2b2340', 3.5); oval(-3, -14.5, 1.3, 1.3, L.neon); oval(3, -14.5, 1.3, 1.3, '#ffc857'); arm(-1, -6.5, -13); arm(1, 6.5, -13 + Math.sin(t / 130) * .6); }
+      else if (h === 'paper') { rr(-6.5, -24, 13, 15, '#fff', 1); [0, 1, 2].forEach(n => rr(-4.5, -21 + n * 3.4, n === 2 ? 6 : 9, 1.1, '#9a8b7a', .5)); rr(1, -12.5, 4, 2, '#e5484d', 1); arm(-1, -7, -15); arm(1, 7, -15); }
+      else if (h === 'paddle') { const k = o.swing || 0, px = half + 5 + k * 4, py = -20 - k * 3; arm(-1, -half - 2, -15); arm(1, px, py); line([[px, py], [px + 2, py - 3]], '#c28e5e', 2); oval(px + 3.5, py - 6, 3.6, 4.2, '#e5484d', .4); }
+      else { arm(-1, -half - 1.5 + swing * .3, -13.5 + swing); arm(1, half + 1.5 - swing * .3, -13.5 - swing); }
+    };
+    if (o.back) { if (o.typing) { line([[-half + 1, -23.5], [-half - 2, -18 + tap]], L.top, 4.6); line([[half - 1, -23.5], [half + 2, -18 - tap]], L.top, 4.6); } else { arm(-1, -half - 1.5, -14 + swing); arm(1, half + 1.5, -14 - swing); } }
+    // head
+    const hy = -37;
+    if (!o.back) {
+      if (wes) { rr(-11.4, hy - 10, 22.8, 21.6, L.skin, 8); } else if (iris) { oval(0, hy - .6, 10.8, 10.4, L.skin); poly([[-9.6, hy + 2], [9.6, hy + 2], [2.5, hy + 11.6], [-2.5, hy + 11.6]], L.skin); }
+      else oval(0, hy, 11.2, 10.8, L.skin);
+      oval(-10.8, hy + 1.5, 1.8, 2.4, L.skin); oval(10.8, hy + 1.5, 1.8, 2.4, L.skin);
+      const blink = o.shut || ((t + seed * 911) % (3400 + seed * 500)) < 130;
+      [-4.6, 4.6].forEach(dx => {
+        if (o.panic) {                              // wide eyes, tiny pupils, worried brows
+          oval(dx, hy + 1, 3.3, 3.6, '#fff'); oval(dx + Math.sin(t / 45) * .7, hy + 1.2, 1, 1.1, INK);
+          line([[dx - 2.8, hy - (dx < 0 ? 4 : 6.4)], [dx + 2.8, hy - (dx < 0 ? 6.4 : 4)]], INK, 1.2);
+          return;
+        }
+        if (blink) line([[dx - 2.3, hy + 1.4], [dx, hy + 2.2], [dx + 2.3, hy + 1.4]], INK, .9);
+        else {
+          oval(dx, hy + 1, 2.5, w ? 3.1 : 2.6, '#fff'); oval(dx, hy + 1.3, 2, w ? 2.6 : 2.1, L.eye); oval(dx, hy + 1.6, 1.1, 1.4, INK);
+          oval(dx - .8, hy + .2, .9, .9, '#fff'); oval(dx + .8, hy + 2.4, .4, .4, '#fff');
+          line([[dx - 2.8, hy - 1.3], [dx, hy - 2.3], [dx + 2.8, hy - 1.3]], INK, w ? 1.2 : .9);
+          if (w) line([[dx + (dx < 0 ? -2.6 : 2.6), hy - 1.2], [dx + (dx < 0 ? -4.2 : 4.2), hy - 2.8]], INK, .8);
+        }
+        line([[dx - 2.4, hy - 4.6 + (dx < 0 ? .4 : 0)], [dx + 2.4, hy - 4.6 + (dx < 0 ? 0 : .4)]], w ? L.hair : INK, w ? .7 : 1.5);
+        oval(dx * 1.55, hy + 4.8, 2.2, 1.2, 'rgba(255,105,140,' + (w ? .55 : .3) + ')');
+      });
+      if (o.panic) { oval(0, hy + 7.2, 2.7, 2.2 + Math.abs(Math.sin(t / 120)), '#5a1426'); oval(0, hy + 8.4, 1.6, .8, '#ff7a90'); }
+      else if (o.shut) line([[-1.6, hy + 6.6], [1.6, hy + 6.6]], '#8a3550', .8);
+      else if (o.wave || o.talk) oval(0, hy + 6.6, 1.8, 1.4, '#8a2f4f');
+      else { g.strokeStyle = w ? '#c23b6a' : '#7c3b38'; g.lineWidth = w ? 1.3 : .9; g.beginPath(); g.arc(0, hy + 5, 2.4, .5, Math.PI - .5); g.stroke(); }
+      if (wes) {                                   // full beard, square glasses, short coils with a fade
+        g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.4, hy + 2); g.quadraticCurveTo(-11, hy + 14, 0, hy + 14.5); g.quadraticCurveTo(11, hy + 14, 11.4, hy + 2);
+        g.quadraticCurveTo(7, hy + 7, 3.5, hy + 4.6); g.quadraticCurveTo(0, hy + 3.6, -3.5, hy + 4.6); g.quadraticCurveTo(-7, hy + 7, -11.4, hy + 2); g.fill();
+        if (o.panic) oval(0, hy + 8, 2.7, 2.6, '#5a1426'); else if (o.wave || o.talk) oval(0, hy + 7.6, 2.4, 1.7, '#fff'); else line([[-2.4, hy + 7.4], [0, hy + 8.2], [2.4, hy + 7.4]], '#fff', 1);
+        g.strokeStyle = '#ffd23f'; g.lineWidth = .9; [-4.6, 4.6].forEach(dx => { g.beginPath(); g.roundRect(dx - 3.6, hy - 2.4, 7.2, 6.4, 1.6); g.stroke(); }); line([[-1, hy], [1, hy]], '#ffd23f', .9);
+        rr(-11.6, hy - 8, 3, 7, L.hair2, 1.4); rr(8.6, hy - 8, 3, 7, L.hair2, 1.4);
+        [[-8, -8.5], [-4.5, -11], [0, -12], [4.5, -11], [8, -8.5], [-2.5, -9], [2.5, -9], [-6, -8], [6, -8]].forEach(c => oval(c[0], hy + c[1], 3.4, 3.2, L.hair));
+      } else if (iris) {                            // swept side fringe, tied-up crown, round glasses
+        g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.4, hy + 3); g.bezierCurveTo(-15, hy - 17, 13, hy - 18, 11.2, hy + 1);
+        g.bezierCurveTo(8, hy - 8, 0, hy - 3, -5, hy - 7); g.quadraticCurveTo(-9, hy - 4, -11.4, hy + 3); g.fill();
+        oval(4, hy - 12.5, 4.2, 3, L.hair); rr(2, hy - 14.6, 6, 2, L.neon, 1); line([[-6, hy - 9], [3, hy - 9.5]], L.hair2, 1.3);
+        g.strokeStyle = '#3a2b55'; g.lineWidth = .75; [-4.6, 4.6].forEach(dx => { g.beginPath(); g.arc(dx, hy + 1.2, 3.8, 0, Math.PI * 2); g.stroke(); }); line([[-.8, hy + .6], [.8, hy + .6]], '#3a2b55', .75);
+        oval(-10.8, hy + 5.5, 1.3, 1.3, '#ffc857'); oval(10.8, hy + 5.5, 1.3, 1.3, '#ffc857');
+      } else {
+      if (boss) {                                  // neat side part, swept over
+        g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.6, hy + 1); g.bezierCurveTo(-13.5, hy - 14, -6, hy - 15.5, 1, hy - 14.5);
+        g.bezierCurveTo(12, hy - 15, 13.5, hy - 7, 11.6, hy + 1); g.quadraticCurveTo(10, hy - 5, 7, hy - 6.5); g.quadraticCurveTo(0, hy - 8.5, -5, hy - 5.5); g.quadraticCurveTo(-9, hy - 4, -11.6, hy + 1); g.fill();
+        line([[-5, hy - 14], [-6.5, hy - 6]], L.hair2, 1); line([[-2, hy - 12], [8, hy - 9]], L.hair2, 1.2);
+      } else {
+      // fringe
+      g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.8, hy + 1);
+      g.bezierCurveTo(-14, hy - 17, 14, hy - 17, 11.8, hy + 1);
+      if (w) { g.quadraticCurveTo(9, hy - 4, 6, hy - 4); g.quadraticCurveTo(3, hy - 6, 1, hy - 5); g.quadraticCurveTo(-4, hy - 3, -7, hy - 6); g.quadraticCurveTo(-10, hy - 4, -11.8, hy + 1); }
+      else { g.lineTo(9, hy - 5); g.lineTo(6, hy - 4); g.lineTo(4, hy - 7.5); g.lineTo(0, hy - 5); g.lineTo(-3, hy - 8); g.lineTo(-8, hy - 5); g.lineTo(-9.5, hy - 6); }
+      g.fill();
+      if (w) { rr(-13, hy - 3, 4, 17, L.hair, 2); rr(9, hy - 3, 4, 17, L.hair2, 2); oval(-11.2, hy + 5.5, 1.1, 1.5, L.neon); oval(11.2, hy + 5.5, 1.1, 1.5, L.neon); line([[-8, hy - 6], [-3, hy - 7]], L.neon, 1.4); }
+      else { poly([[-6, hy - 11], [-1, hy - 17], [2, hy - 11.5], [8, hy - 14], [7, hy - 9]], L.hair); poly([[1, hy - 11.5], [8, hy - 14], [7, hy - 9]], L.hair2); }
+      }
+      }
+    } else if (wes) {
+      rr(-11.4, hy - 10, 22.8, 21.6, L.skin, 8); rr(-11.6, hy - 9, 23.2, 12, L.hair2, 5);
+      [[-8, -8], [-4, -11], [0, -12], [4, -11], [8, -8], [-4, -7], [4, -7], [0, -8]].forEach(c => oval(c[0], hy + c[1], 3.6, 3.4, L.hair));
+      oval(-11.2, hy + 2, 1.6, 2.2, L.skin); oval(11.2, hy + 2, 1.6, 2.2, L.skin);
+    } else if (iris) {
+      oval(0, hy, 11.2, 11, L.hair); oval(0, hy - 10, 4.2, 3, L.hair); rr(-3, hy - 9, 6, 2, L.neon, 1);
+      g.fillStyle = L.hair; g.beginPath(); g.moveTo(-4, hy - 8); g.bezierCurveTo(-9, hy + 8, -4, hy + 16, 1, hy + 22); g.bezierCurveTo(3, hy + 12, 8, hy + 4, 4, hy - 8); g.fill();
+      oval(-11, hy + 2, 1.6, 2.2, L.skin); oval(11, hy + 2, 1.6, 2.2, L.skin);
+    } else {
+      oval(0, hy, 11.4, 11, L.hair);
+      if (boss) { oval(0, hy + 9, 4, 2, L.skin); line([[-5, hy - 9], [-6, hy - 1]], L.hair2, 1); oval(-11, hy + 2, 1.6, 2.2, L.skin); oval(11, hy + 2, 1.6, 2.2, L.skin); } else
+      if (w) { rr(-12.5, hy - 8, 25, 22, L.hair, 10); oval(0, hy - 1, 12, 11.5, L.hair); poly([[3, hy - 9], [10, hy - 4], [12, hy + 9], [7, hy + 13]], L.hair2); line([[-7, hy + 11], [-5, hy + 2]], 'rgba(0,0,0,.2)', 1); }
+      else { oval(0, hy + 9, 4, 2, L.skin); poly([[-4, hy - 9], [0, hy - 15], [3, hy - 10], [9, hy - 12], [8, hy - 6]], L.hair2); }
+      oval(-11, hy + 2, 1.6, 2.2, L.skin); oval(11, hy + 2, 1.6, 2.2, L.skin);
+    }
+    line([[-7, hy - 8.5], [-2, hy - 10.5]], 'rgba(255,255,255,.35)', 1.4);
+    if (sid) {                                      // headset
+      g.strokeStyle = '#20263f'; g.lineWidth = 1.8; g.beginPath(); g.arc(0, hy - .5, 13, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
+      rr(-14.2, hy - 2, 3.8, 7.5, '#20263f', 1.6); rr(10.4, hy - 2, 3.8, 7.5, '#20263f', 1.6);
+      if (!o.back) { line([[-12.5, hy + 5], [-10, hy + 9], [-5, hy + 9.5]], '#20263f', 1); oval(-4.5, hy + 9.5, 1.5, 1.2, '#41e0cb'); }
+    }
+    if (!o.back) items();
+    if (o.panic) [[-14, 0], [14, .5]].forEach(d => {      // sweat drops flying off
+      const k = (t / 600 + d[1]) % 1, x = d[0] * (1 + k * .5), y = hy - 6 + k * 10;
+      poly([[x, y - 3.4], [x + 1.7, y], [x - 1.7, y]], '#8fd8ff'); oval(x, y + .3, 1.8, 1.8, '#8fd8ff');
+    });
+    g.restore();
+  }
+
+  // ---------- Website display: look only. There are no commands in this file. ----------
+  const TEAM_API = 'https://team-public.rlrejano.workers.dev';        // for example https://team-public.yourname.workers.dev
+  const hello = () => {};                                      // no sounds on the website
+
+
+  // ---------- The office: one floor plan, drawn in 2.5D or top-down, at any of four angles ----------
+  const PW = 18, PH = 12, CW = 720, CH = 420, AISLE = 6.1, DOOR = [.35, 10.6];
+  const DESKS = [[2.2, 2.4], [5, 2.4], [7.8, 2.4], [2.2, 5], [5, 5], [7.8, 5]];
+  const ACTS = {
+    sofa:    { symbol: '📱', label: 'On the sofa',       hold: 'phone',  pose: 'sit',   face: [0, 1], at: i => [[10.9, 7.15], [12.1, 7.15]][i % 2] },
+    coffee:  { symbol: '☕', label: 'Getting coffee',    hold: 'cup',    pose: 'stand', face: [0, 1], at: i => [[5.5, 10.7], [7.7, 10.7]][i % 2] },
+    eat:     { symbol: '🍜', label: 'Eating',            hold: 'bowl',   pose: 'sit',   face: [0, 1], at: i => [[5.6, 8.7], [7.3, 8.7]][i % 2] },
+    beanbag: { symbol: '🎮', label: 'On a bean bag',     hold: 'pad',    pose: 'low',   face: [0, 1], at: i => [[16.4, 7], [17.2, 8.4]][i % 2] },
+    tennis:  { symbol: '🏓', label: 'Playing table tennis', hold: 'paddle', pose: 'stand', face: [0, 1], at: i => [[12.2, 10.3], [15.8, 10.3]][i % 2] },
+    board:   { symbol: '🎲', label: 'Playing a board game', hold: '',     pose: 'sit',   face: [0, 1], at: i => [[13.95, 7.35], [15.3, 7.65]][i % 2] },
+    nap:     { symbol: '💤', label: 'Paused, napping',   hold: '',       pose: 'low',   face: [0, 1], at: i => [[17.2, 8.4], [16.4, 7]][i % 2], shut: true },
+    work:    { symbol: '💻', label: 'Working',           hold: '',       pose: 'sit',   face: [0, -1], at: i => [DESKS[i % 6][0], DESKS[i % 6][1] + .5], typing: true },
+    queue:   { symbol: '✋', label: 'Waiting for you',   hold: 'paper',  pose: 'stand', face: [0, 1], at: i => [[14.1, 5.5], [15.7, 5.5], [13, 5.5]][i % 3] },
+    done:    { symbol: '✅', label: 'Just finished',     hold: '',       pose: 'sit',   face: [0, -1], at: i => [DESKS[i % 6][0], DESKS[i % 6][1] + .5] },
+    help:    { symbol: '❗', label: 'Needs help',        hold: '',       pose: 'stand', face: [0, 1], at: i => [DESKS[i % 6][0], DESKS[i % 6][1] + 1] },
+    mydesk:  { symbol: '🟢', label: 'In',                hold: '',       pose: 'sit',   face: [0, 1], at: () => [15.6, 1.45], typing: true }
+  };
+  const COLOR = { work: '#34c77b', done: '#4aa8ff', queue: '#e5484d', help: '#ff2a4d', nap: '#8d8d8d', gone: '#8d8d8d', idle: '#f5b942' };
+  const MINE = { in: ['In', '#34c77b', '💻'], busy: ['Busy', '#e5484d', '⛔'], meeting: ['In a meeting', '#e5484d', '🗓️'], focus: ['Focusing', '#c44dff', '🎧'],
+    brb: ['Be right back', '#f5b942', '⏳'], break: ['On break', '#f5b942', '☕'], lunch: ['On lunch', '#f5b942', '🍜'], off: ['Off', '#8d8d8d', '🌙'], ooo: ['Out of office', '#8d8d8d', '🌴'] };
+  /** The status on show: your chosen status if there is one, otherwise your time log. */
+  function applyMood(s) {
+    const m = s.mood;
+    if (m && m.id === 'custom') MINE.custom = [m.text, '#4aa8ff', m.emoji];
+    s.status = m ? m.id : s.clock;
+  }
+  const walkers = {};
+  let view = remember('view') || 'iso', turn = Number(remember('turn') || 0) % 4, zoom = 1, pan = [0, 0];
+  let data = null, hovered = '', lastFrame = Date.now(), fit = { k: 20, ox: 0, oy: 0, s: 1 };
+
+  const rotate = (x, y) => turn === 1 ? [PH - y, x] : turn === 2 ? [PW - x, PH - y] : turn === 3 ? [y, PW - x] : [x, y];
+  const spin = (x, y) => turn === 1 ? [-y, x] : turn === 2 ? [-x, -y] : turn === 3 ? [y, -x] : [x, y];
+  const toViewer = d => { const r = spin(d[0], d[1]); return view === 'iso' ? r[0] + r[1] > 0 : r[1] >= 0; };
+  const raw = (rx, ry) => view === 'iso' ? [rx - ry, (rx + ry) / 2] : [rx, ry * .82];
+  const rw = () => turn % 2 ? PH : PW, rh = () => turn % 2 ? PW : PH;
+  function measure() {
+    const c = [raw(0, 0), raw(rw(), 0), raw(0, rh()), raw(rw(), rh())];
+    const xs = c.map(p => p[0]), ys = c.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), top = 78, edge = 16;
+    const k = Math.min((CW - edge * 2) / (x1 - x0), (CH - top - edge) / (y1 - y0));
+    fit = { k, ox: (CW - (x1 - x0) * k) / 2 - x0 * k, oy: top + (CH - top - edge - (y1 - y0) * k) / 2 - y0 * k, s: Math.min(1.18, Math.max(.85, k / 21)) };
+  }
+  const P = (rx, ry, z) => { const p = raw(rx, ry); return [fit.ox + p[0] * fit.k, fit.oy + p[1] * fit.k - (z || 0) * fit.s]; };
+  const at = (x, y, z) => { const r = rotate(x, y); return P(r[0], r[1], z); };
+  const depth = (x, y) => { const r = rotate(x, y); return view === 'iso' ? r[0] + r[1] : r[1]; };
+
+  const floor = $('floor').getContext('2d');
+  const { oval, rr, poly, line } = kit(floor);
+  const write = (text, x, y, color, size, weight) => { floor.font = (weight || 700) + ' ' + (size || 9) + 'px Karla,system-ui,sans-serif'; floor.textAlign = 'center'; floor.textBaseline = 'middle'; floor.fillStyle = color; floor.fillText(text, x, y); };
+  const tile = (x0, y0, x1, y1, c, z) => poly([at(x0, y0, z), at(x1, y0, z), at(x1, y1, z), at(x0, y1, z)], c);
+  function prism(rx0, ry0, rx1, ry1, z, h, top, front, side) {
+    poly([P(rx0, ry1, z + h), P(rx1, ry1, z + h), P(rx1, ry1, z), P(rx0, ry1, z)], front);
+    if (view === 'iso') poly([P(rx1, ry0, z + h), P(rx1, ry1, z + h), P(rx1, ry1, z), P(rx1, ry0, z)], side);
+    poly([P(rx0, ry0, z + h), P(rx1, ry0, z + h), P(rx1, ry1, z + h), P(rx0, ry1, z + h)], top);
+  }
+  function block(x, y, w, d, h, top, front, side, z) {
+    const a = rotate(x, y), b = rotate(x + w, y + d);
+    prism(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), z || 0, h, top, front, side);
+  }
+  /** A flat panel on one face of something (screen, door), so it stays lined up at every angle. */
+  const face = (x0, y0, x1, y1, z0, z1) => (u0, u1, v0, v1) => {
+    const p = (u, v) => at(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z0 + (z1 - z0) * v);
+    return [p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)];
+  };
+  const PIX = ['#41e0cb', '#ff61a6', '#7da2ff', '#ffc857', '#b57bff', '#1c6d74'];
+
+  /** A monitor whose screen faces `dir` (+1 or -1 along y). Lit, pixelating colors while someone works. */
+  function monitor(x, y, dir, on, seed, t) {
+    block(x - .12, y - .06, .24, .12, 5, '#4a4356', '#353040', '#2b2735', 17);
+    block(x - .62, y - .08, 1.24, .16, 20, '#2c2538', '#2c2538', '#1d1828', 21);
+    if (!toViewer([0, dir])) { const c = at(x, y - dir * .09, 31); if (toViewer([0, -dir])) oval(c[0], c[1], 2.4, 2.4, on ? '#41e0cb' : '#55506a'); return; }
+    const yf = y + dir * .085, q = face(x - .55, yf, x + .55, yf, 23, 39);
+    poly(q(0, 1, 0, 1), on ? '#0f1c3a' : '#17121f');
+    if (!on) { poly(q(.08, .35, .55, .9), 'rgba(255,255,255,.07)'); return; }
+    const tick = calm ? 0 : Math.floor(t / 220);
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 5; j++) {
+      const n = Math.abs(Math.sin(i * 12.9 + j * 78.2 + seed * 31 + Math.floor((tick + i * 3 + j) / 3) * 4.7)) * 997;
+      if (n % 1 > .34) poly(q(i / 8 + .012, (i + 1) / 8 - .012, j / 5 + .02, (j + 1) / 5 - .02), PIX[Math.floor(n) % PIX.length]);
+    }
+  }
+  function chair(x, y, color) {
+    block(x - .08, y - .08, .16, .16, 7, '#555', '#444', '#333');
+    block(x - .36, y - .3, .72, .6, 3, color, '#4b3a5c', '#3a2d48', 7);
+  }
+  function plant(x, y) {
+    block(x - .3, y - .3, .6, .6, 10, '#c96f4a', '#a9573a', '#8d472f');
+    const p = at(x, y, 10);
+    [[-7, -7, -.7], [7, -7, .7], [0, -14, 0], [-4, -3, -1], [5, -2, 1]].forEach((l, i) => oval(p[0] + l[0] * fit.s, p[1] + l[1] * fit.s, 4.5 * fit.s, 8 * fit.s, i % 2 ? '#3f8a58' : '#56a86c', l[2]));
+  }
+  function label(text, x, y, bg, fg, size) {
+    floor.font = '700 ' + (size || 8) + 'px Karla,system-ui,sans-serif';
+    const w = floor.measureText(text).width + 9;
+    rr(x - w / 2, y - 6, w, 12, bg, 4); write(text, x, y + .5, fg, size || 8);
+  }
+
+  function sky() {
+    const w = data && data.weather, code = w && !w.error ? w.symbol : '';
+    const zone = data ? data.settings.schedule.zone : undefined;
+    const hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
+    const night = /_night/.test(code) || (!/_day/.test(code) && (hour < 6 || hour >= 18));
+    const kind = !code ? 'clear' : /thunder/.test(code) ? 'storm' : /snow|sleet/.test(code) ? 'snow' : /rain/.test(code) ? 'rain' : /fog/.test(code) ? 'fog' : /cloud/.test(code) ? 'cloud' : 'clear';
+    const color = night ? { clear: '#1c2660', rain: '#151b3d', storm: '#101430' }[kind] || '#2a3157' : { clear: '#a6dcf2', rain: '#7f93a8', storm: '#55647a', fog: '#c3cbd1', snow: '#b8c9d8' }[kind] || '#a9bfd0';
+    return { night, kind, color };
+  }
+
+  function room(t) {
+    const g = floor.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#2b1638'); g.addColorStop(1, '#150c1c');
+    floor.fillStyle = g; floor.fillRect(-CW, -CH, CW * 3, CH * 3);
+    const weather = sky(), night = weather.night;
+    for (let x = 0; x < rw(); x++) for (let y = 0; y < rh(); y++) poly([P(x, y), P(x + 1, y), P(x + 1, y + 1), P(x, y + 1)], (x + y) % 2 ? '#8a6043' : '#946949');
+    tile(.7, .8, 9.5, 6.4, '#4b5d8f'); tile(1, 1.1, 9.2, 6.1, '#5a6fa6'); tile(1.15, 1.25, 9.05, 5.95, '#54689c');   // work carpet
+    tile(9.6, 6.2, 17.9, 11.9, '#8c3f5a'); tile(9.85, 6.45, 17.65, 11.65, '#a04d66');                                // lounge rug
+    tile(12.4, 0, 18, 4.6, '#b08a66'); tile(13.4, 1, 17.6, 4, '#7a5a86');                                          // your office
+    tile(4, 8, 9, 12, '#b9a58c'); for (let x = 4; x < 9; x++) for (let y = 8; y < 12; y++) if ((x + y) % 2) tile(x, y, x + 1, y + 1, '#cdbba3');   // pantry tiles
+    // far walls, with windows and the board
+    const wall = 62;
+    poly([P(0, 0, 0), P(rw(), 0, 0), P(rw(), 0, wall), P(0, 0, wall)], '#b98f6e');
+    line([P(0, 0, wall), P(rw(), 0, wall)], '#e8c9a4', 2);
+    const panel = (axis, a, b, z0, z1, c) => { const q = axis ? [P(0, a, z0), P(0, b, z0), P(0, b, z1), P(0, a, z1)] : [P(a, 0, z0), P(b, 0, z0), P(b, 0, z1), P(a, 0, z1)]; poly(q, c); return q; };
+    if (view === 'iso') {
+      poly([P(0, 0, 0), P(0, rh(), 0), P(0, rh(), wall), P(0, 0, wall)], '#a47c5f');
+      line([P(0, 0, wall), P(0, rh(), wall)], '#e8c9a4', 2);
+    }
+    const windowAt = (axis, a) => {
+      panel(axis, a, a + 2, 16, 52, '#4a3121'); panel(axis, a + .12, a + 1.88, 19, 49, weather.color);
+      const dot = (u, z, rx, ry, c) => { const p = axis ? P(0, u, z) : P(u, 0, z); oval(p[0], p[1], rx, ry, c); };
+      const k = weather.kind, wet = k === 'rain' || k === 'storm';
+      if (k === 'clear' && night) for (let n = 0; n < 6; n++) dot(a + .3 + (n * .29) % 1.4, 23 + (n * 11) % 23, 1, 1, '#ffe6a3');
+      if (k === 'clear' && !night) dot(a + 1.45, 41, 3.5, 3.5, '#ffe27a');
+      if (k !== 'clear') [[.55, 42], [.85, 44], [1.45, 36]].forEach((c, i) => dot(a + c[0] + Math.sin(t / 4000 + i) * .08, c[1], 8, 4.5, night ? '#59608a' : '#eef2f6'));
+      if (wet || k === 'snow') for (let n = 0; n < 7; n++) dot(a + .25 + (n * .23) % 1.5, 47 - (t / (wet ? 45 : 140) + n * 9) % 26, wet ? .8 : 1.4, wet ? 3 : 1.4, wet ? '#bfe0ff' : '#fff');
+      if (k === 'storm' && t % 5000 < 140) panel(axis, a + .12, a + 1.88, 19, 49, 'rgba(255,255,255,.7)');
+      panel(axis, a + .97, a + 1.03, 19, 49, '#4a3121'); panel(axis, a - .15, a + 2.15, 14, 17, '#e8c9a4');
+    };
+    [1.2, 4.2].forEach(a => windowAt(false, a)); windowAt(false, rw() - 4.4);
+    if (view === 'iso') [1.5, rh() - 5.9].forEach(a => windowAt(true, a));       // clear of the entrance door
+    const week = data && data.metrics.periods.week, mid = rw() / 2 + 1.2;
+    panel(false, mid - 2, mid + 2, 12, 56, '#6b4a34'); panel(false, mid - 1.85, mid + 1.85, 15, 53, '#f8f2e7');
+    const c = P(mid, 0, 34);
+    floor.save(); floor.translate(c[0], c[1]); if (view === 'iso') floor.transform(1, .5, 0, 1, 0, 0);
+    write('MY', 0, -8 * fit.s, '#35251a', 11 * fit.s);
+    write('AI TEAM', 0, 8 * fit.s, '#8a5a2b', 12 * fit.s);
+    floor.restore();
+  }
+
+  function furniture(t) {
+    const list = [];
+    const add = (x, y, draw, bias) => list.push({ depth: depth(x, y) + (bias || 0), draw });
+    const all = Object.values(walkers);
+    const using = act => all.some(w => w.present && !w.moving && w.act === act);
+    // work stations
+    DESKS.forEach((d, i) => {
+      const owner = all.filter(w => w.id !== 'boss' && w.slot % 6 === i)[0];
+      const busy = owner && owner.present && !owner.moving && owner.act === 'work';
+      add(d[0], d[1] - .5, () => {
+        [[-1, -.9], [.88, -.9], [-1, -.12], [.88, -.12]].forEach(q => block(d[0] + q[0], d[1] + q[1], .12, .12, 14, '#5c3b26', '#5c3b26', '#4a2e1c'));
+        block(d[0] - 1.05, d[1] - .95, 2.1, .95, 3, '#d8a56f', '#a8744a', '#8a5a3b', 14);
+        block(d[0] - .45, d[1] - .35, .9, .25, 1.2, '#e9e4f2', '#bdb6cc', '#a39cb5', 17);
+        monitor(d[0], d[1] - .72, 1, busy, i + 1, t);
+        const p = at(d[0] - .78, d[1] - .18, 22);
+        label(owner ? owner.name.toUpperCase() : 'OPEN', p[0], p[1], owner ? '#f8f2e7' : 'rgba(248,242,231,.6)', '#35251a', 7);
+      });
+      add(d[0], d[1] + .5, () => chair(d[0], d[1] + .5, owner ? '#6f568a' : '#6b6273'), -.02);
+      add(d[0], d[1] + .5, () => { if (toViewer([0, 1])) block(d[0] - .3, d[1] + .76, .6, .1, 11, '#8a6fa8', '#5b4672', '#4b3a5c', 9); }, .06);
+    });
+    // your office: glass, door, desk, shelf
+    const glass = (x1, y1, x2, y2) => add((x1 + x2) / 2, (y1 + y2) / 2, () => {
+      poly([at(x1, y1, 40), at(x2, y2, 40), at(x2, y2, 0), at(x1, y1, 0)], 'rgba(170,225,255,.15)');
+      line([at(x1, y1, 0), at(x1, y1, 40), at(x2, y2, 40), at(x2, y2, 0)], '#f0dcc0', 1.3);
+      line([at(x1 + (x2 - x1) * .2, y1 + (y2 - y1) * .2, 32), at(x1 + (x2 - x1) * .4, y1 + (y2 - y1) * .4, 14)], 'rgba(255,255,255,.3)', 1.2);
+    });
+    [0, 1.53, 3.06].forEach(y => glass(12.4, y, 12.4, y + 1.53));
+    glass(12.4, 4.6, 14.1, 4.6); glass(15.8, 4.6, 18, 4.6);
+    add(15.6, 1.45, () => chair(15.6, 1.45, '#9a5a3b'), -.02);
+    add(15.6, 2.4, () => {
+      block(14.4, 2, 2.4, .8, 17, '#8d5a36', '#6a3f24', '#55311b');
+      monitor(16.1, 2.55, -1, walkers.boss && walkers.boss.present && walkers.boss.act === 'mydesk', 9, t);
+      block(14.7, 2.25, .6, .35, 1.5, '#fff', '#ddd', '#ccc', 17);
+    });
+    add(17, .4, () => {
+      block(16.2, .12, 1.6, .5, 40, '#8d5a36', '#6a3f24', '#55311b');
+      if (!toViewer([0, 1])) return;
+      const q = face(16.28, .625, 17.72, .625, 3, 37);
+      [0, 1, 2].forEach(r => {
+        poly(q(0, 1, r / 3, r / 3 + .3), '#3b2416');
+        for (let n = 0; n < 8; n++) poly(q(.04 + n * .118, .13 + n * .118, r / 3 + .02, r / 3 + .2 + ((n * 7 + r) % 3) * .035), PIX[(n * 2 + r) % 5]);
+      });
+    });
+    plant(.7, .7); [[17.4, 3.9], [12.2, 11.5], [.6, 4.8], [9.2, 11.4]].forEach(q => add(q[0], q[1], () => plant(q[0], q[1])));
+    // entrance door and front desk
+    const near = all.some(w => w.present && Math.hypot(w.x - DOOR[0], w.y - DOOR[1]) < 1.6);
+    add(.1, 10.6, () => {
+      block(0, 9.65, .2, .2, 52, '#e8c9a4', '#c9a47e', '#b08a66'); block(0, 11.4, .2, .2, 52, '#e8c9a4', '#c9a47e', '#b08a66');
+      block(0, 9.65, .2, 1.95, 5, '#e8c9a4', '#c9a47e', '#b08a66', 52);
+      if (near) tile(.1, 9.85, 1.3, 11.4, 'rgba(255,220,150,.35)');
+      const q = near ? face(.12, 9.85, 1.4, 10.1, 1, 50) : face(.1, 9.85, .1, 11.4, 1, 50);
+      poly(q(0, 1, 0, 1), '#8a5a3b'); poly(q(.14, .86, .55, .9), '#a6dcf2'); poly(q(.14, .86, .1, .45), '#734a30');
+      const knob = q(.82, .82, .48, .48)[0]; oval(knob[0], knob[1], 1.8, 1.8, '#ffd08a');
+    });
+    add(2.6, 8.3, () => {
+      block(1.7, 7.9, 2, .8, 19, '#f0e2c9', '#8a5a3b', '#73482f');
+      block(2.1, 8.05, .7, .12, 11, '#2c2538', '#2c2538', '#1d1828', 19);
+      const b = at(3.3, 8.3, 20); oval(b[0], b[1], 3.5, 2.5, '#ffc857'); oval(b[0], b[1] - 2.5, 1, 1, '#fff');
+    });
+    add(2.6, 7.35, () => chair(2.6, 7.35, '#6b6273'), -.02);
+    // pantry
+    add(4.6, 11.55, () => { block(4.2, 11.2, .9, .75, 46, '#dfe7ef', '#c3cdd9', '#aab5c3'); const q = face(4.3, 11.19, 5, 11.19, 4, 42); if (toViewer([0, -1])) { line([q(0, 1, .65, .65)[0], q(0, 1, .65, .65)[1]], '#8b96a5', 1.2); line([q(.82, .82, .72, .9)[0], q(.82, .82, .72, .9)[2]], '#8b96a5', 2); } });
+    add(6.9, 11.55, () => {
+      block(5.1, 11.2, 3.4, .75, 17, '#e9dcc4', '#6b4a7a', '#573b66');
+      block(5.3, 11.4, .6, .45, 14, '#3a3146', '#2a2335', '#1d1828', 17); const m = at(5.6, 11.4, 22); oval(m[0], m[1], 1.5, 1.5, '#ff61a6');
+      block(6.3, 11.4, .9, .45, 10, '#cfd6de', '#9aa6b4', '#7f8b99', 17); poly(face(6.4, 11.39, 6.95, 11.39, 19, 25)(0, 1, 0, 1), using('eat') ? '#ffc857' : '#2c3550');
+      block(7.6, 11.45, .35, .35, 8, '#ff8a6a', '#e06a4a', '#c95a3c', 17);
+      if (!calm) [0, 1].forEach(n => { const k = (t / 900 + n / 2) % 1, p = at(5.6, 11.6, 33 + k * 12); oval(p[0] + Math.sin(k * 6) * 2, p[1], 2 + k * 2, 2 + k * 2, 'rgba(255,255,255,' + (.35 - k * .3) + ')'); });
+    });
+    add(6.45, 9.35, () => { block(6.35, 9.25, .2, .2, 12, '#555', '#444', '#333'); block(5.5, 8.95, 1.9, .9, 2.5, '#d8a56f', '#a8744a', '#8a5a3b', 12);
+      const a = at(6.1, 9.4, 17); oval(a[0], a[1], 4, 2.6, '#f2e3c8'); const b = at(6.9, 9.4, 17); oval(b[0], b[1], 3, 2, '#ff8a6a'); });
+    [5.6, 7.3].forEach(x => add(x, 8.7, () => chair(x, 8.7, '#c96f4a'), -.02));
+    // lounge: sofa, coffee table, bean bags, table tennis, board game
+    add(11.5, 6.55, () => block(10.2, 6.3, 2.6, .45, 22, '#c9647e', '#a94d66', '#8f4056'), turn === 2 ? .9 : -.3);
+    add(11.5, 7.05, () => { block(10.2, 6.75, 2.6, .75, 9, '#dd7d94', '#b85c74', '#9c4a61'); block(10, 6.3, .25, 1.2, 14, '#c9647e', '#a94d66', '#8f4056'); block(12.75, 6.3, .25, 1.2, 14, '#c9647e', '#a94d66', '#8f4056'); }, -.05);
+    add(11.5, 8.5, () => { block(11, 8.25, 1.1, .55, 8, '#d8c3a5', '#6b4a34', '#573b29'); const p = at(11.4, 8.5, 9); rr(p[0] - 3, p[1] - 5, 5, 6, '#fff', 1); const q = at(11.85, 8.5, 9); rr(q[0] - 4, q[1] - 2, 8, 3, '#41e0cb', 1); });
+    [[16.4, 7, '#41b8c9', '#2f8f9e'], [17.2, 8.4, '#ffb45a', '#dd9138']].forEach(b => add(b[0], b[1], () => {
+      const p = at(b[0], b[1], 6); oval(p[0], p[1] + 2, 17 * fit.s, 9 * fit.s, b[3]); oval(p[0], p[1] - 1, 15 * fit.s, 8 * fit.s, b[2]); oval(p[0] - 5 * fit.s, p[1] - 4, 6 * fit.s, 2.5 * fit.s, 'rgba(255,255,255,.3)');
+    }, -.05));
+    add(14, 10.3, () => {
+      [[12.8, 9.7], [15.1, 9.7], [12.8, 10.8], [15.1, 10.8]].forEach(q => block(q[0], q[1], .1, .1, 13, '#333', '#333', '#222'));
+      block(12.65, 9.6, 2.7, 1.4, 2.5, '#2f8a5f', '#236b49', '#1b573b', 13);
+      line([at(12.7, 10.3, 16), at(15.3, 10.3, 16)], '#e9fff5', .8);
+      poly([at(14, 9.6, 21), at(14, 11, 21), at(14, 11, 15.5), at(14, 9.6, 15.5)], 'rgba(255,255,255,.55)');
+      if (all.filter(w => w.present && !w.moving && w.act === 'tennis').length > 1) {          // the ball goes back and forth, with a bounce on each half
+        const k = calm ? .3 : (t / 700) % 2, u = k < 1 ? k : 2 - k;
+        const z = 16 + Math.abs(Math.sin(u * Math.PI * 1.5 + .2)) * 14;
+        const p = at(12.55 + u * 2.9, 10.3, z), shade = at(12.55 + u * 2.9, 10.3, 15.6);
+        oval(shade[0], shade[1], 2.4, 1.2, 'rgba(0,0,0,.35)'); oval(p[0], p[1], 2.6, 2.6, '#fff');
+      }
+    });
+    add(14.6, 7.3, () => {
+      block(14.5, 7.2, .2, .2, 11, '#555', '#444', '#333'); block(14.2, 6.95, .8, .7, 2, '#e9dcc4', '#8a5a3b', '#73482f', 11);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) tile(14.3 + i * .15, 7.03 + j * .13, 14.45 + i * .15, 7.16 + j * .13, '#7a5236', 13.2);
+      const n = using('board') && !calm ? Math.floor(t / 1200) % 3 : 0;
+      [[14.37, 7.1, '#ff61a6'], [14.67 + n * .08, 7.35, '#41e0cb'], [14.85, 7.15, '#ffc857']].forEach(c => { const p = at(c[0], c[1], 16); oval(p[0], p[1], 2.2, 2.6, c[2]); });
+    });
+    [[13.95, 7.35], [15.3, 7.65]].forEach(q => add(q[0], q[1], () => chair(q[0], q[1], '#41708a'), -.02));
+    return list;
+  }
+
+  // ---------- Who does what right now ----------
+  let seen = new Set((remember('seen') || '').split(',')), approvedAt = 0;
+  const HERE = ['in', 'busy', 'meeting', 'focus', 'brb', 'custom'];
+  const BREAKS = ['tennis', 'coffee', 'sofa', 'beanbag', 'board', 'eat'];
+  const bossBreak = t => walkers.boss.choice || BREAKS[Math.floor(t / 45000) % BREAKS.length];
+  /** Iris only walks over when there is something new for you and you're around to see it. */
+  const hasNewBatch = () => HERE.includes(data.settings.status) && data.approvals.items.some(x => !seen.has(x.id));
+  const onBreak = a => !data.stopped && ((a.state === 'idle' || a.state === 'waiting') && !(a.id === 'inbox' && (hasNewBatch() || Date.now() - approvedAt < 40000)) && Date.now() - a.lastRun >= 90000);
+  /** Table tennis always has two players: you and an assistant on your break, or two assistants. */
+  function players(t) {
+    const free = Object.values(walkers).filter(o => o.id !== 'boss' && onBreak(o.agent)), slot = Math.floor(t / 45000);
+    if (data.settings.status === 'break' && bossBreak(t) === 'tennis') return free.length ? [walkers.boss, free[slot % free.length]] : [];
+    return free.length > 1 && slot % 3 === 0 ? free.slice(0, 2) : [];
+  }
+  function activity(w, t) {
+    if (!data) return null;
+    const playing = players(t), end = playing.indexOf(w);
+    if (end >= 0) { w.end = end; return 'tennis'; }
+    if (w.id === 'boss') {
+      const s = data.settings.status;
+      if (s !== 'break') { w.choice = ''; return s === 'off' || s === 'ooo' ? null : s === 'lunch' ? 'eat' : s === 'brb' ? 'sofa' : 'mydesk'; }
+      const mine = bossBreak(t) === 'tennis' ? 'coffee' : bossBreak(t);        // no partner free yet
+      const taken = Object.values(walkers).some(o => o !== w && o.slot % 2 === 0 && activity(o, t) === mine);
+      w.seat = taken ? 1 : 0;
+      return mine;
+    }
+    const a = w.agent;
+    if (data.stopped || a.state === 'paused') return null;            // says goodbye and leaves the room
+    if (a.state === 'error' || a.state === 'resting') return 'help';      // errors and the Gmail limit
+    if (a.state === 'working') return 'work';
+    if (a.id === 'inbox' && Date.now() - approvedAt < 40000) return 'done';
+    if (a.id === 'inbox' && a.state !== 'resting' && hasNewBatch()) return 'queue';
+    if (a.state !== 'resting' && Date.now() - a.lastRun < 90000) return 'done';
+    return ['sofa', 'coffee', 'beanbag', 'eat', 'board'][(Math.floor(t / 45000) + w.slot * 2) % 5];
+  }
+  const inOffice = (x, y) => x > 12.4 && y < 4.6;
+  function route(w, goal) {
+    const path = [];
+    let x = w.x;
+    if (inOffice(w.x, w.y) && inOffice(goal[0], goal[1])) return [goal];
+    if (inOffice(w.x, w.y)) { path.push([13.6, w.y], [13.6, 3.8], [14.9, 3.8], [14.9, AISLE]); x = 14.9; }
+    else if (w.x < .9) { path.push([.9, DOOR[1]], [.9, AISLE]); x = .9; }
+    else path.push([x, AISLE]);
+    if (inOffice(goal[0], goal[1])) path.push([14.9, AISLE], [14.9, 3.8], [13.6, 3.8], [13.6, goal[1]], goal);
+    else if (goal === DOOR) path.push([.9, AISLE], [.9, DOOR[1]], DOOR);
+    else path.push([goal[0], AISLE], goal);
+    return path;
+  }
+  const say2 = (w, text, delay) => {
+    if (/^(hi|hello|hey|good (morning|afternoon|evening)|welcome|bye|see you)\b/i.test(text) && !document.hidden) setTimeout(hello, delay || 0);
+    w.bubble = { text, from: Date.now() + (delay || 0), until: Date.now() + (delay || 0) + 4200 };
+  };
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  function shiftClock() {
+    const set = data.settings.schedule, parts = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: set.zone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(p => parts[p.type] = p.value);
+    const mins = v => Number(v.slice(0, 2)) * 60 + Number(v.slice(3)), now = Number(parts.hour) * 60 + Number(parts.minute), h = Number(parts.hour);
+    const since = (now - mins(set.start) + 1440) % 1440, until = (mins(set.start) - now + 1440) % 1440;
+    return { part: h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 18 ? 'afternoon' : 'evening', late: h >= 21 || h < 5, friday: parts.weekday === 'Fri', since, until, on: onShift(Date.now(), set) };
+  }
+  function greeting(arriving) {
+    const c = shiftClock(), Part = 'Good ' + c.part;
+    if (arriving) {
+      if (!c.on && c.until <= 90) return pick(['Early start today. ' + Part + '!', Part + ', team! Getting a head start.']);
+      if (!c.on) return pick(['Just dropping in, team!', 'Back for a bit. Hi all!']);
+      if (c.since <= 45) return pick([Part + ', team! Let\'s get started.', Part + ', everyone! Ready for the shift?', 'Hi team! Shift\'s on.']);
+      return pick(['I\'m back, team!', Part + '! Where were we?']);
+    }
+    if (c.on) return pick(['Stepping out for a while!', 'See you in a bit, team.']);
+    if (c.friday) return pick(['Have a great weekend, team!', 'That\'s a wrap for the week. Bye!']);
+    if (c.late) return pick(['Good night, team!', 'Calling it a night. Rest well!']);
+    return pick(['Shift done. Good ' + c.part + ', team!', 'Great work today. Bye!', 'See you next shift!']);
+  }
+  function greet(w, arriving) {
+    if (w.id === 'boss') {
+      say2(w, greeting(arriving));
+      const c = shiftClock();
+      const replies = arriving ? ['Hi Lawrenz! 👋', 'Good ' + c.part + '!', 'Welcome back!'] : c.late ? ['Good night!', 'Sleep well!'] : ['Bye Lawrenz!', 'See you!', c.friday ? 'Enjoy the weekend!' : 'Take care!'];
+      Object.values(walkers).filter(o => o !== w && o.present).forEach((o, i) => say2(o, replies[i % replies.length], 1300 + i * 600));
+    } else say2(w, arriving ? pick(['Hi all, back on duty!', 'Reporting in!', 'Ready to work!']) : pick(['Signing off. Bye!', 'Clocking out. See you!']));
+  }
+  function update(w, dt, t) {
+    const act = activity(w, t);
+    if (w.first === undefined) {   // already here when the page opens
+      w.first = false; w.present = !!act;
+      if (act) { w.act = act; [w.x, w.y] = ACTS[act].at(act === 'tennis' ? w.end : w.seat === undefined ? w.slot : w.seat); w.goal = [w.x, w.y].join(); }
+    }
+    if (!act && w.present && !w.leaving) { w.leaving = true; w.path = route(w, DOOR); w.goal = 'door'; greet(w, false); }
+    if (act) {
+      if (!w.present) { w.present = true; [w.x, w.y] = DOOR; w.goal = ''; greet(w, true); }
+      w.leaving = false;
+      const spot = ACTS[act].at(act === 'tennis' ? w.end : w.seat === undefined ? w.slot : w.seat), key = spot.join();
+      if (key !== w.goal) { w.goal = key; w.path = route(w, spot); }
+      if (w.id === 'boss' && w.mood !== data.settings.status) {
+        if (w.mood && data.settings.status === 'lunch') say2(w, pick(['Lunch time!', 'Grabbing a bite.']));
+        if (w.mood && data.settings.status === 'break') say2(w, pick(['Quick break. Anyone for table tennis?', 'Stretching my legs!']));
+        w.mood = data.settings.status;
+      }
+      w.act = act;
+    }
+    let left = dt * 2.7;
+    while (w.path.length && left > 0) {
+      const [tx, ty] = w.path[0], far = Math.hypot(tx - w.x, ty - w.y);
+      if (far <= left) { w.x = tx; w.y = ty; left -= far; w.path.shift(); }
+      else { w.dir = [tx - w.x, ty - w.y]; w.x += (tx - w.x) / far * left; w.y += (ty - w.y) / far * left; left = 0; }
+    }
+    w.moving = w.path.length > 0;
+    if (w.leaving && !w.moving) { w.present = false; w.leaving = false; }
+  }
+  const tagOf = w => w.id === 'boss' && w.act === 'tennis' && w.present ? { color: MINE.break[1], symbol: '🏓', label: 'Playing table tennis' }
+    : w.id === 'boss' ? { color: MINE[data.settings.status][1], symbol: MINE[data.settings.status][2], label: MINE[data.settings.status][0] }
+    : !w.present || w.leaving ? { color: COLOR.gone, symbol: '🌙', label: 'Off' }
+    : { color: COLOR[w.act] || COLOR.idle, symbol: w.moving ? '👣' : ACTS[w.act].symbol, label: ACTS[w.act].label };
+
+  function drawPerson(w, t) {
+    const p = at(w.x, w.y), A = ACTS[w.act] || ACTS.sofa, s = fit.s * 1.06;
+    const moving = w.moving, pose = moving ? 'walk' : A.pose;
+    const dir = moving ? w.dir || [0, 1] : A.face;
+    const lift = !moving && pose === 'sit' ? 6 * fit.s : 0;
+    if (pose !== 'sit') oval(p[0], p[1], 11 * s, 4 * s, 'rgba(0,0,0,.28)');
+    if (w.id === hovered) { floor.strokeStyle = '#ffd98e'; floor.lineWidth = 1.4; floor.beginPath(); floor.ellipse(p[0], p[1], 15 * s, 6 * s, 0, 0, Math.PI * 2); floor.stroke(); }
+    const talking = w.bubble && Date.now() > w.bubble.from && Date.now() < w.bubble.until;
+    chibi(floor, p[0], p[1] - lift, s, { look: w.look, t, seed: w.seed, pose, back: !toViewer(dir), hold: moving ? (w.act === 'queue' ? 'paper' : '') : A.hold,
+      typing: !moving && A.typing, shut: !moving && A.shut, wave: talking && !A.typing, panic: !moving && w.act === 'help', talk: talking, swing: Math.cos(t / 700 * Math.PI + (w.end || 0) * Math.PI) });
+    w.box = [p[0] - 14 * s, p[1] - 52 * s, p[0] + 14 * s, p[1] + 3];
+    w.top = [p[0], p[1] - lift - (pose === 'low' ? 45 : pose === 'sit' ? 50 : 54) * s];
+  }
+  function drawTags(t) {
+    Object.values(walkers).filter(w => w.present).forEach(w => {
+      const tag = tagOf(w), x = w.top[0], y = w.top[1] - 8 + (calm ? 0 : Math.sin(t / 500 + w.seed) * 1.5);
+      rr(x - 7, y - 6, 14, 12, 'rgba(29,19,12,.85)', 5); rr(x - 4, y + 4.5, 8, 2, tag.color, 1);
+      write(tag.symbol, x, y - .5, '#fff', 7.5);
+      const b = w.bubble;
+      if (b && Date.now() > b.from && Date.now() < b.until) {
+        floor.font = '700 9px Karla,system-ui,sans-serif';
+        const wide = floor.measureText(b.text).width + 16, by = y - 24, cx = Math.max(wide / 2 + 4, Math.min(CW - wide / 2 - 4, x));
+        rr(cx - wide / 2, by - 9, wide, 18, '#fffaf2', 9); poly([[x - 4, by + 8], [x + 4, by + 8], [x, by + 14]], '#fffaf2');
+        write(b.text, cx, by + .5, '#35251a', 9);
+      }
+    });
+  }
+
+  function size(canvas, w, h) {
+    const k = Math.min(2.5, window.devicePixelRatio || 1), cw = Math.round(canvas.clientWidth * k), ch = Math.round(canvas.clientHeight * k);
+    if (!cw) return false;
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    const scale = Math.min(cw / w, ch / h);
+    const g = canvas.getContext('2d');
+    g.setTransform(scale, 0, 0, scale, (cw - w * scale) / 2, (ch - h * scale) / 2);
+    return true;
+  }
+  let frameInfo = { scale: 1, x: 0, y: 0 };
+  function frame() {
+    const t = Date.now(), dt = calm ? 99 : Math.min(.3, (t - lastFrame) / 1000);
+    lastFrame = t;
+    if (!data) return;
+    const all = Object.values(walkers);
+    all.forEach(w => update(w, dt, t));
+    if (document.hidden) return;
+    if (view === 'cams') { drawCameras(t); return; }
+    drawCameras(t, true);
+    const canvas = $('floor');
+    if (!size(canvas, CW, CH)) return;
+    measure();
+    floor.translate(CW / 2 + pan[0], CH / 2 + pan[1]); floor.scale(zoom, zoom); floor.translate(-CW / 2, -CH / 2);
+    room(t);
+    const items = furniture(t);
+    all.filter(w => w.present).forEach(w => items.push({ depth: w.act === 'sofa' && !w.moving ? depth(11.5, 7.05) + .1 : depth(w.x, w.y) + .01, draw: () => drawPerson(w, t) }));
+    items.sort((a, b) => a.depth - b.depth).forEach(i => i.draw());
+    drawTags(t);
+  }
+
+  // ---------- Cameras: the same people, doing the same thing, close up ----------
+  let chimeOn = false;
+  const feeds = {};
+  function scene(g, t, w, state) {
+    const { oval, rr, poly, line } = kit(g), L = w.look, act = w.present ? (w.moving ? 'walk' : w.act) : 'gone', seed = w.seed;
+    const now = sky(), night = now.night, weather = now.kind === 'storm' ? 'rain' : now.kind === 'clear' && night ? 'stars' : now.kind;
+    const bg = g.createLinearGradient(0, 0, 0, 300); bg.addColorStop(0, seed % 2 ? '#221346' : '#0f2547'); bg.addColorStop(1, seed % 2 ? '#4a1f5c' : '#1d4461');
+    g.fillStyle = bg; g.fillRect(0, 0, 400, 300);
+    const wx = seed % 2 ? 24 : 258;
+    rr(wx, 34, 118, 92, '#0b0a1d', 8); rr(wx + 5, 39, 108, 82, now.color, 5);
+    g.save(); g.beginPath(); g.rect(wx + 5, 39, 108, 82); g.clip();
+    for (let n = 0; n < 9; n++) { const bx = wx + 5 + n * 13, h = 18 + (n * 37 + seed * 11) % 40; rr(bx, 121 - h, 11, h, night ? '#2a2766' : '#5b7fb0'); if (night) for (let y = 121 - h + 4; y < 118; y += 8) if ((n + y) % 3) rr(bx + 3, y, 3, 3, PIX[(n + y) % 4]); }
+    if (weather === 'rain') for (let n = 0; n < 28; n++) { const x = wx + 5 + (n * 41) % 108, y = 39 + (n * 29 + t / (4 + seed)) % 82; line([[x, y], [x - 2, y + 7]], 'rgba(210,235,255,.8)', 1); }
+    if (weather === 'stars' && night) for (let n = 0; n < 14; n++) oval(wx + 5 + (n * 53) % 108, 42 + (n * 17) % 34, 1.2 + Math.sin(t / 300 + n) * .6, 1.2, '#fff');
+    if (weather === 'snow') for (let n = 0; n < 22; n++) oval(wx + 5 + (n * 41) % 108, 39 + (n * 29 + t / 30) % 82, 1.8, 1.8, '#fff');
+    if (weather === 'cloud' || weather === 'rain' || weather === 'fog') [[30, 56], [48, 52], [84, 66]].forEach(c => oval(wx + c[0], c[1], 22, 10, night ? 'rgba(130,140,190,.7)' : 'rgba(255,255,255,.85)'));
+    if (!night && weather === 'clear') oval(wx + 92, 58, 10, 10, '#ffe27a');
+    g.restore();
+    const sx = seed % 2 ? 292 : 92, word = { inbox: 'INBOX', website: 'WEB', leads: 'LEADS', boss: 'HEAD' }[w.id] || 'TEAM';
+    g.save(); g.shadowColor = L.neon; g.shadowBlur = 16; g.strokeStyle = L.neon; g.lineWidth = 2.5; g.beginPath(); g.roundRect(sx - 45, 56, 90, 30, 9); g.stroke();
+    g.fillStyle = '#fff'; g.font = '700 18px Karla,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(word, sx, 72); g.restore();
+    const me = o => chibi(g, o.x || 200, o.y || 330, o.s || 5.4, Object.assign({ look: L, t, seed, pose: 'stand' }, o));
+    const table = (y, top, front) => { rr(20, y, 360, 16, top, 8); rr(30, y + 14, 340, 300 - y, front, 4); };
+    const away = () => w.id === 'boss' && data.settings.status === 'ooo' ? 'Out of office' : 'Signed off for now';
+    if (act === 'gone') {
+      rr(150, 150, 100, 90, '#3a2c52', 18); rr(140, 228, 120, 24, '#4b3a66', 10); rr(192, 250, 16, 40, '#2b2140', 4); table(262, '#6b4a34', '#4a3121');
+      g.fillStyle = '#cbb8e8'; g.font = '700 16px Karla,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(away(), 200, 128);
+      return;
+    }
+    if (act === 'walk') { rr(0, 236, 400, 64, '#6d4a30'); me({ x: 200 + Math.sin(t / 1800) * 70, y: 276, s: 3.8, pose: 'walk' }); return; }
+    if (act === 'work' || act === 'done' || act === 'mydesk') {
+      const busy = act !== 'done';
+      me({ typing: busy, y: 322 });
+      table(236, '#d8a56f', '#8a5a3b');
+      [0, 1].forEach(n => { const tap = busy ? Math.sin(t / 80 + n * 3) * 3 : 0; oval(n ? 290 : 110, 236 + tap, 13, 10, L.skin); });
+      if (busy) { g.save(); g.shadowColor = L.neon; g.shadowBlur = 18; rr(136, 180, 128, 6, L.neon, 3); g.restore(); }
+      poly([[128, 180], [272, 180], [264, 244], [136, 244]], '#3b3356'); poly([[133, 184], [267, 184], [260, 241], [140, 241]], '#4a416c'); oval(200, 212, 11, 11, L.neon);
+      poly([[134, 243], [266, 243], [278, 251], [122, 251]], '#6a5f8f'); rr(122, 250, 156, 4, '#2b2444', 2);
+    } else if (act === 'coffee') {
+      rr(286, 130, 86, 110, '#3a3146', 10); rr(300, 146, 58, 24, '#211b31', 5); oval(314, 158, 4, 4, '#ff61a6'); rr(312, 176, 34, 12, '#211b31', 3);
+      me({ hold: 'cup' }); table(262, '#e9dcc4', '#6b4a7a');
+    } else if (act === 'eat') { me({ hold: 'bowl' }); table(262, '#d8a56f', '#8a5a3b'); oval(84, 262, 30, 9, '#f2e3c8'); oval(318, 260, 20, 7, '#ff8a6a');
+    } else if (act === 'sofa' || act === 'beanbag' || act === 'nap') {
+      if (act === 'sofa') { rr(52, 150, 296, 120, '#a94d66', 34); rr(30, 196, 60, 104, '#c9647e', 24); rr(310, 196, 60, 104, '#c9647e', 24); rr(70, 252, 260, 48, '#dd7d94', 16); }
+      else { oval(200, 262, 150, 96, '#2f8f9e'); oval(200, 250, 132, 80, '#41b8c9'); }
+      me({ hold: act === 'sofa' ? 'phone' : act === 'beanbag' ? 'pad' : '', shut: act === 'nap', y: act === 'nap' ? 336 : 328 });
+      if (act === 'nap') { g.fillStyle = 'rgba(10,8,30,.35)'; g.fillRect(0, 0, 400, 300); g.fillStyle = '#a8f4ff'; [0, 1, 2].forEach(n => { const k = (t / 1600 + n / 3) % 1; g.font = '700 ' + (14 + k * 18) + 'px Karla,system-ui,sans-serif'; g.fillText('z', 262 + k * 60, 140 - k * 80); }); }
+    } else if (act === 'tennis') {
+      const k = (t / 700) % 2, u = k < 1 ? k : 2 - k;
+      me({ x: 120, hold: 'paddle', swing: Math.cos(k * Math.PI), y: 318, s: 4.8 });
+      poly([[30, 262], [370, 262], [400, 300], [0, 300]], '#2f8a5f'); line([[30, 262], [370, 262]], '#e9fff5', 3); rr(266, 236, 4, 34, '#fff'); poly([[268, 236], [268, 270], [296, 286], [296, 252]], 'rgba(255,255,255,.4)');
+      const bx = 212 + u * 170, by = 250 - Math.abs(Math.sin(u * Math.PI * 1.5 + .2)) * 100;
+      oval(bx, 272, 8, 3, 'rgba(0,0,0,.3)'); oval(bx, by, 8, 8, '#fff');
+    } else if (act === 'board') {
+      me({ y: 320, pose: 'sit' });
+      poly([[86, 232], [314, 232], [344, 296], [56, 296]], '#e9dcc4');
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) rr(96 + i * 26 - j * 3, 238 + j * 14, 24, 12, '#7a5236', 2);
+      const k = (t / 1400) % 1, px = 160 + k * 60, py = 256 - Math.sin(k * Math.PI) * 26;
+      [[120, 266, '#ff61a6'], [270, 252, '#ffc857'], [px, py, '#41e0cb']].forEach(c => { rr(c[0] - 7, c[1] - 4, 14, 12, c[2], 4); oval(c[0], c[1] - 8, 6, 6, c[2]); }); oval(px + 16, py - 8, 13, 10, L.skin);
+    } else if (act === 'queue') {
+      me({ hold: 'paper' }); table(268, '#8d5a36', '#6a3f24');
+      g.fillStyle = 'rgba(229,72,77,' + (.1 + .1 * Math.sin(t / 300)) + ')'; g.fillRect(0, 0, 400, 300);
+    } else if (act === 'help') {
+      const on = Math.sin(t / 160) > 0, limit = w.agent.state === 'resting';
+      me({ panic: true, y: 318 }); table(262, '#8d5a36', '#6a3f24');
+      [0, 1, 2, 3].forEach(n => { const k = (t / 900 + n / 4) % 1; g.save(); g.translate(n < 2 ? 45 + n * 42 : 280 + (n - 2) * 48, 90 + k * 170); g.rotate(k * 5 + n); rr(-9, -12, 18, 24, '#fff', 2); rr(-5, -6, 10, 2, '#e5484d', 1); g.restore(); });
+      g.fillStyle = 'rgba(255,20,50,' + (on ? .34 : .06) + ')'; g.fillRect(0, 0, 400, 300);
+      rr(70, 268, 260, 24, on ? '#ff2a4d' : '#7a1426', 8);
+      g.fillStyle = '#fff'; g.font = '800 14px Karla,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(limit ? '⚠ GMAIL DAILY LIMIT REACHED' : '⚠ ERROR: NEEDS HELP', 200, 281);
+    } else { me({ wave: true }); }
+  }
+  function drawCameras(t, facesOnly) {
+    Object.keys(feeds).forEach(id => {
+      const f = feeds[id], w = walkers[id];
+      if (!w) return;
+      if (!facesOnly && size(f.canvas, 400, 300)) {
+        scene(f.g, calm ? 1000 : t, w);
+        f.state.textContent = w.present ? (w.moving ? 'Walking' : ACTS[w.act].label) : 'Off';
+      }
+      f.faces.forEach(c => {
+        const g = c.getContext('2d'), k = c.width / 104, key = Math.floor(t / 300);
+        if (c.drawn === key) return;
+        c.drawn = key;
+        g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = '#2b1638'; g.fillRect(0, 0, 104, 104);
+        chibi(g, 52, 160, 3.1, { look: w.look, t: calm ? 1000 : t, seed: w.seed, pose: 'stand' });
+      });
+    });
+  }
+
+
+  // ---------- Office controls ----------
+  function setView(v) {
+    view = v; remember('view', v);
+    $('stage').hidden = v === 'cams'; $('team').hidden = v !== 'cams'; $('viewctl').hidden = v === 'cams'; $('legend').hidden = v === 'cams';
+    $('pop').hidden = $('tip').hidden = true;
+    [...$('views').children].forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); });
+  }
+  [['iso', '2.5D'], ['top', 'Pixel'], ['cams', 'Cameras']].forEach(v => {
+    const b = el('button', '', v[1]); b.type = 'button'; b.dataset.v = v[0]; b.onclick = () => setView(v[0]); $('views').append(b);
+  });
+  [['Working', COLOR.work], ['Just finished', COLOR.done], ['Waiting for you', COLOR.queue], ['On break', COLOR.idle], ['Needs help', COLOR.help], ['Off', COLOR.gone]].forEach(x => {
+    const item = el('span'), dot = el('i'); dot.style.background = x[1]; item.append(dot, document.createTextNode(x[0])); $('legend').append(item);
+  });
+  const zoomTo = z => { zoom = Math.max(1, Math.min(2.4, z)); if (zoom === 1) pan = [0, 0]; };
+  const turnTo = n => { turn = (n + 4) % 4; remember('turn', turn); };
+  [['↺', 'Rotate left', () => turnTo(turn - 1)], ['↻', 'Rotate right', () => turnTo(turn + 1)], ['−', 'Zoom out', () => zoomTo(zoom - .25)], ['+', 'Zoom in (then drag to move around)', () => zoomTo(zoom + .25)],
+   ['Reset view', 'Reset view', () => { turnTo(0); zoomTo(1); pan = [0, 0]; }], ['Say hi 👋', 'Say hi to the team', () => hello() || Object.values(walkers).filter(w => w.present && w.id !== 'boss').forEach((w, i) => say2(w, ['Hi there! 👋', 'Welcome!', 'Hey, nice to see you!'][i % 3], i * 500))]].forEach(x => {
+    const b = el('button', '', x[0]); b.type = 'button'; b.title = x[1]; b.setAttribute('aria-label', x[1]); b.onclick = x[2]; $('viewctl').append(b);
+  });
+  const point = e => {
+    const r = $('floor').getBoundingClientRect(), k = Math.min(r.width / CW, r.height / CH);
+    const x = (e.clientX - r.left - (r.width - CW * k) / 2) / k, y = (e.clientY - r.top - (r.height - CH * k) / 2) / k;
+    return { x: (x - CW / 2 - pan[0]) / zoom + CW / 2, y: (y - CH / 2 - pan[1]) / zoom + CH / 2, px: e.clientX - r.left, py: e.clientY - r.top, k };
+  };
+  const under = p => Object.values(walkers).find(w => w.present && w.box && p.x >= w.box[0] && p.x <= w.box[2] && p.y >= w.box[1] - 14 && p.y <= w.box[3]);
+  function place(box, p) {
+    const stage = $('stage'); box.hidden = false;
+    box.style.left = Math.max(4, Math.min(stage.clientWidth - 236, p.px - 100)) + 'px';
+    box.style.top = Math.max(4, Math.min(stage.clientHeight - box.offsetHeight - 4, p.py + 16)) + 'px';
+  }
+
+  const ABOUT = { inbox: 'Sorts Lawrenz\'s inbox and prepares drafts for him to approve.', website: 'Watches this website and passes inquiries to Lawrenz.',
+    leads: 'Researches potential clients for Lawrenz.', boss: 'The head of the team.' };
+  const details = w => {
+    const tag = tagOf(w);
+    return [el('strong', '', w.id === 'boss' ? 'Lawrenz · Head of the team' : w.name + ' · ' + w.agent.role),
+      el('div', '', tag.symbol + ' ' + (w.id === 'boss' ? tag.label : tag.label + '. ' + w.agent.task)), el('div', '', ABOUT[w.id] || w.agent.role)];
+  };
+
+  let drag = null;
+  $('floor').onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, pan: pan.slice(), moved: false }; };
+  addEventListener('pointerup', () => setTimeout(() => drag = null, 0));
+  $('floor').onpointermove = e => {
+    const p = point(e);
+    if (drag && zoom > 1) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) drag.moved = true;
+      pan = [drag.pan[0] + (e.clientX - drag.x) / p.k, drag.pan[1] + (e.clientY - drag.y) / p.k];
+      return;
+    }
+    const w = under(p);
+    hovered = w ? w.id : '';
+    $('floor').style.cursor = w ? 'pointer' : zoom > 1 ? 'grab' : 'default';
+    if (!w || !$('pop').hidden) { $('tip').hidden = true; return; }
+    $('tip').replaceChildren(...details(w)); place($('tip'), p);
+  };
+  $('floor').onpointerleave = () => { hovered = ''; $('tip').hidden = true; };
+
+  // ---------- Time zones, shift and clock ----------
+  const city = z => z.split('/').pop().replace(/_/g, ' ');
+  const clock = (z, opts) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: z, hour: 'numeric', minute: '2-digit' }, opts)).format(new Date());
+  function onShift(ms, s) {
+    const parts = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: s.zone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).forEach(p => parts[p.type] = p.value);
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday), now = Number(parts.hour) * 60 + Number(parts.minute);
+    const mins = v => Number(v.slice(0, 2)) * 60 + Number(v.slice(3));
+    const a = mins(s.start), b = mins(s.end), has = d => s.days.includes((d + 7) % 7);
+    return a < b ? has(day) && now >= a && now < b : (has(day) && now >= a) || (has(day - 1) && now < b);
+  }
+  let shiftCache = { key: '' };
+  function shift(s) {
+    const minute = Math.floor(Date.now() / 60000), key = minute + JSON.stringify(s);
+    if (shiftCache.key === key) return shiftCache;
+    const on = onShift(minute * 60000, s);
+    let change = 0;
+    for (let n = 1; n <= 8 * 24 * 60; n++) if (onShift((minute + n) * 60000, s) !== on) { change = (minute + n) * 60000; break; }
+    return shiftCache = { key, on, change };
+  }
+  function renderZones() {
+    if (!data) return;
+    const set = data.settings, zones = set.zones.length ? set.zones : ['Asia/Manila'], sh = shift(set.schedule), mine = MINE[set.status];
+    const when = z => new Intl.DateTimeFormat('en-US', { timeZone: z, weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(sh.change));
+    const line1 = el('div'), line2 = el('div'), line3 = el('div');
+    zones.forEach((z, i) => { if (i) line1.append(' · '); line1.append(el('b', '', city(z)), ' ' + clock(z, { weekday: 'short', second: '2-digit' })); });
+    line2.textContent = !sh.change ? (sh.on ? 'On shift.' : 'No shift scheduled.') : (sh.on ? 'On shift until ' : 'Off shift. Next shift ') + zones.map(z => when(z) + ' ' + city(z)).join(' / ') + '.';
+    const chip = el('span', 'chip'), dot = el('i'); dot.style.background = mine[1];
+    chip.append(dot, 'Lawrenz: ' + mine[2] + ' ' + mine[0]);
+    line3.append(chip);
+    const w = data.weather, words = w && !w.error ? w.symbol.replace(/_.*/, '').replace('partlycloudy', 'partly cloudy').replace('clearsky', 'clear sky').replace(/(light|heavy)/, '$1 ').replace(/(rain|snow|sleet)(showers)/, '$1 $2').replace('andthunder', ' and thunder') : '';
+    line3.append(' ', el('span', 'chip', !set.address ? 'Weather unavailable right now' : !w || w.error ? 'Weather unavailable right now' : set.address.split(',')[0] + ': ' + w.temp + '°C, ' + words));
+    $('zones').replaceChildren(line1, line2, line3);
+  }
+
+
+  // The chat swoops out of the button in one piece, faces and all, keeping its round corners.
+  let warp = null;
+  function genieFrames() {
+    // [time, width, height, lean]. The corner radius is divided by the scale, so it always looks like the open chat's 14px.
+    const keys = [[0, .12, .1, 0], [.4, .42, .72, 7], [.76, 1.03, .98, -1.5], [1, 1, 1, 0]], frames = [];
+    for (let f = 0; f <= 30; f++) {
+      const p = f / 30, b = keys.findIndex((k, i) => i && p <= k[0]), from = keys[b - 1], to = keys[b], q = (p - from[0]) / (to[0] - from[0]);
+      const [w, h, lean] = [1, 2, 3].map(i => from[i] + (to[i] - from[i]) * q);
+      frames.push({ transform: 'scale(' + w + ', ' + h + ') skewX(' + lean + 'deg)', borderRadius: (14 / w) + 'px / ' + (14 / h) + 'px', opacity: Math.min(1, p * 3), offset: p });
+    }
+    return frames;
+  }
+  function showChat() {
+    clearTimeout(closing);
+    const box = $('chatpanel'), was = box.hidden || box.classList.contains('closing');
+    box.classList.remove('closing');
+    if (warp) warp.cancel();
+    box.hidden = false;
+    if (was && !calm) { warp = box.animate(genieFrames(), { duration: 480, easing: 'ease-out' }); }
+  }
+  function closeChat() {
+    const box = $('chatpanel');
+    if (box.hidden || box.classList.contains('closing')) return;
+    box.classList.add('closing');
+    if (warp) warp.cancel();
+    if (!calm) { warp = box.animate(genieFrames(), { duration: 380, easing: 'ease-in', direction: 'reverse', fill: 'forwards' }); }
+    closing = setTimeout(() => { box.hidden = true; box.classList.remove('closing'); if (warp) warp.cancel(); }, calm ? 0 : 370);
+  }
+
+  // ---------- Tap a team member ----------
+  const closePop = () => { $('pop').hidden = true; };
+  $('floor').onclick = e => {
+    const p = point(e), w = under(p);
+    $('tip').hidden = true;
+    if (!w || (drag && drag.moved)) return closePop();
+    const x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = closePop;
+    const rows = [x, ...details(w)];
+    if (w.id !== 'boss') {
+      const talk = el('button', 'main', '💬 Chat with ' + w.name); talk.type = 'button';
+      talk.onclick = () => { closePop(); showChat(); openChat(w.id); };
+      rows.push(talk);
+    }
+    $('pop').replaceChildren(...rows); place($('pop'), p);
+  };
+  addEventListener('pointerdown', e => {
+    if (!e.target.closest('#pop, #floor')) closePop();
+    if (!e.target.closest('#chatpanel, #chatbtn, #pop')) closeChat();
+  });
+  addEventListener('blur', () => { closePop(); closeChat(); });          // a click elsewhere on the website
+  addEventListener('keydown', e => { if (e.key === 'Escape') { closePop(); closeChat(); } });
+
+  // ---------- Chat: friendly talk only ----------
+  const chats = {};
+  const HELLO = { inbox: 'Hi there! 👋 I\'m Iris. I keep Lawrenz\'s inbox tidy so the important things don\'t get lost. How\'s your day going?',
+    website: 'Hello and welcome! 😊 I\'m Sid. I look after this website. Curious about what Lawrenz can do for you?',
+    leads: 'Hey! I\'m Wes 🎯 I do the research around here. Ask me how our little team works.' };
+  let talkingTo = '', closing = 0;
+  function say(id, who, text) {
+    const bubble = el('div', who, text);
+    chats[id].thread.append(bubble);
+    $('threads').scrollTop = $('threads').scrollHeight;
+    return bubble;
+  }
+  function openChat(id) {
+    talkingTo = id;
+    $('people').hidden = !!id;
+    ['threads', 'send', 'back', 'headface'].forEach(n => $(n).hidden = !id);
+    $('chattitle').textContent = id ? chats[id].name : 'The team';
+    $('chatsub').textContent = id ? chats[id].sub : '';
+    Object.keys(chats).forEach(k => { chats[k].thread.hidden = k !== id; feeds[k].faces = [chats[k].face].concat(k === id ? [$('headface')] : []); });
+    $('headface').drawn = 0;
+    if (id) { $('say').focus({ preventScroll: true }); $('threads').scrollTop = $('threads').scrollHeight; }
+  }
+  function addChat(a) {
+    const button = el('button', 'person'), face = el('canvas', 'face'), text = el('span'), status = el('small');
+    button.type = 'button'; face.width = face.height = 104;
+    text.append(el('strong', '', a.name), status); button.append(face, text);
+    button.onclick = () => openChat(a.id);
+    $('people').append(button);
+    const thread = el('div'); thread.hidden = true; $('threads').append(thread);
+    chats[a.id] = { name: a.name, face, status, thread, history: [], sub: '' };
+    feeds[a.id].faces = [face];
+    say(a.id, 'them', HELLO[a.id] || 'Hi! I\'m ' + a.name + '.');
+  }
+  $('chatbtn').onclick = () => { if ($('chatpanel').hidden || $('chatpanel').classList.contains('closing')) { showChat(); openChat(''); } else closeChat(); };
+  $('close').onclick = closeChat;
+  $('back').onclick = () => openChat('');
+  $('say').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('send').requestSubmit(); } };
+  $('send').onsubmit = async e => {
+    e.preventDefault();
+    const id = talkingTo, text = $('say').value.trim();
+    if (!id || !text) return;
+    $('say').value = '';
+    say(id, 'you', text);
+    const history = chats[id].history.slice(-6);
+    chats[id].history.push({ who: 'you', text });
+    const bubble = say(id, 'them', ''); bubble.classList.add('typing'); bubble.append(el('i'), el('i'), el('i'));
+    let reply;
+    try {
+      const res = await fetch(TEAM_API + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, text, history }) });
+      reply = (await res.json()).reply;
+    } catch (err) { /* answered below */ }
+    reply = reply || 'I\'m a bit tied up right now 😅 The contact form on this site reaches Lawrenz directly.';
+    bubble.classList.remove('typing'); bubble.textContent = reply;
+    chats[id].history.push({ who: 'them', text: reply });
+    $('threads').scrollTop = $('threads').scrollHeight;
+  };
+
+  // ---------- Camera cards ----------
+  const cards = {};
+  function buildCard(id, name, role) {
+    const card = el('div', 'card'), cam = el('div', 'cam'), canvas = el('canvas'), hud = el('div', 'hud'), state = el('span'), task = el('div', 'task');
+    canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', name + ' on camera');
+    hud.append(el('b', '', '● ' + name.toUpperCase()), state); cam.append(canvas, hud);
+    card.append(cam, el('div', 'name', name), el('div', 'role', role), task);
+    feeds[id] = { canvas, g: canvas.getContext('2d'), state, faces: [] };
+    if (id !== 'boss') {
+      const actions = el('div', 'links'), talk = el('button', '', '💬 Chat'); talk.type = 'button';
+      talk.onclick = () => { showChat(); openChat(id); };
+      actions.append(talk); card.append(actions);
+    }
+    $('team')[id === 'boss' ? 'prepend' : 'append'](card);
+    return { task };
+  }
+
+  // ---------- The public status, refreshed every half minute ----------
+  const TASK = { working: 'On a task for Lawrenz', paused: 'Off duty', error: 'Needs a hand from Lawrenz', resting: 'Needs a hand from Lawrenz' };
+  function show(d) {
+    data = { stopped: d.stopped, weather: d.weather, approvals: { items: [] }, metrics: { periods: {} },
+      settings: { status: MINE[d.status] ? d.status : 'off', zones: d.zones || [], schedule: d.schedule, address: d.city || '', message: '' } };
+    d.agents.forEach((a, i) => {
+      a.task = TASK[a.state] || 'Waiting for the next check';
+      const c = cards[a.id] || (cards[a.id] = buildCard(a.id, a.name, a.role));
+      if (!chats[a.id]) addChat(a);
+      c.task.textContent = a.task;
+      const off = d.stopped || a.state === 'paused';
+      chats[a.id].status.textContent = a.role + ' · ' + (off ? 'off duty' : 'here');
+      chats[a.id].sub = a.role + ' · ' + (off ? '⚪ Offline' : '🟢 Live');
+      if (talkingTo === a.id) $('chatsub').textContent = chats[a.id].sub;
+      const w = walkers[a.id] || (walkers[a.id] = { id: a.id, slot: i, seed: i + 1, x: 11, y: 8, path: [], look: LOOKS[a.id] || LOOKS.spare });
+      w.name = a.name; w.agent = a;
+    });
+    if (!walkers.boss) walkers.boss = { id: 'boss', name: 'Lawrenz', slot: 1, seed: 5, x: 15.6, y: 1.45, path: [], look: LOOKS.boss };
+    const boss = cards.boss || (cards.boss = buildCard('boss', 'Lawrenz', 'Head of the team'));
+    boss.task.textContent = MINE[data.settings.status][2] + ' ' + MINE[data.settings.status][0];
+    const working = d.agents.filter(a => a.state === 'working').length, off = d.agents.filter(a => d.stopped || a.state === 'paused').length;
+    $('dot').className = d.stopped ? '' : 'on';
+    $('summary').textContent = (d.stopped ? 'Shut down' : 'Live') + ' · ' + d.agents.length + ' assistants · ' + working + ' working · ' + off + ' off';
+    renderZones();
+  }
+  async function load() {
+    if (!document.hidden) {
+      try {
+        const res = await fetch(TEAM_API + '/status');
+        const d = await res.json();
+        if (!d.agents) throw new Error('no data');
+        show(d);
+      } catch (e) {
+        if (!data) $('summary').textContent = 'The team is away from the camera right now';
+      }
+    }
+    setTimeout(load, data || document.hidden ? 30000 : 10000);
+  }
+  // Tells the website how tall to make the frame.
+  new ResizeObserver(() => parent.postMessage({ aiTeamHeight: Math.ceil($('widget').getBoundingClientRect().height) }, '*')).observe($('widget'));
+  setView(['iso', 'top', 'cams'].includes(view) ? view : 'iso');
+  setInterval(() => renderZones(), 1000);
+  load();
+  setInterval(frame, 50);
+
+})();
+</script>
+</body>
+</html>

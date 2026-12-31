@@ -201,7 +201,7 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
 <body>
 
 <header><div class="pad"><div class="in">
-  <a class="brand" href="#home"><span class="mono">LR</span><span><b>Lawrenz Rejano</b><small>Executive Assistant · Marketing · Operations</small></span></a>
+  <a class="brand" href="#home"><span class="mono">LR</span><span><b>Lawrenz Rejano</b><small>Executive Partner · Marketing · Operations</small></span></a>
   <nav aria-label="Main"><a href="#services">Menu</a><a href="#work">Work</a><a href="#process">Process</a><a href="#about">About</a></nav>
   <a class="btn solid" href="#contact">Say hello</a>
 </div></div><div id="fill"></div></header>
@@ -217,6 +217,17 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
     </div>
   </div></div>
 </div>
+
+<section class="pad" id="ai-team"><div class="in">
+  <h2>My AI <em>Team</em></h2>
+  <iframe id="ai-team-frame" src="/ai-team.html" title="My AI team" loading="lazy" style="width:100%;border:0;height:900px"></iframe>
+<script>
+addEventListener('message', e => {
+  const f = document.getElementById('ai-team-frame');
+  if (f && e.source === f.contentWindow && e.data && e.data.aiTeamHeight) f.style.height = e.data.aiTeamHeight + 'px';
+});
+</script>
+</div></section>
 
 <section class="pad" id="services"><div class="in two">
   <div><h2>Today's <em>Menu</em></h2><p>Pick what your business needs. Order one thing or the whole table.</p></div>
