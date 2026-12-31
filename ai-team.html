@@ -228,9 +228,9 @@
   // ---------- Characters: smooth vector chibi, used in the office and on the cameras ----------
   const LOOKS = {
     boss:    { woman: false, style: 'boss', skin: '#e8ae84', hair: '#2b1a12', hair2: '#5a3a26', eye: '#8a5a3b', top: '#8a5a3b', legs: '#33261f', neon: '#ffd08a' },
-    inbox:   { woman: true,  style: 'iris', skin: '#ffd2bd', hair: '#8b45d6', hair2: '#2fd9c5', eye: '#ff4fb0', top: '#322a63', legs: '#231d45', neon: '#ff61a6' },
-    website: { woman: false, style: 'sid', head: 'wes', skin: '#7a4a32', hair: '#17100d', hair2: '#3a2a22', eye: '#4a2a14', top: '#2a3f6b', legs: '#1d2646', neon: '#41e0cb' },
-    leads:   { woman: false, style: 'wes', head: 'sid', skin: '#e8ae84', hair: '#2f47a0', hair2: '#41e0cb', eye: '#1fb6a0', top: '#e0762f', legs: '#6b6444', neon: '#ffd23f' },
+    inbox:   { woman: true,  style: 'iris', skin: '#f0c4a2', hair: '#2a1a14', hair2: '#6b432c', eye: '#5a3820', top: '#5f7563', legs: '#3a2f2a', neon: '#e2a196' },
+    website: { woman: false, style: 'sid', skin: '#c98d63', hair: '#1f1612', hair2: '#4a3224', eye: '#3f2716', top: '#35557a', legs: '#2a2f3a', neon: '#86bdb4' },
+    leads:   { woman: false, style: 'wes', skin: '#7a4a32', hair: '#17100d', hair2: '#3a2a22', eye: '#4a2a14', top: '#e0762f', legs: '#6b6444', neon: '#ffd23f' },
     spare:   { woman: true,  skin: '#b97a58', hair: '#c42f6c', hair2: '#ffc857', eye: '#ffb02e', top: '#4a2c60', legs: '#2c1c3a', neon: '#ffc857' }
   };
   const INK = '#1a0f26';
@@ -265,7 +265,7 @@
       oval(-3.8, Math.min(0, -step * 3), 3.8, 2, INK); oval(3.8, Math.min(0, step * 3), 3.8, 2, INK);
     }
     g.translate(0, bob + down);
-    const wes = L.style === 'wes', iris = L.style === 'iris', sid = L.style === 'sid', boss = L.style === 'boss', wesHead = (L.head || L.style) === 'wes';
+    const wes = L.style === 'wes', iris = L.style === 'iris', sid = L.style === 'sid', boss = L.style === 'boss';
     const hairBack = () => {
       if (iris) {                                   // one high ponytail, swinging
         const k = Math.sin(t / 500) * 1.5;
@@ -286,11 +286,11 @@
     } else if (iris) {                              // cream turtleneck under an open cardigan, and a skirt
       rr(-4, -30, 8, 4, '#f4e9da', 1.5);
       if (!o.back) { poly([[-3.6, -27], [3.6, -27], [2.4, -11], [-2.4, -11]], '#f4e9da'); line([[-3.6, -27], [-2.4, -11]], L.neon, .7); line([[3.6, -27], [2.4, -11]], L.neon, .7); oval(4.8, -20, 1.3, 1.3, '#ffc857'); }
-      if (!sit) poly([[-7, -12], [7, -12], [9.5, -5], [-9.5, -5]], '#5a2a6e');
+      if (!sit) poly([[-7, -12], [7, -12], [9.5, -5], [-9.5, -5]], '#4a3b34');
     }
     else if (sid) {
-      poly([[-half + 2.5, -27], [half - 2.5, -27], [half, -23], [half - 1.2, -11], [-half + 1.2, -11], [-half, -23]], '#1fa597');
-      rr(-half + 1.2, -13, half * 2 - 2.4, 2.4, '#167b70', 1);
+      poly([[-half + 2.5, -27], [half - 2.5, -27], [half, -23], [half - 1.2, -11], [-half + 1.2, -11], [-half, -23]], '#35557a');
+      rr(-half + 1.2, -13, half * 2 - 2.4, 2.4, '#27405e', 1);
       if (!o.back) { poly([[-4.5, -27.5], [0, -23.5], [-2, -22]], '#fff'); poly([[4.5, -27.5], [0, -23.5], [2, -22]], '#fff'); }
     }
     else if (!o.back) { poly([[-3.4, -27], [3.4, -27], [0, -20.5]], w ? '#140f2a' : '#eef6ff'); line([[-4, -27], [0, -20], [4, -27]], L.neon, 1.3); line([[0, -20], [0, -12]], L.neon, .5); rr(2.5, -18, 3.5, 1.4, L.neon, .7); }
@@ -322,7 +322,7 @@
     // head
     const hy = -37;
     if (!o.back) {
-      if (wesHead) { rr(-11.4, hy - 10, 22.8, 21.6, L.skin, 8); } else if (iris) { oval(0, hy - .6, 10.8, 10.4, L.skin); poly([[-9.6, hy + 2], [9.6, hy + 2], [2.5, hy + 11.6], [-2.5, hy + 11.6]], L.skin); }
+      if (wes) { rr(-11.4, hy - 10, 22.8, 21.6, L.skin, 8); } else if (iris) { oval(0, hy - .6, 10.8, 10.4, L.skin); poly([[-9.6, hy + 2], [9.6, hy + 2], [2.5, hy + 11.6], [-2.5, hy + 11.6]], L.skin); }
       else oval(0, hy, 11.2, 10.8, L.skin);
       oval(-10.8, hy + 1.5, 1.8, 2.4, L.skin); oval(10.8, hy + 1.5, 1.8, 2.4, L.skin);
       const blink = o.shut || ((t + seed * 911) % (3400 + seed * 500)) < 130;
@@ -346,7 +346,7 @@
       else if (o.shut) line([[-1.6, hy + 6.6], [1.6, hy + 6.6]], '#8a3550', .8);
       else if (o.wave || o.talk) oval(0, hy + 6.6, 1.8, 1.4, '#8a2f4f');
       else { g.strokeStyle = w ? '#c23b6a' : '#7c3b38'; g.lineWidth = w ? 1.3 : .9; g.beginPath(); g.arc(0, hy + 5, 2.4, .5, Math.PI - .5); g.stroke(); }
-      if (wesHead) {                                   // full beard, square glasses, short coils with a fade
+      if (wes) {                                   // full beard, square glasses, short coils with a fade
         g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.4, hy + 2); g.quadraticCurveTo(-11, hy + 14, 0, hy + 14.5); g.quadraticCurveTo(11, hy + 14, 11.4, hy + 2);
         g.quadraticCurveTo(7, hy + 7, 3.5, hy + 4.6); g.quadraticCurveTo(0, hy + 3.6, -3.5, hy + 4.6); g.quadraticCurveTo(-7, hy + 7, -11.4, hy + 2); g.fill();
         if (o.panic) oval(0, hy + 8, 2.7, 2.6, '#5a1426'); else if (o.wave || o.talk) oval(0, hy + 7.6, 2.4, 1.7, '#fff'); else line([[-2.4, hy + 7.4], [0, hy + 8.2], [2.4, hy + 7.4]], '#fff', 1);
@@ -364,6 +364,9 @@
         g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.6, hy + 1); g.bezierCurveTo(-13.5, hy - 14, -6, hy - 15.5, 1, hy - 14.5);
         g.bezierCurveTo(12, hy - 15, 13.5, hy - 7, 11.6, hy + 1); g.quadraticCurveTo(10, hy - 5, 7, hy - 6.5); g.quadraticCurveTo(0, hy - 8.5, -5, hy - 5.5); g.quadraticCurveTo(-9, hy - 4, -11.6, hy + 1); g.fill();
         line([[-5, hy - 14], [-6.5, hy - 6]], L.hair2, 1); line([[-2, hy - 12], [8, hy - 9]], L.hair2, 1.2);
+      } else if (sid) {                            // neat short crop
+        g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.5, hy); g.bezierCurveTo(-13, hy - 15.5, 13, hy - 15.5, 11.5, hy); g.quadraticCurveTo(10, hy - 5.5, 7.5, hy - 6.8); g.quadraticCurveTo(0, hy - 8.6, -7.5, hy - 6.8); g.quadraticCurveTo(-10, hy - 5.5, -11.5, hy); g.fill();
+        line([[-3, hy - 11], [2, hy - 11.6], [6, hy - 10.4]], L.hair2, 1.1);
       } else {
       // fringe
       g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.8, hy + 1);
@@ -375,7 +378,7 @@
       else { poly([[-6, hy - 11], [-1, hy - 17], [2, hy - 11.5], [8, hy - 14], [7, hy - 9]], L.hair); poly([[1, hy - 11.5], [8, hy - 14], [7, hy - 9]], L.hair2); }
       }
       }
-    } else if (wesHead) {
+    } else if (wes) {
       rr(-11.4, hy - 10, 22.8, 21.6, L.skin, 8); rr(-11.6, hy - 9, 23.2, 12, L.hair2, 5);
       [[-8, -8], [-4, -11], [0, -12], [4, -11], [8, -8], [-4, -7], [4, -7], [0, -8]].forEach(c => oval(c[0], hy + c[1], 3.6, 3.4, L.hair));
       oval(-11.2, hy + 2, 1.6, 2.2, L.skin); oval(11.2, hy + 2, 1.6, 2.2, L.skin);
@@ -387,6 +390,7 @@
       oval(0, hy, 11.4, 11, L.hair);
       if (boss) { oval(0, hy + 9, 4, 2, L.skin); line([[-5, hy - 9], [-6, hy - 1]], L.hair2, 1); oval(-11, hy + 2, 1.6, 2.2, L.skin); oval(11, hy + 2, 1.6, 2.2, L.skin); } else
       if (w) { rr(-12.5, hy - 8, 25, 22, L.hair, 10); oval(0, hy - 1, 12, 11.5, L.hair); poly([[3, hy - 9], [10, hy - 4], [12, hy + 9], [7, hy + 13]], L.hair2); line([[-7, hy + 11], [-5, hy + 2]], 'rgba(0,0,0,.2)', 1); }
+      else if (sid) oval(0, hy + 9, 4, 2, L.skin);
       else { oval(0, hy + 9, 4, 2, L.skin); poly([[-4, hy - 9], [0, hy - 15], [3, hy - 10], [9, hy - 12], [8, hy - 6]], L.hair2); }
       oval(-11, hy + 2, 1.6, 2.2, L.skin); oval(11, hy + 2, 1.6, 2.2, L.skin);
     }
@@ -394,7 +398,7 @@
     if (sid) {                                      // headset
       g.strokeStyle = '#20263f'; g.lineWidth = 1.8; g.beginPath(); g.arc(0, hy - .5, 13, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
       rr(-14.2, hy - 2, 3.8, 7.5, '#20263f', 1.6); rr(10.4, hy - 2, 3.8, 7.5, '#20263f', 1.6);
-      if (!o.back) { line([[-12.5, hy + 5], [-10, hy + 9], [-5, hy + 9.5]], '#20263f', 1); oval(-4.5, hy + 9.5, 1.5, 1.2, '#41e0cb'); }
+      if (!o.back) { line([[-12.5, hy + 5], [-10, hy + 9], [-5, hy + 9.5]], '#20263f', 1); oval(-4.5, hy + 9.5, 1.5, 1.2, L.neon); }
     }
     if (!o.back) items();
     if (o.panic) [[-14, 0], [14, .5]].forEach(d => {      // sweat drops flying off
@@ -688,7 +692,7 @@
     });
     add(14.6, 7.3, () => {
       block(14.5, 7.2, .2, .2, 11, '#555', '#444', '#333'); block(14.2, 6.95, .8, .7, 2, '#e9dcc4', '#8a5a3b', '#73482f', 11);
-      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) tile(14.3 + i * .15, 7.03 + j * .13, 14.45 + i * .15, 7.16 + j * .13, '#7a5236', 13.2);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) tile(14.24 + i * .18, 6.99 + j * .155, 14.42 + i * .18, 7.145 + j * .155, '#7a5236', 13.2);
       const n = using('board') && !calm ? Math.floor(t / 1200) % 3 : 0;
       [[14.37, 7.1, '#ff61a6'], [14.67 + n * .08, 7.35, '#41e0cb'], [14.85, 7.15, '#ffc857']].forEach(c => { const p = at(c[0], c[1], 16); oval(p[0], p[1], 2.2, 2.6, c[2]); });
     });
@@ -925,7 +929,12 @@
     } else if (act === 'board') {
       me({ y: 320, pose: 'sit' });
       poly([[86, 232], [314, 232], [344, 296], [56, 296]], '#e9dcc4');
-      for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) rr(96 + i * 26 - j * 3, 238 + j * 14, 24, 12, '#7a5236', 2);
+      // the squares follow the board's slant: a point u across, v down the board (both 0 to 1)
+      const sq = (u, v) => { const left = 86 - 30 * v, right = 314 + 30 * v; return [left + (right - left) * u, 232 + 64 * v]; };
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) {
+        const u = .05 + i * .1125, v = .1 + j * .2;
+        poly([sq(u, v), sq(u + .1125, v), sq(u + .1125, v + .2), sq(u, v + .2)], '#7a5236');
+      }
       const k = (t / 1400) % 1, px = 160 + k * 60, py = 256 - Math.sin(k * Math.PI) * 26;
       [[120, 266, '#ff61a6'], [270, 252, '#ffc857'], [px, py, '#41e0cb']].forEach(c => { rr(c[0] - 7, c[1] - 4, 14, 12, c[2], 4); oval(c[0], c[1] - 8, 6, 6, c[2]); }); oval(px + 16, py - 8, 13, 10, L.skin);
     } else if (act === 'queue') {
@@ -1159,7 +1168,7 @@
   // ---------- Chat: friendly talk only ----------
   const chats = {};
   const HELLO = { inbox: 'Hi there! 👋 I\'m Iris. I keep Lawrenz\'s inbox tidy so the important things don\'t get lost. How\'s your day going?',
-    website: 'Hello and welcome! 😊 I\'m Sid. I look after this website. Curious about what Lawrenz can do for you?',
+    website: { woman: false, style: 'sid', skin: '#c98d63', hair: '#1f1612', hair2: '#4a3224', eye: '#3f2716', top: '#35557a', legs: '#2a2f3a', neon: '#86bdb4' },
     leads: 'Hey! I\'m Wes 🎯 I do the research around here. Ask me how our little team works.' };
   let talkingTo = '', closing = 0;
   function say(id, who, text) {
