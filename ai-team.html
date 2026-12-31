@@ -232,13 +232,19 @@
     website: { woman: false, style: 'sid', skin: '#c98d63', hair: '#1f1612', hair2: '#4a3224', eye: '#3f2716', top: '#35557a', legs: '#2a2f3a', neon: '#86bdb4' },
     leads:   { woman: false, style: 'wes', skin: '#7a4a32', hair: '#17100d', hair2: '#3a2a22', eye: '#4a2a14', top: '#e0762f', legs: '#6b6444', neon: '#ffd23f' }
   };
-  // Looks for assistants added later: different ages, natural hair colours. They're used in order, then repeat.
+  // Looks for assistants added later: different backgrounds, ages and natural hair. They're used in order, then repeat.
+  // cut: 'curls' | 'locs' | 'bun' | 'wave' (none = the standard long hair for women); neat = short crop.
   const FUTURE = [
-    { woman: false, neat: true, old: true, skin: '#e8ae84', hair: '#8f8b87', hair2: '#c9c5c0', eye: '#4a3a2a', top: '#5b4a3a', legs: '#2e2a28', neon: '#d9b98c' },   // older man, gray
-    { woman: true,  skin: '#b97a58', hair: '#4a2c1c', hair2: '#6e452c', eye: '#3f2716', top: '#8c4a3c', legs: '#33261f', neon: '#e2b07a' },                          // brunette
-    { woman: true,  old: true, skin: '#f0c4a2', hair: '#b9b4ae', hair2: '#d8d4cf', brow: '#857f79', eye: '#4f6272', top: '#4f6a72', legs: '#2f333a', neon: '#cdb7d6' },  // older woman, silver
-    { woman: false, neat: true, skin: '#f2c9a5', hair: '#8a4a28', hair2: '#b06a3a', eye: '#4d6b4a', top: '#56684a', legs: '#3a342c', neon: '#c8d29a' },               // auburn
-    { woman: false, neat: true, old: true, skin: '#8a563a', hair: '#57504c', hair2: '#9a948f', eye: '#2f1d10', top: '#6a3f4a', legs: '#2b2426', neon: '#e0a0a0' }     // older man, salt and pepper
+    { woman: false, neat: true, old: true, skin: '#efc39b', hair: '#77736f', hair2: '#b9b5b0', eye: '#35231a', top: '#5b4a3a', legs: '#2e2a28', neon: '#d9b98c' },   // East Asian, older
+    { woman: true,  cut: 'wave', skin: '#d29a6e', hair: '#4a2c1c', hair2: '#8a5a38', eye: '#4a2c17', top: '#8c4a3c', legs: '#33261f', neon: '#e2b07a' },             // Latina, brunette
+    { woman: true,  cut: 'curls', skin: '#6e4230', hair: '#18100d', hair2: '#3a2a22', eye: '#33200f', top: '#b5793a', legs: '#3b2b22', neon: '#f0cf8a' },            // African
+    { woman: true,  old: true, skin: '#f6d2b8', hair: '#bdb8b2', hair2: '#dcd8d3', brow: '#857f79', eye: '#4f6272', top: '#4f6a72', legs: '#2f333a', neon: '#cdb7d6' },   // European, silver
+    { woman: false, cut: 'locs', skin: '#8a5638', hair: '#1d130f', hair2: '#4a3324', eye: '#2f1d10', top: '#3f6b63', legs: '#2b2a26', neon: '#b9d9a0' },             // Caribbean
+    { woman: false, neat: true, skin: '#b97d55', hair: '#17110e', hair2: '#3a2c24', eye: '#2f1d10', top: '#3f5573', legs: '#24262e', neon: '#a9c4e0' },              // South Asian
+    { woman: true,  cut: 'curls', skin: '#c68a62', hair: '#7a3d20', hair2: '#a95f32', eye: '#566b3a', top: '#56684a', legs: '#3a342c', neon: '#c8d29a' },            // mixed, auburn
+    { woman: false, neat: true, skin: '#f2c9a5', hair: '#b08a52', hair2: '#d2b07a', eye: '#3f6f8f', top: '#6b6f78', legs: '#33343a', neon: '#d8d0c0' },              // American, dark blonde
+    { woman: false, neat: true, old: true, skin: '#70432e', hair: '#57504c', hair2: '#9a948f', eye: '#2f1d10', top: '#6a3f4a', legs: '#2b2426', neon: '#e0a0a0' },   // African, older
+    { woman: true,  cut: 'bun', skin: '#f1c7a0', hair: '#141012', hair2: '#3a3034', eye: '#35231a', top: '#7a4b66', legs: '#2c2430', neon: '#e3b3c8' }               // East Asian
   ];
   const INK = '#1a0f26';
   function kit(g) {
@@ -279,7 +285,7 @@
         g.fillStyle = L.hair; g.beginPath(); g.moveTo(3, -47); g.bezierCurveTo(22, -52, 22 + k, -30, 15 + k, -16); g.bezierCurveTo(14, -28, 12, -36, 5, -40); g.fill();
         poly([[14, -34], [17.5 + k, -28], [15 + k, -17]], L.hair2); return;
       }
-      if (w) { rr(-13.5, -45, 27, 27, L.hair, 12); poly([[4, -32], [13.5, -36], [13.5, -21], [8, -18]], L.hair2); }
+      if (w && !L.cut) { rr(-13.5, -45, 27, 27, L.hair, 12); poly([[4, -32], [13.5, -36], [13.5, -21], [8, -18]], L.hair2); }
     };
     if (!o.back) hairBack();
     // torso
@@ -377,6 +383,12 @@
       } else if (sid || L.neat) {                  // neat short crop
         g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.5, hy); g.bezierCurveTo(-13, hy - 15.5, 13, hy - 15.5, 11.5, hy); g.quadraticCurveTo(10, hy - 5.5, 7.5, hy - 6.8); g.quadraticCurveTo(0, hy - 8.6, -7.5, hy - 6.8); g.quadraticCurveTo(-10, hy - 5.5, -11.5, hy); g.fill();
         line([[-3, hy - 11], [2, hy - 11.6], [6, hy - 10.4]], L.hair2, 1.1);
+      } else if (L.cut) {
+        g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.5, hy + 1); g.bezierCurveTo(-13, hy - 16, 13, hy - 16, 11.5, hy + 1); g.quadraticCurveTo(9, hy - 6, 2, hy - 7); g.quadraticCurveTo(-6, hy - 3.5, -11.5, hy + 1); g.fill();
+        if (L.cut === 'curls') [[-11.5, -1], [-11, -7], [-7, -11.5], [-2, -13.5], [3.5, -13.5], [8.5, -11], [11.5, -6], [12, 0], [-12, 5], [12, 6]].forEach((c, i) => oval(c[0], hy + c[1], 3.8, 3.8, i % 4 === 2 ? L.hair2 : L.hair));
+        if (L.cut === 'locs') { [-12, -9.6, 9.6, 12].forEach((dx, i) => line([[dx * .8, hy - 8], [dx, hy - 2], [dx * 1.04, hy + (i % 3 ? 7 : 11)]], i % 2 ? L.hair2 : L.hair, 2.4)); [-6, -2, 2, 6].forEach(dx => line([[dx * .6, hy - 12.5], [dx, hy - 8.5]], L.hair2, 1.6)); }
+        if (L.cut === 'bun') { oval(0, hy - 14, 5, 4.2, L.hair); line([[-6, hy - 9], [3, hy - 10]], L.hair2, 1.1); }
+        if (L.cut === 'wave') { [-1, 1].forEach(d => line([[d * 10.5, hy - 5], [d * 13, hy + 2], [d * 10.8, hy + 8], [d * 13, hy + 14]], L.hair, 4.2)); line([[-5, hy - 10], [4, hy - 11]], L.hair2, 1.3); }
       } else {
       // fringe
       g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.8, hy + 1);
@@ -399,7 +411,13 @@
     } else {
       oval(0, hy, 11.4, 11, L.hair);
       if (boss) { oval(0, hy + 9, 4, 2, L.skin); line([[-5, hy - 9], [-6, hy - 1]], L.hair2, 1); oval(-11, hy + 2, 1.6, 2.2, L.skin); oval(11, hy + 2, 1.6, 2.2, L.skin); } else
-      if (w) { rr(-12.5, hy - 8, 25, 22, L.hair, 10); oval(0, hy - 1, 12, 11.5, L.hair); poly([[3, hy - 9], [10, hy - 4], [12, hy + 9], [7, hy + 13]], L.hair2); line([[-7, hy + 11], [-5, hy + 2]], 'rgba(0,0,0,.2)', 1); }
+      if (L.cut) {
+        oval(0, hy, 11.6, 11.2, L.hair);
+        if (L.cut === 'curls') [[-10, -5], [-5, -10], [1, -11.5], [7, -9], [11, -3], [-11, 3], [11, 4], [-6, 7], [1, 8], [7, 7], [0, -2]].forEach((c, i) => oval(c[0], hy + c[1], 4.2, 4.2, i % 4 === 1 ? L.hair2 : L.hair));
+        if (L.cut === 'locs' || L.cut === 'wave') [-9, -4.5, 0, 4.5, 9].forEach((dx, i) => line([[dx * .7, hy - 6], [dx, hy + 4], [dx * 1.1, hy + 13]], i % 2 ? L.hair2 : L.hair, L.cut === 'locs' ? 3 : 5));
+        if (L.cut === 'bun') oval(0, hy - 11, 5.5, 4.6, L.hair);
+      }
+      else if (w) { rr(-12.5, hy - 8, 25, 22, L.hair, 10); oval(0, hy - 1, 12, 11.5, L.hair); poly([[3, hy - 9], [10, hy - 4], [12, hy + 9], [7, hy + 13]], L.hair2); line([[-7, hy + 11], [-5, hy + 2]], 'rgba(0,0,0,.2)', 1); }
       else if (sid || L.neat) oval(0, hy + 9, 4, 2, L.skin);
       else { oval(0, hy + 9, 4, 2, L.skin); poly([[-4, hy - 9], [0, hy - 15], [3, hy - 10], [9, hy - 12], [8, hy - 6]], L.hair2); }
       oval(-11, hy + 2, 1.6, 2.2, L.skin); oval(11, hy + 2, 1.6, 2.2, L.skin);
