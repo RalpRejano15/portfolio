@@ -198,6 +198,8 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
 #termsfoot{font:inherit;background:none;border:0;padding:0;color:var(--rule);cursor:pointer}
 #termsfoot:hover{color:var(--caramel)}
 #botbtn{border:3px solid var(--caramel);box-shadow:0 6px 18px rgba(20,10,4,.45)}
+.wait{opacity:0;transform:translateY(34px)}.arrive{transition:opacity .8s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+@media print{.wait{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -604,6 +606,14 @@ addEventListener('message',e=>{const m=e.data;if(!m||e.source!==team.contentWind
 if(m.aiTeam==='sid'){set(true);if(m.question&&!busy){reset();ask(String(m.question),String(m.from))}}
 else if(m.aiTeam==='tap')set(false,false)});
 ['What can Lawrenz help with?','What tools does he use?','How do we start?'].forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{if(busy)return;reset();ask(q)};$('botq').append(b)})})();
+</script>
+<script>
+// Blocks wait just below the screen and glide up as they arrive, so nothing flashes first.
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+const rise=new IntersectionObserver(list=>list.forEach(x=>{const n=x.target;
+if(x.isIntersecting){if(n.classList.contains('wait')){n.classList.remove('wait');n.classList.add('arrive')}}
+else if(x.boundingClientRect.top>=innerHeight){n.classList.remove('arrive');n.classList.add('wait')}}));
+document.querySelectorAll('section .in > *:not(script), footer .in > *').forEach(n=>rise.observe(n))}
 </script>
 </body>
 </html>
