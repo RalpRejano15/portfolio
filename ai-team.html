@@ -229,8 +229,8 @@
   const LOOKS = {
     boss:    { woman: false, style: 'boss', skin: '#e8ae84', hair: '#2b1a12', hair2: '#5a3a26', eye: '#8a5a3b', top: '#8a5a3b', legs: '#33261f', neon: '#ffd08a' },
     inbox:   { woman: true,  style: 'iris', skin: '#ffd2bd', hair: '#8b45d6', hair2: '#2fd9c5', eye: '#ff4fb0', top: '#322a63', legs: '#231d45', neon: '#ff61a6' },
-    website: { woman: false, style: 'sid', skin: '#e8ae84', hair: '#2f47a0', hair2: '#41e0cb', eye: '#1fb6a0', top: '#2a3f6b', legs: '#1d2646', neon: '#41e0cb' },
-    leads:   { woman: false, style: 'wes', skin: '#7a4a32', hair: '#17100d', hair2: '#3a2a22', eye: '#4a2a14', top: '#e0762f', legs: '#6b6444', neon: '#ffd23f' },
+    website: { woman: false, style: 'sid', head: 'wes', skin: '#7a4a32', hair: '#17100d', hair2: '#3a2a22', eye: '#4a2a14', top: '#2a3f6b', legs: '#1d2646', neon: '#41e0cb' },
+    leads:   { woman: false, style: 'wes', head: 'sid', skin: '#e8ae84', hair: '#2f47a0', hair2: '#41e0cb', eye: '#1fb6a0', top: '#e0762f', legs: '#6b6444', neon: '#ffd23f' },
     spare:   { woman: true,  skin: '#b97a58', hair: '#c42f6c', hair2: '#ffc857', eye: '#ffb02e', top: '#4a2c60', legs: '#2c1c3a', neon: '#ffc857' }
   };
   const INK = '#1a0f26';
@@ -265,7 +265,7 @@
       oval(-3.8, Math.min(0, -step * 3), 3.8, 2, INK); oval(3.8, Math.min(0, step * 3), 3.8, 2, INK);
     }
     g.translate(0, bob + down);
-    const wes = L.style === 'wes', iris = L.style === 'iris', sid = L.style === 'sid', boss = L.style === 'boss';
+    const wes = L.style === 'wes', iris = L.style === 'iris', sid = L.style === 'sid', boss = L.style === 'boss', wesHead = (L.head || L.style) === 'wes';
     const hairBack = () => {
       if (iris) {                                   // one high ponytail, swinging
         const k = Math.sin(t / 500) * 1.5;
@@ -322,7 +322,7 @@
     // head
     const hy = -37;
     if (!o.back) {
-      if (wes) { rr(-11.4, hy - 10, 22.8, 21.6, L.skin, 8); } else if (iris) { oval(0, hy - .6, 10.8, 10.4, L.skin); poly([[-9.6, hy + 2], [9.6, hy + 2], [2.5, hy + 11.6], [-2.5, hy + 11.6]], L.skin); }
+      if (wesHead) { rr(-11.4, hy - 10, 22.8, 21.6, L.skin, 8); } else if (iris) { oval(0, hy - .6, 10.8, 10.4, L.skin); poly([[-9.6, hy + 2], [9.6, hy + 2], [2.5, hy + 11.6], [-2.5, hy + 11.6]], L.skin); }
       else oval(0, hy, 11.2, 10.8, L.skin);
       oval(-10.8, hy + 1.5, 1.8, 2.4, L.skin); oval(10.8, hy + 1.5, 1.8, 2.4, L.skin);
       const blink = o.shut || ((t + seed * 911) % (3400 + seed * 500)) < 130;
@@ -346,7 +346,7 @@
       else if (o.shut) line([[-1.6, hy + 6.6], [1.6, hy + 6.6]], '#8a3550', .8);
       else if (o.wave || o.talk) oval(0, hy + 6.6, 1.8, 1.4, '#8a2f4f');
       else { g.strokeStyle = w ? '#c23b6a' : '#7c3b38'; g.lineWidth = w ? 1.3 : .9; g.beginPath(); g.arc(0, hy + 5, 2.4, .5, Math.PI - .5); g.stroke(); }
-      if (wes) {                                   // full beard, square glasses, short coils with a fade
+      if (wesHead) {                                   // full beard, square glasses, short coils with a fade
         g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.4, hy + 2); g.quadraticCurveTo(-11, hy + 14, 0, hy + 14.5); g.quadraticCurveTo(11, hy + 14, 11.4, hy + 2);
         g.quadraticCurveTo(7, hy + 7, 3.5, hy + 4.6); g.quadraticCurveTo(0, hy + 3.6, -3.5, hy + 4.6); g.quadraticCurveTo(-7, hy + 7, -11.4, hy + 2); g.fill();
         if (o.panic) oval(0, hy + 8, 2.7, 2.6, '#5a1426'); else if (o.wave || o.talk) oval(0, hy + 7.6, 2.4, 1.7, '#fff'); else line([[-2.4, hy + 7.4], [0, hy + 8.2], [2.4, hy + 7.4]], '#fff', 1);
@@ -375,7 +375,7 @@
       else { poly([[-6, hy - 11], [-1, hy - 17], [2, hy - 11.5], [8, hy - 14], [7, hy - 9]], L.hair); poly([[1, hy - 11.5], [8, hy - 14], [7, hy - 9]], L.hair2); }
       }
       }
-    } else if (wes) {
+    } else if (wesHead) {
       rr(-11.4, hy - 10, 22.8, 21.6, L.skin, 8); rr(-11.6, hy - 9, 23.2, 12, L.hair2, 5);
       [[-8, -8], [-4, -11], [0, -12], [4, -11], [8, -8], [-4, -7], [4, -7], [0, -8]].forEach(c => oval(c[0], hy + c[1], 3.6, 3.4, L.hair));
       oval(-11.2, hy + 2, 1.6, 2.2, L.skin); oval(11.2, hy + 2, 1.6, 2.2, L.skin);
