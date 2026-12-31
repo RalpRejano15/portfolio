@@ -187,9 +187,6 @@
   #floor{border-radius:8px;border-color:#5b3b27}
   #chatpanel{border-radius:12px}
   #say{border-color:#cbb59a;border-radius:99px}
-  /* sits on the light walnut section: edges and small text lifted so they stay readable */
-  :root{--soft:#eee0cc}
-  .seg,.chip,#viewctl button,#floor,.empty{border-color:#b39174}
 </style>
 </head>
 <body>
@@ -1044,31 +1041,39 @@
   const embedded = parent !== window;
   const toSite = message => { if (embedded) parent.postMessage(message, location.origin); };
   let waitingFor = null;
-  // The chat grows out of whichever Chat button was tapped.
-  function anchor(k) {
+  // The chat sits in the exact middle of the screen, and grows out of the Chat button that was tapped.
+  let tapped = null;
+  function centre() {
     const box = $('chatpanel'), frame = $('widget').getBoundingClientRect();
-    box.classList.remove('closing'); box.hidden = false;
-    if (warp) warp.cancel();
-    const w = box.offsetWidth, h = box.offsetHeight, x = k.left + k.width / 2 - frame.left, y = k.top + k.height / 2 - frame.top;
-    const clamp = (v, max) => Math.max(0, Math.min(max, v));
-    // above the button when there is room, otherwise beside it so the button stays visible
-    const above = y - h - 24, right = x + k.width / 2 + 12, leftSide = x - k.width / 2 - 12 - w;
-    const beside = above >= 0 ? null : right + w <= frame.width ? right : leftSide >= 0 ? leftSide : null;
-    const left = beside !== null ? beside : clamp(x - w * .8, frame.width - w);
-    const top = clamp(above >= 0 ? above : beside !== null ? y - h * .8 : y + 24, frame.height - h);
-    Object.assign(box.style, { left: left + 'px', top: top + 'px', right: 'auto', transformOrigin: (x - left) + 'px ' + (y - top) + 'px' });
-    box.hidden = true;
+    if (box.hidden) return;
+    let middle = innerHeight / 2;
+    try { if (embedded) middle = parent.innerHeight / 2 - frameElement.getBoundingClientRect().top; } catch (err) { /* keep the frame's middle */ }
+    const w = box.offsetWidth, h = box.offsetHeight, clamp = (v, max) => Math.max(0, Math.min(max, v));
+    const left = clamp((frame.width - w) / 2, frame.width - w), top = clamp(middle - frame.top - h / 2, frame.height - h);
+    const origin = tapped ? (tapped.left + tapped.width / 2 - frame.left - left) + 'px ' + (tapped.top + tapped.height / 2 - frame.top - top) + 'px' : '50% 50%';
+    Object.assign(box.style, { left: left + 'px', top: top + 'px', right: 'auto', transformOrigin: origin });
+  }
+  try { if (embedded) parent.addEventListener('scroll', centre, { passive: true }); } catch (err) { /* not reachable */ }
+  addEventListener('resize', centre);
+  // Near the top or bottom of the team view the chat cannot move far enough, so the page glides to meet it.
+  function meet() {
+    const box = $('chatpanel');
+    if (!embedded || box.hidden) return;
+    try {
+      const off = frameElement.getBoundingClientRect().top + $('widget').offsetTop + parseFloat(box.style.top) + box.offsetHeight / 2 - parent.innerHeight / 2;
+      if (Math.abs(off) > 2) parent.scrollBy({ top: off, behavior: calm ? 'auto' : 'smooth' });
+    } catch (err) { /* not reachable */ }
   }
   function talkTo(id, from) {
     if (id === 'website' && embedded) { closeChat(); return toSite({ aiTeam: 'sid' }); }
-    if (from) anchor(from);
-    showChat(); openChat(id);
+    tapped = from || null;
+    showChat(); openChat(id); centre(); meet();
   }
   function walkedOver(d) {
     if (!chats[d.id]) return void (waitingFor = d);
     waitingFor = null;
-    Object.assign($('chatpanel').style, { left: '', top: '', right: '', transformOrigin: '' });
-    showChat(); openChat(d.id);
+    tapped = null;
+    showChat(); openChat(d.id); centre(); setTimeout(() => { centre(); meet(); }, 800);
     note(d.id, 'You asked Sid: “' + d.question + '”');
     ask(d.id, d.question, 'website');
   }
