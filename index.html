@@ -212,7 +212,7 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
 @keyframes tout{to{opacity:0;transform:scale(.85) translateY(20px)}}
 @keyframes tfade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#terms[open],#terms.bye,#terms::backdrop,#privacy[open],#privacy.bye,#privacy::backdrop{animation-duration:.01s}}
-.tlink{display:block;font:700 13px Karla,sans-serif;background:none;border:0;padding:4px 0;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+.doclinks{margin:6px 0}.doclink{font:700 13px Karla,sans-serif;background:none;border:0;padding:4px 0;color:inherit;text-decoration:underline;cursor:pointer}
 .tick{display:flex;gap:9px;align-items:flex-start;margin:8px 0 2px;font-size:13px;line-height:1.45;font-weight:700;cursor:pointer}
 .tick input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--walnut)}
 #botlog .terms{max-height:min(96px,13vh);overflow-y:auto;border-block:1px solid var(--rule);padding-block:6px}
@@ -302,7 +302,7 @@ addEventListener('message', e => {
   <div class="cols">
     <div><h3>Lawrenz Rejano</h3><p>Virtual assistant for executive support, marketing and operations, handled with care.</p></div>
     <div><b>Wander</b><a href="#services">Menu</a><a href="#work">Work</a><a href="#process">Process</a><a href="#about">About</a><a href="#ai-team">AI Team</a></div>
-    <div><b>Find me</b><a href="https://calendly.com/rlrejano/discovery-call" target="_blank" rel="noopener">Book a discovery call ↗</a><button type="button" id="contactopen" aria-haspopup="dialog">Contact</button><a href="https://www.linkedin.com/in/lawrenzrejano/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://wa.me/639652813334?text=Hi%20Lawrenz%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20chat." target="_blank" rel="noopener">WhatsApp ↗</a></div>
+    <div><b>Find me</b><button type="button" id="contactopen" aria-haspopup="dialog">Contact</button><a href="https://calendly.com/rlrejano/discovery-call" target="_blank" rel="noopener">Book a discovery call ↗</a><a href="https://www.linkedin.com/in/lawrenzrejano/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://wa.me/639652813334?text=Hi%20Lawrenz%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20chat." target="_blank" rel="noopener">WhatsApp ↗</a></div>
     
   </div>
   <div class="big" aria-hidden="true">stay cozy</div>
@@ -462,8 +462,9 @@ const show=r=>{log.scrollTop=r.offsetTop-log.offsetTop};
 function askConsent(r){reset();step='consent';$('botq').hidden=true;
 r.textContent="I'd be happy to take a message for Lawrenz. First, please read and agree to these privacy terms.";
 const list=document.createElement('ul');list.className='terms';TERMS.forEach(t=>{const li=document.createElement('li');li.textContent=t;list.append(li)});
-const full=button('Read the full Terms and Conditions',()=>openTerms());full.className='tlink';
-const priv=button('Read the Privacy Policy',()=>openPrivacy());priv.className='tlink';
+const docs=document.createElement('div');docs.className='doclinks';
+const link=(name,open)=>{const b=button(name,open);b.className='doclink';return b};
+docs.append(link('Privacy Policy',()=>openPrivacy()),' \u00b7 ',link('Terms and Conditions',()=>openTerms()));
 const label=document.createElement('label');label.className='tick';
 const tick=document.createElement('input');tick.type='checkbox';
 label.append(tick,'I have read and agree to the Terms and Conditions and the Privacy Policy.');
@@ -473,7 +474,7 @@ const go=button('Continue',()=>{if(step!=='consent'||!tick.checked)return;tick.d
  step='first';ui('Your first name',60);later(botSays("Thank you! What's your first name?"));box().focus()});
 go.disabled=true;tick.onchange=()=>go.disabled=!tick.checked;
 row.append(go,' ',button('No Thanks',()=>{if(step!=='consent')return;tick.disabled=true;row.remove();reset();later(botSays("No problem, nothing was collected. You can still message Lawrenz on WhatsApp or email him at rlrejano@gmail.com."))}));
-r.append(list,full,priv,label,row)}
+r.append(list,docs,label,row)}
 const skip=()=>{form.phone='';const r=botSays('');askMessage(r);later(r)};
 // 5. review and send
 function preview(r){r.style.whiteSpace='pre-line';step='review';ui('Ask (no private info)',200);
