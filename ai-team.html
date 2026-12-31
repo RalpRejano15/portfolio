@@ -228,11 +228,18 @@
   // ---------- Characters: smooth vector chibi, used in the office and on the cameras ----------
   const LOOKS = {
     boss:    { woman: false, style: 'boss', skin: '#e8ae84', hair: '#2b1a12', hair2: '#5a3a26', eye: '#8a5a3b', top: '#8a5a3b', legs: '#33261f', neon: '#ffd08a' },
-    inbox:   { woman: true,  style: 'iris', skin: '#f0c4a2', hair: '#2a1a14', hair2: '#6b432c', eye: '#5a3820', top: '#5f7563', legs: '#3a2f2a', neon: '#e2a196' },
+    inbox:   { woman: true,  style: 'iris', skin: '#f0c4a2', hair: '#e6c16e', hair2: '#c8974a', brow: '#9a7434', eye: '#5a3820', top: '#5f7563', legs: '#3a2f2a', neon: '#e2a196' },
     website: { woman: false, style: 'sid', skin: '#c98d63', hair: '#1f1612', hair2: '#4a3224', eye: '#3f2716', top: '#35557a', legs: '#2a2f3a', neon: '#86bdb4' },
-    leads:   { woman: false, style: 'wes', skin: '#7a4a32', hair: '#17100d', hair2: '#3a2a22', eye: '#4a2a14', top: '#e0762f', legs: '#6b6444', neon: '#ffd23f' },
-    spare:   { woman: true,  skin: '#b97a58', hair: '#c42f6c', hair2: '#ffc857', eye: '#ffb02e', top: '#4a2c60', legs: '#2c1c3a', neon: '#ffc857' }
+    leads:   { woman: false, style: 'wes', skin: '#7a4a32', hair: '#17100d', hair2: '#3a2a22', eye: '#4a2a14', top: '#e0762f', legs: '#6b6444', neon: '#ffd23f' }
   };
+  // Looks for assistants added later: different ages, natural hair colours. They're used in order, then repeat.
+  const FUTURE = [
+    { woman: false, neat: true, old: true, skin: '#e8ae84', hair: '#8f8b87', hair2: '#c9c5c0', eye: '#4a3a2a', top: '#5b4a3a', legs: '#2e2a28', neon: '#d9b98c' },   // older man, gray
+    { woman: true,  skin: '#b97a58', hair: '#4a2c1c', hair2: '#6e452c', eye: '#3f2716', top: '#8c4a3c', legs: '#33261f', neon: '#e2b07a' },                          // brunette
+    { woman: true,  old: true, skin: '#f0c4a2', hair: '#b9b4ae', hair2: '#d8d4cf', brow: '#857f79', eye: '#4f6272', top: '#4f6a72', legs: '#2f333a', neon: '#cdb7d6' },  // older woman, silver
+    { woman: false, neat: true, skin: '#f2c9a5', hair: '#8a4a28', hair2: '#b06a3a', eye: '#4d6b4a', top: '#56684a', legs: '#3a342c', neon: '#c8d29a' },               // auburn
+    { woman: false, neat: true, old: true, skin: '#8a563a', hair: '#57504c', hair2: '#9a948f', eye: '#2f1d10', top: '#6a3f4a', legs: '#2b2426', neon: '#e0a0a0' }     // older man, salt and pepper
+  ];
   const INK = '#1a0f26';
   function kit(g) {
     const oval = (x, y, rx, ry, c, rot) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); g.fill(); };
@@ -339,13 +346,16 @@
           line([[dx - 2.8, hy - 1.3], [dx, hy - 2.3], [dx + 2.8, hy - 1.3]], INK, w ? 1.2 : .9);
           if (w) line([[dx + (dx < 0 ? -2.6 : 2.6), hy - 1.2], [dx + (dx < 0 ? -4.2 : 4.2), hy - 2.8]], INK, .8);
         }
-        line([[dx - 2.4, hy - 4.6 + (dx < 0 ? .4 : 0)], [dx + 2.4, hy - 4.6 + (dx < 0 ? 0 : .4)]], w ? L.hair : INK, w ? .7 : 1.5);
+        line([[dx - 2.4, hy - 4.6 + (dx < 0 ? .4 : 0)], [dx + 2.4, hy - 4.6 + (dx < 0 ? 0 : .4)]], w ? L.brow || L.hair : L.old ? L.hair : INK, w ? .7 : 1.5);
         oval(dx * 1.55, hy + 4.8, 2.2, 1.2, 'rgba(255,105,140,' + (w ? .55 : .3) + ')');
       });
       if (o.panic) { oval(0, hy + 7.2, 2.7, 2.2 + Math.abs(Math.sin(t / 120)), '#5a1426'); oval(0, hy + 8.4, 1.6, .8, '#ff7a90'); }
       else if (o.shut) line([[-1.6, hy + 6.6], [1.6, hy + 6.6]], '#8a3550', .8);
       else if (o.wave || o.talk) oval(0, hy + 6.6, 1.8, 1.4, '#8a2f4f');
       else { g.strokeStyle = w ? '#c23b6a' : '#7c3b38'; g.lineWidth = w ? 1.3 : .9; g.beginPath(); g.arc(0, hy + 5, 2.4, .5, Math.PI - .5); g.stroke(); }
+      if (L.old) [-1, 1].forEach(d => {            // laugh lines and a little crease under the eyes
+        line([[d * 3.4, hy + 4.4], [d * 4.4, hy + 7.4]], 'rgba(90,45,30,.38)', .7); line([[d * 2.8, hy + 4.2], [d * 6.6, hy + 3.9]], 'rgba(90,45,30,.25)', .6);
+      });
       if (wes) {                                   // full beard, square glasses, short coils with a fade
         g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.4, hy + 2); g.quadraticCurveTo(-11, hy + 14, 0, hy + 14.5); g.quadraticCurveTo(11, hy + 14, 11.4, hy + 2);
         g.quadraticCurveTo(7, hy + 7, 3.5, hy + 4.6); g.quadraticCurveTo(0, hy + 3.6, -3.5, hy + 4.6); g.quadraticCurveTo(-7, hy + 7, -11.4, hy + 2); g.fill();
@@ -364,7 +374,7 @@
         g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.6, hy + 1); g.bezierCurveTo(-13.5, hy - 14, -6, hy - 15.5, 1, hy - 14.5);
         g.bezierCurveTo(12, hy - 15, 13.5, hy - 7, 11.6, hy + 1); g.quadraticCurveTo(10, hy - 5, 7, hy - 6.5); g.quadraticCurveTo(0, hy - 8.5, -5, hy - 5.5); g.quadraticCurveTo(-9, hy - 4, -11.6, hy + 1); g.fill();
         line([[-5, hy - 14], [-6.5, hy - 6]], L.hair2, 1); line([[-2, hy - 12], [8, hy - 9]], L.hair2, 1.2);
-      } else if (sid) {                            // neat short crop
+      } else if (sid || L.neat) {                  // neat short crop
         g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.5, hy); g.bezierCurveTo(-13, hy - 15.5, 13, hy - 15.5, 11.5, hy); g.quadraticCurveTo(10, hy - 5.5, 7.5, hy - 6.8); g.quadraticCurveTo(0, hy - 8.6, -7.5, hy - 6.8); g.quadraticCurveTo(-10, hy - 5.5, -11.5, hy); g.fill();
         line([[-3, hy - 11], [2, hy - 11.6], [6, hy - 10.4]], L.hair2, 1.1);
       } else {
@@ -390,7 +400,7 @@
       oval(0, hy, 11.4, 11, L.hair);
       if (boss) { oval(0, hy + 9, 4, 2, L.skin); line([[-5, hy - 9], [-6, hy - 1]], L.hair2, 1); oval(-11, hy + 2, 1.6, 2.2, L.skin); oval(11, hy + 2, 1.6, 2.2, L.skin); } else
       if (w) { rr(-12.5, hy - 8, 25, 22, L.hair, 10); oval(0, hy - 1, 12, 11.5, L.hair); poly([[3, hy - 9], [10, hy - 4], [12, hy + 9], [7, hy + 13]], L.hair2); line([[-7, hy + 11], [-5, hy + 2]], 'rgba(0,0,0,.2)', 1); }
-      else if (sid) oval(0, hy + 9, 4, 2, L.skin);
+      else if (sid || L.neat) oval(0, hy + 9, 4, 2, L.skin);
       else { oval(0, hy + 9, 4, 2, L.skin); poly([[-4, hy - 9], [0, hy - 15], [3, hy - 10], [9, hy - 12], [8, hy - 6]], L.hair2); }
       oval(-11, hy + 2, 1.6, 2.2, L.skin); oval(11, hy + 2, 1.6, 2.2, L.skin);
     }
@@ -1280,7 +1290,7 @@
       chats[a.id].status.textContent = a.role + ' · ' + (off ? 'off duty' : 'here');
       chats[a.id].sub = a.role + ' · ' + (off ? '⚪ Offline' : '🟢 Live');
       if (talkingTo === a.id) $('chatsub').textContent = chats[a.id].sub;
-      const w = walkers[a.id] || (walkers[a.id] = { id: a.id, slot: i, seed: i + 1, x: 11, y: 8, path: [], look: LOOKS[a.id] || LOOKS.spare });
+      const w = walkers[a.id] || (walkers[a.id] = { id: a.id, slot: i, seed: i + 1, x: 11, y: 8, path: [], look: LOOKS[a.id] || FUTURE[Math.max(0, i - 3) % FUTURE.length] });
       w.name = a.name; w.agent = a;
     });
     if (waitingFor) walkedOver(waitingFor);
