@@ -447,7 +447,7 @@
   function measure() {
     const c = [raw(0, 0), raw(rw(), 0), raw(0, rh()), raw(rw(), rh())];
     const xs = c.map(p => p[0]), ys = c.map(p => p[1]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), top = 78, edge = 16;
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), top = view === 'top' ? 90 : 78, edge = 16;
     const k = Math.min((CW - edge * 2) / (x1 - x0), (CH - top - edge) / (y1 - y0));
     fit = { k, ox: (CW - (x1 - x0) * k) / 2 - x0 * k, oy: top + (CH - top - edge - (y1 - y0) * k) / 2 - y0 * k, s: Math.min(1.18, Math.max(.85, k / 21)) };
   }

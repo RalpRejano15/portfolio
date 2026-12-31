@@ -220,17 +220,6 @@ dialog[open].zout::backdrop{animation:fout .22s ease forwards}
   </div></div>
 </div>
 
-<section class="pad band" id="ai-team"><div class="in">
-  <h2>My AI <em>Team</em></h2>
-  <iframe id="ai-team-frame" src="/ai-team.html" title="My AI team" style="width:100%;border:0;height:900px"></iframe>
-<script>
-addEventListener('message', e => {
-  const f = document.getElementById('ai-team-frame');
-  if (f && e.source === f.contentWindow && e.data && e.data.aiTeamHeight) f.style.height = e.data.aiTeamHeight + 'px';
-});
-</script>
-</div></section>
-
 <section class="pad" id="services"><div class="in two">
   <div><h2>Today's <em>Menu</em></h2><p>Pick what your business needs. Order one thing or the whole table.</p></div>
   <ul class="menu">
@@ -263,6 +252,17 @@ addEventListener('message', e => {
   <div class="split"><div><h3>Where I've Worked</h3><ul class="jobs"><li><b>Executive Assistant to CEO</b><span>Athena · July 2025 to July 2026</span></li><li><b>Interim Team Point of Contact</b><span>ResultsCX · January to July 2025</span></li><li><b>Pharmacy Claims Specialist</b><span>ResultsCX · July 2024 to July 2025</span></li></ul>
   </div><div><h3>Toolbox</h3><ul class="chips"><li>Asana</li><li>Notion</li><li>Google Workspace</li><li>Microsoft 365</li><li>HubSpot</li><li>GoHighLevel</li><li>QuickBooks</li><li>Zapier</li><li>n8n</li><li>Make</li><li>Meta Ads Manager</li><li>Google Analytics</li><li>Canva</li><li>ChatGPT</li><li>Claude</li></ul>
   <h3>Credentials</h3><ul class="chips"><li>EF SET English C2 Proficient (2025)</li><li>HIPAA Certified (2024)</li></ul></div></div></div>
+</div></section>
+
+<section class="pad band" id="ai-team"><div class="in">
+  <h2>My AI <em>Team</em></h2>
+  <iframe id="ai-team-frame" src="/ai-team.html" title="My AI team" style="width:100%;border:0;height:900px"></iframe>
+<script>
+addEventListener('message', e => {
+  const f = document.getElementById('ai-team-frame');
+  if (f && e.source === f.contentWindow && e.data && e.data.aiTeamHeight) f.style.height = e.data.aiTeamHeight + 'px';
+});
+</script>
 </div></section>
 
 <section class="pad center" id="contact"><div class="in">
