@@ -154,6 +154,8 @@
   #threads{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;font-size:13px;padding:12px}
   #threads div div{white-space:pre-wrap;overflow-wrap:anywhere;padding:7px 11px;border-radius:12px;margin:0 0 6px;width:fit-content;max-width:90%}
   #threads .them{background:#eaddc8} #threads .you{background:var(--brown);color:var(--cream);margin-left:auto}
+  #legal{margin:0;padding:0 12px 9px;font-size:11px;text-align:center;color:var(--muted)} #send[hidden]+#legal{display:none}
+  #termslink{font:inherit;font-weight:700;background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer}
   #send{display:flex;gap:8px;padding:10px 12px} #say{flex:1;min-width:0;border-radius:18px;resize:none;font:inherit;line-height:1.4;padding:7px 14px;max-height:110px;overflow-y:auto} #send{align-items:flex-end}
   @media (max-width:1000px){#team{grid-template-columns:repeat(2,minmax(0,1fr))} #lists{grid-template-columns:1fr}}
   @media (max-width:560px){#team{grid-template-columns:1fr} .empty{display:none} #floor{aspect-ratio:4/3}}
@@ -204,6 +206,7 @@
     <div id="people"></div>
     <div id="threads" hidden></div>
     <form id="send" hidden><textarea id="say" rows="1" maxlength="300" placeholder="Say hello" aria-label="Your message"></textarea><button class="main">Send</button></form>
+    <p id="legal" hidden>By using this chat, you agree to the <button type="button" id="termslink" aria-haspopup="dialog">Terms and Conditions</button>.</p>
   </section>
 </div>
 <script>
@@ -1146,7 +1149,11 @@
     if (!e.target.closest('#pop, #floor')) closePop();
     if (!e.target.closest('#chatpanel, #pop')) closeChat();
   });
-  addEventListener('blur', () => { closePop(); closeChat(); });          // a click elsewhere on the website
+  // the terms open on the website itself; the chat stays open behind them
+  let reading = 0;
+  $('legal').hidden = false;
+  $('termslink').onclick = () => { reading = Date.now(); if (embedded) toSite({ aiTeam: 'terms' }); else open('./', '_blank', 'noopener'); };
+  addEventListener('blur', () => { if (Date.now() - reading < 1000) return; closePop(); closeChat(); });          // a click elsewhere on the website
   addEventListener('keydown', e => { if (e.key === 'Escape') { closePop(); closeChat(); } });
 
   // ---------- Chat: friendly talk only ----------
