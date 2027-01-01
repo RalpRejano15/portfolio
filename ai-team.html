@@ -290,6 +290,7 @@
   function chibi(g, x, y, s, o) {
     const { oval, rr, poly, line } = kit(g), L = o.look, t = o.t || 0, seed = o.seed || 1, w = L.woman;
     const walk = o.pose === 'walk', sit = o.pose === 'sit' || o.pose === 'low';
+    const sx = o.side ? 4.8 : 0;                      // face turned toward +x
     g.save(); g.translate(x, y); g.scale(s, s);
     const step = walk ? Math.sin(t / 110) : 0;
     const bob = walk ? -Math.abs(step) * 1.4 : -(Math.sin(t / (600 + seed * 70) + seed * 2) + 1) * .35;
@@ -315,7 +316,7 @@
       }
       if (w && !L.cut) { rr(-13.5, -45, 27, 27, L.hair, 12); poly([[4, -32], [13.5, -36], [13.5, -21], [8, -18]], L.hair2); }
     };
-    if (!o.back) hairBack();
+    if (!o.back) { g.save(); if (sx) g.scale(-1, 1); hairBack(); g.restore(); }   // long hair stays behind a turned head
     // torso
     const half = wes ? 12.5 : iris ? 7.5 : w ? 8 : 10.5;
     poly([[-half + 2.5, -27], [half - 2.5, -27], [half, -23], [half - 1.2, -11], [-half + 1.2, -11], [-half, -23]], L.top);
@@ -365,7 +366,9 @@
     if (!o.back) {
       if (wes) { rr(-11.4, hy - 10, 22.8, 21.6, L.skin, 8); } else if (iris) { oval(0, hy - .6, 10.8, 10.4, L.skin); poly([[-9.6, hy + 2], [9.6, hy + 2], [2.5, hy + 11.6], [-2.5, hy + 11.6]], L.skin); }
       else oval(0, hy, 11.2, 10.8, L.skin);
-      oval(-10.8, hy + 1.5, 1.8, 2.4, L.skin); oval(10.8, hy + 1.5, 1.8, 2.4, L.skin);
+      oval(-10.8, hy + 1.5, 1.8, 2.4, L.skin);
+      if (sx) oval(11, hy + 3, 2.2, 1.8, L.skin); else oval(10.8, hy + 1.5, 1.8, 2.4, L.skin);   // nose in place of the far ear
+      g.save(); g.translate(sx, 0);
       const blink = o.shut || ((t + seed * 911) % (3400 + seed * 500)) < 130;
       [-4.6, 4.6].forEach(dx => {
         if (o.panic) {                              // wide eyes, tiny pupils, worried brows
@@ -387,21 +390,22 @@
       else if (o.shut) line([[-1.6, hy + 6.6], [1.6, hy + 6.6]], '#8a3550', .8);
       else if (o.wave || o.talk) oval(0, hy + 6.6, 1.8, 1.4, '#8a2f4f');
       else { g.strokeStyle = w ? '#c23b6a' : '#7c3b38'; g.lineWidth = w ? 1.3 : .9; g.beginPath(); g.arc(0, hy + 5, 2.4, .5, Math.PI - .5); g.stroke(); }
+      g.restore();
       if (L.old) [-1, 1].forEach(d => {            // laugh lines and a little crease under the eyes
         line([[d * 3.4, hy + 4.4], [d * 4.4, hy + 7.4]], 'rgba(90,45,30,.38)', .7); line([[d * 2.8, hy + 4.2], [d * 6.6, hy + 3.9]], 'rgba(90,45,30,.25)', .6);
       });
       if (wes) {                                   // full beard, square glasses, short coils with a fade
         g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.4, hy + 2); g.quadraticCurveTo(-11, hy + 14, 0, hy + 14.5); g.quadraticCurveTo(11, hy + 14, 11.4, hy + 2);
         g.quadraticCurveTo(7, hy + 7, 3.5, hy + 4.6); g.quadraticCurveTo(0, hy + 3.6, -3.5, hy + 4.6); g.quadraticCurveTo(-7, hy + 7, -11.4, hy + 2); g.fill();
-        if (o.panic) oval(0, hy + 8, 2.7, 2.6, '#5a1426'); else if (o.wave || o.talk) oval(0, hy + 7.6, 2.4, 1.7, '#fff'); else line([[-2.4, hy + 7.4], [0, hy + 8.2], [2.4, hy + 7.4]], '#fff', 1);
-        g.strokeStyle = '#ffd23f'; g.lineWidth = .9; [-4.6, 4.6].forEach(dx => { g.beginPath(); g.roundRect(dx - 3.6, hy - 2.4, 7.2, 6.4, 1.6); g.stroke(); }); line([[-1, hy], [1, hy]], '#ffd23f', .9);
+        g.save(); g.translate(sx, 0); if (o.panic) oval(0, hy + 8, 2.7, 2.6, '#5a1426'); else if (o.wave || o.talk) oval(0, hy + 7.6, 2.4, 1.7, '#fff'); else line([[-2.4, hy + 7.4], [0, hy + 8.2], [2.4, hy + 7.4]], '#fff', 1); g.restore();
+        g.save(); g.translate(sx, 0); g.strokeStyle = '#ffd23f'; g.lineWidth = .9; [-4.6, 4.6].forEach(dx => { g.beginPath(); g.roundRect(dx - 3.6, hy - 2.4, 7.2, 6.4, 1.6); g.stroke(); }); line([[-1, hy], [1, hy]], '#ffd23f', .9); g.restore();
         rr(-11.6, hy - 8, 3, 7, L.hair2, 1.4); rr(8.6, hy - 8, 3, 7, L.hair2, 1.4);
         [[-8, -8.5], [-4.5, -11], [0, -12], [4.5, -11], [8, -8.5], [-2.5, -9], [2.5, -9], [-6, -8], [6, -8]].forEach(c => oval(c[0], hy + c[1], 3.4, 3.2, L.hair));
       } else if (iris) {                            // swept side fringe, tied-up crown, round glasses
         g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.4, hy + 3); g.bezierCurveTo(-15, hy - 17, 13, hy - 18, 11.2, hy + 1);
         g.bezierCurveTo(8, hy - 8, 0, hy - 3, -5, hy - 7); g.quadraticCurveTo(-9, hy - 4, -11.4, hy + 3); g.fill();
         oval(4, hy - 12.5, 4.2, 3, L.hair); rr(2, hy - 14.6, 6, 2, L.neon, 1); line([[-6, hy - 9], [3, hy - 9.5]], L.hair2, 1.3);
-        g.strokeStyle = '#3a2b55'; g.lineWidth = .75; [-4.6, 4.6].forEach(dx => { g.beginPath(); g.arc(dx, hy + 1.2, 3.8, 0, Math.PI * 2); g.stroke(); }); line([[-.8, hy + .6], [.8, hy + .6]], '#3a2b55', .75);
+        g.save(); g.translate(sx, 0); g.strokeStyle = '#3a2b55'; g.lineWidth = .75; [-4.6, 4.6].forEach(dx => { g.beginPath(); g.arc(dx, hy + 1.2, 3.8, 0, Math.PI * 2); g.stroke(); }); line([[-.8, hy + .6], [.8, hy + .6]], '#3a2b55', .75); g.restore();
         oval(-10.8, hy + 5.5, 1.3, 1.3, '#ffc857'); oval(10.8, hy + 5.5, 1.3, 1.3, '#ffc857');
       } else {
       if (boss) {                                  // neat side part, swept over
@@ -1003,11 +1007,14 @@
       me({ hold: act === 'sofa' ? 'phone' : act === 'beanbag' ? 'pad' : '', shut: act === 'nap', y: act === 'nap' ? 336 : 328 });
       if (act === 'nap') { g.fillStyle = 'rgba(10,8,30,.35)'; g.fillRect(0, 0, 400, 300); g.fillStyle = '#a8f4ff'; [0, 1, 2].forEach(n => { const k = (t / 1600 + n / 3) % 1; g.font = '700 ' + (14 + k * 18) + 'px Karla,system-ui,sans-serif'; g.fillText('z', 262 + k * 60, 140 - k * 80); }); }
     } else if (act === 'tennis') {
-      const k = (t / 700) % 2, u = k < 1 ? k : 2 - k;
-      me({ x: 120, hold: 'paddle', swing: Math.cos(k * Math.PI), y: 318, s: 4.8 });
+      // each camera watches its own end: one player faces right, the other faces left, sharing one ball
+      const k = (t / 700) % 2, u = k < 1 ? k : 2 - k, far = w.end === 1, mine = far ? 1 - u : u;
+      g.save(); if (far) { g.translate(400, 0); g.scale(-1, 1); }
+      me({ x: 112, hold: 'paddle', side: 1, swing: Math.cos(k * Math.PI) * (far ? -1 : 1), y: 318, s: 4.8 });
       poly([[30, 262], [370, 262], [400, 300], [0, 300]], '#2f8a5f'); line([[30, 262], [370, 262]], '#e9fff5', 3); rr(266, 236, 4, 34, '#fff'); poly([[268, 236], [268, 270], [296, 286], [296, 252]], 'rgba(255,255,255,.4)');
-      const bx = 212 + u * 170, by = 250 - Math.abs(Math.sin(u * Math.PI * 1.5 + .2)) * 100;
+      const bx = 188 + mine * 160, by = 250 - Math.abs(Math.sin(u * Math.PI * 1.5 + .2)) * 100;
       oval(bx, 272, 8, 3, 'rgba(0,0,0,.3)'); oval(bx, by, 8, 8, '#fff');
+      g.restore();
     } else if (act === 'board') {
       me({ y: 320, pose: 'sit' });
       poly([[86, 232], [314, 232], [344, 296], [56, 296]], '#e9dcc4');
