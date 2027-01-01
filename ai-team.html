@@ -181,8 +181,9 @@
   .pick{display:flex;align-items:center;gap:18px;margin:0 0 10px} .pick .hint{margin:0;white-space:nowrap} .pick .seg{flex:none;margin-left:auto}
   #office .legend{margin:0 0 6px;gap:4px 12px}
   .card .key{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin-bottom:2px} .card .key i{width:9px;height:9px;border-radius:50%;flex:none}
-  /* phones: the hint keeps one line, with the view buttons always just under it */
-  @media (max-width:560px){.pick{flex-direction:column;align-items:flex-start;gap:8px}.pick .seg{margin-left:0}}
+  /* phones: smaller view buttons so they share the line with the hint */
+  @media (max-width:560px){.pick{justify-content:space-between;gap:10px}.pick .hint{font-size:min(12px,2.9vw)}
+    .pick .seg{padding:2px}.pick .seg button{font-size:min(12px,2.8vw);padding:5px 1.5vw}}
   /* larger lettering on computers, without making the rows taller */
   @media (min-width:900px){#office .live{font-size:16.5px;line-height:18px}.pick .hint,#office .legend{font-size:14px;line-height:20px}.pick .seg button{font-size:14px}}
   /* the view buttons on computers stay put when pointed at or clicked */
@@ -191,6 +192,11 @@
   #zones{max-width:100%} #zones .part,#zones .when{white-space:nowrap} #zones .two .part{display:block} #zones .two .sep{display:none} #zones .two .lead::after{content:":"}
   /* controls: when Say hi does not fit, spread the others across and centre it below */
   #viewctl.split{display:grid;width:100%;grid-template-columns:repeat(5,auto);justify-content:space-between;row-gap:8px} #viewctl.split button:last-child{grid-column:1/-1;justify-self:center}
+  /* live light in the chat header: pulses while the assistant is on, grey and still when off */
+  .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#2fd067;animation:cpulse 1.6s ease-out infinite}
+  .cdot.help{background:#ff2a4d;--ring:255,42,77} .cdot.off{background:#8d8d8d;animation:none}
+  @keyframes cpulse{0%{box-shadow:0 0 0 0 rgba(var(--ring,47,208,103),.7)}100%{box-shadow:0 0 0 6px rgba(var(--ring,47,208,103),0)}}
+  .chathead small{overflow:visible;padding-left:2px}
   /* room for the green dot to pulse as a full circle */
   #office .bar{padding:6px 0 4px}
   @media (prefers-reduced-motion:no-preference){button:not(#termslink,#privlink){transition:transform .16s ease,filter .16s ease}
@@ -770,10 +776,29 @@
     if (data.settings.status === 'break' && bossBreak(t) === 'tennis') return free.length ? [walkers.boss, free[slot % free.length]] : [];
     return free.length > 1 && slot % 3 === 0 ? free.slice(0, 2) : [];
   }
+  // Each assistant keeps their own pace on breaks, and only one gets up at a time.
+  const LEISURE = ['sofa', 'coffee', 'beanbag', 'eat', 'board'];
+  let lastStroll = -1e9;
+  function leisure(w, t) {
+    if (!w.spot || t >= w.until) {
+      const taken = Object.values(walkers).filter(o => o !== w).map(o => o.id === 'boss' ? o.act : o.spot);
+      const open = LEISURE.filter(s => s !== w.spot && !taken.includes(s));
+      w.until = t + (w.spot ? 35000 + Math.random() * 40000 : 12000 + (w.slot || 0) * 15000 + Math.random() * 8000);
+      w.spot = open[Math.floor(Math.random() * open.length)] || w.spot || 'sofa';
+    }
+    return w.spot;
+  }
+  function pace(w, next, t) {
+    if (w.shown && w.shown !== next) {
+      if (t - lastStroll < 7000) return w.shown;        // someone has just got up; wait a moment
+      lastStroll = t;
+    }
+    return (w.shown = next);
+  }
   function activity(w, t) {
     if (!data) return null;
     const playing = players(t), end = playing.indexOf(w);
-    if (end >= 0) { w.end = end; return 'tennis'; }
+    if (end >= 0) { w.end = end; return w.id === 'boss' ? 'tennis' : pace(w, 'tennis', t); }
     if (w.id === 'boss') {
       const s = data.settings.status;
       if (s !== 'break') { w.choice = ''; return s === 'off' || s === 'ooo' ? null : s === 'lunch' ? 'eat' : s === 'brb' ? 'sofa' : 'mydesk'; }
@@ -783,13 +808,14 @@
       return mine;
     }
     const a = w.agent;
+    if (a.state !== 'idle' && a.state !== 'waiting') w.shown = '';
     if (data.stopped || a.state === 'paused') return null;            // says goodbye and leaves the room
     if (a.state === 'error' || a.state === 'resting') return 'help';      // errors and the Gmail limit
     if (a.state === 'working') return 'work';
     if (a.id === 'inbox' && Date.now() - approvedAt < 40000) return 'done';
     if (a.id === 'inbox' && a.state !== 'resting' && hasNewBatch()) return 'queue';
     if (a.state !== 'resting' && Date.now() - a.lastRun < 90000) return 'done';
-    return ['sofa', 'coffee', 'beanbag', 'eat', 'board'][(Math.floor(t / 45000) + w.slot * 2) % 5];
+    return pace(w, leisure(w, t), t);
   }
   const inOffice = (x, y) => x > 12.4 && y < 4.6;
   function route(w, goal) {
@@ -1243,6 +1269,7 @@
       const talk = el('button', 'main', '💬 Chat with ' + w.name); talk.type = 'button';
       if (w.id === 'website') talk.dataset.sid = 1;
       talk.onclick = () => { const k = talk.getBoundingClientRect(); closePop(); talkTo(w.id, k); };
+      talk.hidden = data.stopped || w.agent.state === 'paused';
       rows.push(talk);
     }
     $('pop').replaceChildren(...rows); place($('pop'), p);
@@ -1277,7 +1304,7 @@
     $('people').hidden = !!id;
     ['threads', 'send', 'back', 'headface'].forEach(n => $(n).hidden = !id);
     $('chattitle').textContent = id ? chats[id].name : 'The team';
-    $('chatsub').textContent = id ? chats[id].sub : '';
+    paintSub(id ? chats[id].sub : '');
     Object.keys(chats).forEach(k => { chats[k].thread.hidden = k !== id; feeds[k].faces = [chats[k].face].concat(k === id ? [$('headface')] : []); });
     $('headface').drawn = 0;
     if (id && cameBack[id]) { say(id, 'them', 'Welcome back! Did ' + cameBack[id] + ' help you out? 😊'); delete cameBack[id]; }
@@ -1343,6 +1370,15 @@
     ask(id, text);
   };
 
+  /** "Role · 🟢 Live" with the emoji drawn as a pulsing light. */
+  function paintSub(text) {
+    const mark = ['🟢', '⚪', '🔴'].find(m => text.includes(m)), line = $('chatsub');
+    if (!mark) { line.textContent = text; return; }
+    const [before, after] = text.split(mark + ' '), dot = el('i');
+    dot.className = 'cdot' + (mark === '⚪' ? ' off' : mark === '🔴' ? ' help' : '');
+    line.replaceChildren(before, dot, after);
+  }
+
   // ---------- Camera cards ----------
   const cards = {};
   function buildCard(id, name, role) {
@@ -1352,14 +1388,15 @@
     const key = el('div', 'key'), dot = el('i'), word = el('span'); key.append(dot, word); key.hidden = id === 'boss';
     card.append(cam, el('div', 'name', name), el('div', 'role', role), key, task);
     feeds[id] = { canvas, g: canvas.getContext('2d'), state, dot, word, faces: [] };
+    let talk = null;
     if (id !== 'boss') {
-      const actions = el('div', 'links'), talk = el('button', '', '💬 Chat'); talk.type = 'button';
+      const actions = el('div', 'links'); talk = el('button', '', '💬 Chat'); talk.type = 'button';
       if (id === 'website') talk.dataset.sid = 1;
       talk.onclick = () => talkTo(id, talk.getBoundingClientRect());
       actions.append(talk); card.append(actions);
     }
     $('team')[id === 'boss' ? 'prepend' : 'append'](card);
-    return { task };
+    return { task, talk };
   }
 
   // ---------- The public status, refreshed every half minute ----------
@@ -1375,7 +1412,8 @@
       const off = d.stopped || a.state === 'paused';
       chats[a.id].status.textContent = a.role + ' · ' + (off ? 'off duty' : 'here');
       chats[a.id].sub = a.role + ' · ' + (off ? '⚪ Offline' : '🟢 Live');
-      if (talkingTo === a.id) $('chatsub').textContent = chats[a.id].sub;
+      if (talkingTo === a.id) paintSub(chats[a.id].sub);
+      if (c.talk) c.talk.parentElement.hidden = off;        // no chat button on someone who is off
       const w = walkers[a.id] || (walkers[a.id] = { id: a.id, slot: i, seed: i + 1, x: 11, y: 8, path: [], look: LOOKS[a.id] || FUTURE[Math.max(0, i - 3) % FUTURE.length] });
       w.name = a.name; w.agent = a;
     });
