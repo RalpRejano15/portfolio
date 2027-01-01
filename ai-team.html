@@ -178,14 +178,13 @@
   .hint{font-size:12px;color:var(--soft);margin:-2px 0 8px}
 
   #stage,#team{touch-action:pan-y;user-select:none;-webkit-user-select:none} #floor{-webkit-user-drag:none}
-  .pick{display:flex;align-items:center;gap:18px;margin:0 0 10px} .pick .hint{margin:0;white-space:nowrap} .pick .seg{flex:none;margin-left:auto;align-self:flex-start}
-  .pick .legend{flex:1;min-width:0;margin:0;gap:4px 11px}
+  .pick{display:flex;align-items:center;gap:18px;margin:0 0 10px} .pick .hint{margin:0;white-space:nowrap} .pick .seg{flex:none;margin-left:auto}
+  #office .legend{margin:0 0 6px;gap:4px 12px}
   .card .key{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin-bottom:2px} .card .key i{width:9px;height:9px;border-radius:50%;flex:none}
   /* phones: the hint keeps one line, with the view buttons always just under it */
-  @media (max-width:560px){.pick{flex-direction:column;align-items:flex-start;gap:8px}.pick .seg{order:-1;margin-left:0}.pick .legend{flex:none}}
+  @media (max-width:560px){.pick{flex-direction:column;align-items:flex-start;gap:8px}.pick .seg{margin-left:0}}
   /* larger lettering on computers, without making the rows taller */
-  @media (min-width:900px){#office .live{font-size:16.5px;line-height:18px}.pick .hint,.pick .legend{font-size:13px;line-height:20px}.pick .seg button{font-size:14px}}
-  @media (min-width:1070px){.pick .hint,.pick .legend{font-size:14px}}
+  @media (min-width:900px){#office .live{font-size:16.5px;line-height:18px}.pick .hint,#office .legend{font-size:14px;line-height:20px}.pick .seg button{font-size:14px}}
   /* the view buttons on computers stay put when pointed at or clicked */
   @media (min-width:561px){#views button:hover,#views button:active{transform:none!important;filter:none!important}}
   /* times and shift: never cut in the middle; each part takes its own line when they cannot share one */
@@ -219,7 +218,7 @@
   <section id="office" aria-label="My AI team, live">
     <div class="bar"><div class="live"><span id="dot"></span><span id="summary">Connecting…</span></div>
       </div>
-    <div class="pick"><div class="hint">Tap a teammate to say hello 👋</div><div class="legend" id="legend"></div><div id="views" class="seg" role="group" aria-label="View"></div></div>
+    <div class="legend" id="legend"></div><div class="pick"><div class="hint">Tap a teammate to say hello 👋</div><div id="views" class="seg" role="group" aria-label="View"></div></div>
     <div id="stage"><canvas id="floor" role="img" aria-label="The office. Use the Cameras view for a keyboard friendly list."></canvas><div id="tip" hidden></div><div id="pop" hidden></div></div>
     <div id="team" hidden></div>
     <div class="under"><div id="zones"></div><div id="viewctl" role="group" aria-label="Adjust the view"></div></div>
@@ -1032,7 +1031,7 @@
   // ---------- Office controls ----------
   function setView(v) {
     view = v; remember('view', v);
-    $('stage').hidden = v === 'cams'; $('team').hidden = v !== 'cams'; $('viewctl').hidden = v === 'cams'; $('legend').hidden = v === 'cams';
+    $('stage').hidden = v === 'cams'; $('team').hidden = v !== 'cams'; $('viewctl').hidden = v === 'cams';
     $('pop').hidden = $('tip').hidden = true;
     if (v !== 'cams') requestAnimationFrame(fitControls);
     [...$('views').children].forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); });
