@@ -442,16 +442,19 @@
   let audio = null, cheered = 0;
   function cheer() {                                             // only for the Say hi button
     try {
+      // a phone's silent switch mutes web sound unless it's marked as playback; this one is asked for by a tap
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      audio.resume();
       if (Date.now() - cheered < 1500) return;
       cheered = Date.now();
-      [[523, 0], [784, .07], [659, .14], [1047, .21], [1319, .3]].forEach(([freq, at]) => {
-        const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+      const play = () => [[523, 0], [784, .07], [659, .14], [1047, .21], [1319, .3]].forEach(([freq, at]) => {
+        const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + .02 + at;
         o.type = 'square'; o.frequency.setValueAtTime(freq, t);
-        g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + .11);
+        g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.001, t + .11);
         o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .11);
       });
+      // phones start the sound engine asleep: wake it inside the tap, then play
+      if (audio.state === 'running') play(); else audio.resume().then(play);
     } catch (e) { /* no sound */ }
   }
 
