@@ -99,7 +99,7 @@ if (AUTO[P]) {
       }
     }, 200 + i * 650)));
   };
-  const pickTest = el('select', { className: 'x-field' }, el('option', { textContent: 'Choose a test', value: '' }), ...AUTO[P].map((s, i) => el('option', { textContent: s[0], value: i })));
+  const pickTest = el('select', { className: 'x-field', autocomplete: 'off' }, el('option', { textContent: 'Select', value: '' }), ...AUTO[P].map((s, i) => el('option', { textContent: s[0], value: i })));
   pickTest.onchange = () => { if (pickTest.value !== '') run(AUTO[P][pickTest.value]); };
   pickTest.onpointerdown = () => { pickTest.selectedIndex = 0; };   // so the same test can be run again
   h2('Workflow').after(el('label', { className: 'x-bar' }, el('b', { textContent: 'Run a test:' }), pickTest), out);

@@ -178,8 +178,13 @@
   .hint{font-size:12px;color:var(--soft);margin:-2px 0 8px}
 
   #stage,#team{touch-action:pan-y;user-select:none;-webkit-user-select:none} #floor{-webkit-user-drag:none}
-  .pick{display:flex;align-items:center;gap:22px;margin:0 0 10px} .pick .hint{margin:0;min-width:0} .pick .seg{flex:none}
-  @media (max-width:480px){.pick{gap:14px}.pick .hint{font-size:10.5px}.pick .seg button{padding:5px 7px;font-size:11px}}
+  .pick{display:flex;align-items:center;gap:22px;margin:0 0 10px} .pick .hint{margin:0;white-space:nowrap} .pick .seg{flex:none;margin-left:auto}
+  /* phones: the hint keeps one line, with the view buttons always just under it */
+  @media (max-width:560px){.pick{flex-direction:column;align-items:flex-start;gap:8px}.pick .seg{margin-left:0}}
+  /* times and shift: never cut in the middle; each part takes its own line when they cannot share one */
+  #zones{max-width:100%} #zones .part,#zones .when{white-space:nowrap} #zones .two .part{display:block} #zones .two .sep{display:none} #zones .two .lead::after{content:":"}
+  /* controls: when Say hi does not fit, spread the others across and centre it below */
+  #viewctl.split{display:grid;width:100%;grid-template-columns:repeat(5,auto);justify-content:space-between;row-gap:8px} #viewctl.split button:last-child{grid-column:1/-1;justify-self:center}
   /* room for the green dot to pulse as a full circle */
   #office .bar{padding:6px 0 4px 10px}
   @media (prefers-reduced-motion:no-preference){button:not(#termslink,#privlink){transition:transform .16s ease,filter .16s ease}
@@ -207,7 +212,7 @@
   <section id="office" aria-label="My AI team, live">
     <div class="bar"><div class="live"><span id="dot"></span><span id="summary">Connecting…</span></div>
       </div>
-    <div class="legend" id="legend"></div><div class="pick"><div class="hint">Tap a teammate to say hello 👋</div><div id="views" class="seg" role="group" aria-label="View"></div></div>
+    <div class="pick"><div class="hint">Tap a teammate to say hello 👋</div><div id="views" class="seg" role="group" aria-label="View"></div></div><div class="legend" id="legend"></div>
     <div id="stage"><canvas id="floor" role="img" aria-label="The office. Use the Cameras view for a keyboard friendly list."></canvas><div id="tip" hidden></div><div id="pop" hidden></div></div>
     <div id="team" hidden></div>
     <div class="under"><div id="zones"></div><div id="viewctl" role="group" aria-label="Adjust the view"></div></div>
@@ -1019,6 +1024,7 @@
     view = v; remember('view', v);
     $('stage').hidden = v === 'cams'; $('team').hidden = v !== 'cams'; $('viewctl').hidden = v === 'cams'; $('legend').hidden = v === 'cams';
     $('pop').hidden = $('tip').hidden = true;
+    if (v !== 'cams') requestAnimationFrame(fitControls);
     [...$('views').children].forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); });
   }
   [['iso', '2.5D'], ['top', 'Top view'], ['cams', 'Cameras']].forEach(v => {
@@ -1115,15 +1121,30 @@
     const set = data.settings, zones = set.zones.length ? set.zones : ['Asia/Manila'], sh = shift(set.schedule), mine = MINE[set.status];
     const when = z => new Intl.DateTimeFormat('en-US', { timeZone: z, weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(sh.change));
     const line1 = el('div'), line2 = el('div'), line3 = el('div');
-    zones.forEach((z, i) => { if (i) line1.append(' · '); line1.append(el('b', '', city(z)), ' ' + clock(z, { weekday: 'short', second: '2-digit' })); });
-    line2.textContent = !sh.change ? (sh.on ? 'On shift.' : 'No shift scheduled.') : (sh.on ? 'On shift until ' : 'Off shift. Next shift ') + zones.map(z => when(z) + ' ' + city(z)).join(' / ') + '.';
+    zones.forEach((z, i) => { if (i) line1.append(el('span', 'sep', ' · ')); const part = el('span', 'part'); part.append(el('b', '', city(z)), ' ' + clock(z, { weekday: 'short', second: '2-digit' })); line1.append(part); });
+    if (!sh.change) line2.textContent = sh.on ? 'On shift.' : 'No shift scheduled.';
+    else {
+      const times = el('span', 'part');
+      zones.forEach((z, i) => { if (i) times.append(' / '); times.append(el('span', 'when', when(z) + ' ' + city(z) + (i === zones.length - 1 ? '.' : ''))); });
+      line2.append(el('span', 'lead', sh.on ? 'On shift until' : 'Off shift. Next shift'), el('span', 'sep', ' '), times);
+    }
     const chip = el('span', 'chip'), dot = el('i'); dot.style.background = mine[1];
     chip.append(dot, 'Lawrenz: ' + mine[2] + ' ' + mine[0]);
     line3.append(chip);
     const w = data.weather, words = w && !w.error ? w.symbol.replace(/_.*/, '').replace('partlycloudy', 'partly cloudy').replace('clearsky', 'clear sky').replace(/(light|heavy)/, '$1 ').replace(/(rain|snow|sleet)(showers)/, '$1 $2').replace('andthunder', ' and thunder') : '';
     line3.append(' ', el('span', 'chip', !set.address ? 'Weather unavailable right now' : !w || w.error ? 'Weather unavailable right now' : set.address.split(',')[0] + ': ' + w.temp + '°C, ' + words));
     $('zones').replaceChildren(line1, line2, line3);
+    const room = $('zones').parentElement.clientWidth;
+    if (room) [line1, line2].forEach(line => { line.style.width = 'max-content'; const wide = line.offsetWidth; line.style.width = ''; line.classList.toggle('two', wide > room); });
+    fitControls();
   }
+  function fitControls() {
+    const bar = $('viewctl'), all = bar.children;
+    if (!all.length || bar.hidden) return;
+    bar.classList.remove('split');
+    if (all[all.length - 1].offsetTop > all[0].offsetTop + 4) bar.classList.add('split');
+  }
+  addEventListener('resize', () => renderZones());
 
 
   // The chat swoops out of the button in one piece, faces and all, keeping its round corners.
