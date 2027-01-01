@@ -227,6 +227,12 @@ footer .base,footer .base a{color:var(--foam)}footer .base span a{display:inline
 #botbtn{border:3px solid var(--caramel);box-shadow:0 6px 18px rgba(20,10,4,.45)}
 .wait{opacity:0;transform:translateY(34px)}.arrive{transition:opacity .8s ease,transform .8s cubic-bezier(.22,1,.36,1)}
 @media print{.wait{opacity:1;transform:none}}
+/* country flags for computers that lack them (Twemoji, CC BY 4.0) */
+@font-face{font-family:"Twemoji Country Flags";src:url(flags.woff2) format("woff2");unicode-range:U+1F1E6-1F1FF;font-display:swap}
+#botcc,#contactcc{-webkit-appearance:none;-moz-appearance:none;appearance:none;max-width:none;cursor:pointer;font-family:"Twemoji Country Flags",Karla,sans-serif;text-overflow:clip;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232b1a12' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center}
+#contactcc{padding:0 27px 0 10px}
+#botcc{padding:8px 27px 8px 10px;margin-right:-6px}
 .tbody p a{color:inherit}
 #boti:focus,#botcc:focus,#boti:focus-visible,#botcc:focus-visible,#contactf input:not([type=checkbox]):focus,#contactf textarea:focus,#contactf select:focus{outline:none}
 #bot{height:min(520px,calc(100vh - 120px));height:min(520px,calc(100svh - 120px))}
@@ -472,7 +478,12 @@ function reset(){step='';form={};ui('Ask (no private info)',200)}
 // country codes for the WhatsApp step
 const cc=document.createElement('select');cc.id='botcc';cc.hidden=true;cc.setAttribute('aria-label','Country code');
 cc.add(new Option('Code',''));
-'PH +63,US +1,CA +1,GB +44,AU +61,NZ +64,SG +65,HK +852,MY +60,ID +62,TH +66,VN +84,JP +81,KR +82,CN +86,TW +886,IN +91,PK +92,BD +880,AE +971,SA +966,QA +974,KW +965,IL +972,TR +90,IE +353,DE +49,FR +33,ES +34,PT +351,IT +39,NL +31,BE +32,CH +41,AT +43,SE +46,NO +47,DK +45,FI +358,PL +48,RO +40,GR +30,CZ +420,HU +36,UA +380,ZA +27,NG +234,KE +254,GH +233,EG +20,MA +212,MX +52,BR +55,AR +54,CL +56,CO +57,PE +51'.split(',').forEach(x=>cc.add(new Option(x,x.split(' ')[1])));
+'PH +63,US +1,CA +1,GB +44,AU +61,NZ +64,SG +65,HK +852,MY +60,ID +62,TH +66,VN +84,JP +81,KR +82,CN +86,TW +886,IN +91,PK +92,BD +880,AE +971,SA +966,QA +974,KW +965,IL +972,TR +90,IE +353,DE +49,FR +33,ES +34,PT +351,IT +39,NL +31,BE +32,CH +41,AT +43,SE +46,NO +47,DK +45,FI +358,PL +48,RO +40,GR +30,CZ +420,HU +36,UA +380,ZA +27,NG +234,KE +254,GH +233,EG +20,MA +212,MX +52,BR +55,AR +54,CL +56,CO +57,PE +51'.split(',').forEach(x=>{const [iso,code]=x.split(' ');cc.add(new Option(String.fromCodePoint(...[...iso].map(c=>127397+c.charCodeAt()))+' '+code,code))});
+// the closed box is only as wide as what is picked, so the arrow sits evenly before the divider
+const meter=document.createElement('canvas').getContext('2d');
+function fit(sel){meter.font='15px "Twemoji Country Flags",Karla,sans-serif';sel.style.width=Math.ceil(meter.measureText(sel.options[sel.selectedIndex].text).width)+(sel.id==='botcc'?39:38)+'px'}
+const fitAll=()=>{for(const id of ['botcc','contactcc']){const e=document.getElementById(id);if(e)fit(e)}};
+cc.onchange=()=>fit(cc);if(document.fonts)document.fonts.load('15px "Twemoji Country Flags"','\u{1F1F5}\u{1F1ED}').then(fitAll,fitAll);
 box().before(cc);
 const askMessage=r=>{step='message';ui('Your message',800);r.textContent="Great, "+form.first+". What message would you like to send Lawrenz?"};
 function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.className='sendbtn';
@@ -674,7 +685,7 @@ $('termsopen').onclick=openTerms;$('privacyopen').onclick=openPrivacy;
 $('termsfoot').onclick=e=>{e.preventDefault();e.stopPropagation();openTerms()};
 $('privacyfoot').onclick=e=>{e.preventDefault();e.stopPropagation();openPrivacy()};
 // Contact Me form: the same email, in the same shape, as a message sent through Sid
-const fcc=$('contactcc');fcc.innerHTML=cc.innerHTML;
+const fcc=$('contactcc');fcc.innerHTML=cc.innerHTML;fcc.onchange=()=>fit(fcc);fitAll();
 const contact=$('contactdlg'),cf=$('contactf'),ok=$('contactok'),go=$('contactsend'),note=$('contactnote');let sending=false;
 const allow=()=>go.disabled=!ok.checked||sending;
 $('contactopen').onclick=e=>{e.stopPropagation();set(false,false);note.textContent='';ok.checked=false;$('contactpromo').checked=false;allow();contact.showModal()};
@@ -697,7 +708,7 @@ privacy_receipt:receipt(new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila
 const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
 done=res.ok&&(await res.json()).success===true}catch{}
 sending=false;
-if(done){sent++;cf.reset();note.textContent='\u2713 Sent. Thank you! Your message is on its way to me.'}
+if(done){sent++;cf.reset();fit(fcc);note.textContent='\u2713 Sent. Thank you! Your message is on its way to me.'}
 else{note.textContent='Sorry, that didn\u2019t go through. You can send it yourself instead:\n';selfSend(note,text)}
 allow()};
 // phone menu: the three lines open it; a tap anywhere else, or on a link, closes it
