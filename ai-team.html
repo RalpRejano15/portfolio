@@ -193,7 +193,7 @@
   /* controls: when Say hi does not fit, spread the others across and centre it below */
   #viewctl.split{display:grid;width:100%;grid-template-columns:repeat(5,auto);justify-content:space-between;row-gap:8px} #viewctl.split button:last-child{grid-column:1/-1;justify-self:center}
   /* live light in the chat header: pulses while the assistant is on, grey and still when off */
-  .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#2fd067;animation:cpulse 1.6s ease-out infinite}
+  .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 6px 0 10px;background:#2fd067;animation:cpulse 1.6s ease-out infinite}
   .cdot.help{background:#ff2a4d;--ring:255,42,77} .cdot.off{background:#8d8d8d;animation:none}
   @keyframes cpulse{0%{box-shadow:0 0 0 0 rgba(var(--ring,47,208,103),.7)}100%{box-shadow:0 0 0 6px rgba(var(--ring,47,208,103),0)}}
   .chathead small{overflow:visible;padding-left:2px}
@@ -363,12 +363,33 @@
     if (o.back) { if (o.typing) { line([[-half + 1, -23.5], [-half - 2, -18 + tap]], L.top, 4.6); line([[half - 1, -23.5], [half + 2, -18 - tap]], L.top, 4.6); } else { arm(-1, -half - 1.5, -14 + swing); arm(1, half + 1.5, -14 - swing); } }
     // head
     const hy = -37;
+    const shape = wes ? 'broad' : iris ? 'pointed' : sid ? 'tapered' : boss ? 'square' : w ? 'soft' : L.old ? 'long' : L.neat ? 'square' : L.cut === 'locs' ? 'long' : 'tapered';
+    const eyes = wes ? 'hooded' : iris ? 'big' : sid ? 'almond' : boss ? 'keen' : w ? (L.cut === 'bun' ? 'almond' : 'big') : L.old ? 'hooded' : L.neat ? 'keen' : 'almond';
+    /** Draws face features, turned and narrowed when the head is side on. */
+    const turned = draw => { g.save(); if (sx) { g.translate(4.4, 0); g.scale(.76, 1); } draw(); g.restore(); };
+    // half the jaw from cheek to chin: [control x, control y, end x, end y]
+    const JAW = { square: [11, 8.6, 5, 11.6], broad: [12.2, 10, 5.5, 12.4], tapered: [9.6, 8.2, 2.8, 11.9], pointed: [8.4, 7.4, 1.6, 12.3], soft: [10.4, 9.6, 2.6, 11.4], long: [10.4, 10.4, 3.6, 13] }[shape];
     if (!o.back) {
-      if (wes) { rr(-11.4, hy - 10, 22.8, 21.6, L.skin, 8); } else if (iris) { oval(0, hy - .6, 10.8, 10.4, L.skin); poly([[-9.6, hy + 2], [9.6, hy + 2], [2.5, hy + 11.6], [-2.5, hy + 11.6]], L.skin); }
-      else oval(0, hy, 11.2, 10.8, L.skin);
-      oval(-10.8, hy + 1.5, 1.8, 2.4, L.skin);
-      if (sx) oval(11, hy + 3, 2.2, 1.8, L.skin); else oval(10.8, hy + 1.5, 1.8, 2.4, L.skin);   // nose in place of the far ear
-      g.save(); g.translate(sx, 0);
+      rr(-3.6 + sx * .2, hy + 7, 7.2, 6, L.skin, 2); rr(-3.6 + sx * .2, hy + 10, 7.2, 2.4, 'rgba(0,0,0,.16)', 1);   // neck, shaded under the chin
+      const cx = sx * .75, half = shape === 'broad' ? 11.4 : shape === 'pointed' ? 10.4 : 10.8;
+      g.fillStyle = L.skin; g.beginPath(); g.moveTo(-half, hy);
+      g.bezierCurveTo(-half, hy - 14.4, half, hy - 14.4, half, hy);
+      if (sx) {                                     // profile: brow, nose, lips, then a chin that sticks out
+        g.lineTo(11, hy + 1); g.quadraticCurveTo(14.6, hy + 4.6, 11.2, hy + 5.4); g.lineTo(10.8, hy + 7.6);
+        g.quadraticCurveTo(11.4, hy + 11.8, cx + JAW[2] - 1, hy + JAW[3]); g.lineTo(cx - 1, hy + JAW[3] - .6); g.quadraticCurveTo(-half + 2, hy + 8, -half, hy);
+      } else {
+        g.quadraticCurveTo(JAW[0], hy + JAW[1], JAW[2], hy + JAW[3]);
+        g.quadraticCurveTo(0, hy + JAW[3] + (shape === 'pointed' ? 1.1 : .6), -JAW[2], hy + JAW[3]);
+        g.quadraticCurveTo(-JAW[0], hy + JAW[1], -half, hy);
+      }
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(70,35,20,.3)'; g.lineWidth = .7; g.beginPath();   // the jawline
+      if (sx) { g.moveTo(11.1, hy + 9.6); g.quadraticCurveTo(10, hy + 12, cx, hy + JAW[3]); g.quadraticCurveTo(-4, hy + 9.5, -6.4, hy + 5); }
+      else { g.moveTo(half - .6, hy + 3); g.quadraticCurveTo(JAW[0] - .3, hy + JAW[1], JAW[2], hy + JAW[3]); g.quadraticCurveTo(0, hy + JAW[3] + (shape === 'pointed' ? 1.1 : .6), -JAW[2], hy + JAW[3]); g.quadraticCurveTo(-JAW[0] + .3, hy + JAW[1], -half + .6, hy + 3); }
+      g.stroke();
+      if (sx) { oval(-5.6, hy + 1.8, 2.1, 2.8, L.skin); oval(-5.4, hy + 2, 1, 1.5, 'rgba(0,0,0,.18)'); }
+      else { oval(-half, hy + 1.5, 1.7, 2.4, L.skin); oval(half, hy + 1.5, 1.7, 2.4, L.skin); }
+      turned(() => {
       const blink = o.shut || ((t + seed * 911) % (3400 + seed * 500)) < 130;
       [-4.6, 4.6].forEach(dx => {
         if (o.panic) {                              // wide eyes, tiny pupils, worried brows
@@ -378,34 +399,56 @@
         }
         if (blink) line([[dx - 2.3, hy + 1.4], [dx, hy + 2.2], [dx + 2.3, hy + 1.4]], INK, .9);
         else {
-          oval(dx, hy + 1, 2.5, w ? 3.1 : 2.6, '#fff'); oval(dx, hy + 1.3, 2, w ? 2.6 : 2.1, L.eye); oval(dx, hy + 1.6, 1.1, 1.4, INK);
-          oval(dx - .8, hy + .2, .9, .9, '#fff'); oval(dx + .8, hy + 2.4, .4, .4, '#fff');
-          line([[dx - 2.8, hy - 1.3], [dx, hy - 2.3], [dx + 2.8, hy - 1.3]], INK, w ? 1.2 : .9);
-          if (w) line([[dx + (dx < 0 ? -2.6 : 2.6), hy - 1.2], [dx + (dx < 0 ? -4.2 : 4.2), hy - 2.8]], INK, .8);
+          const lid = w ? 1.2 : .9, side = dx < 0 ? -1 : 1;
+          if (eyes === 'almond' || eyes === 'keen') {            // lens shaped, tilted a little at the outer corner
+            const tall = eyes === 'keen' ? 1.9 : 2.7, tip = eyes === 'keen' ? .3 : .8;
+            const lens = () => { g.beginPath(); g.moveTo(dx - side * 2.8, hy + 1.4); g.quadraticCurveTo(dx, hy + 1.2 - tall * 1.5, dx + side * 3, hy + 1.2 - tip); g.quadraticCurveTo(dx, hy + 1.2 + tall, dx - side * 2.8, hy + 1.4); };
+            g.save(); lens(); g.fillStyle = '#fff'; g.fill(); g.clip(); oval(dx, hy + 1, 1.7, 2, L.eye); oval(dx, hy + 1.1, .9, 1, INK); oval(dx - .6, hy + .4, .6, .6, '#fff'); g.restore();
+            line([[dx - side * 2.8, hy + 1.4], [dx - side * 1, hy + 1.2 - tall * .8], [dx + side * 1.4, hy + 1.2 - tall * .8], [dx + side * 3, hy + 1.2 - tip]], INK, w ? 1.2 : .85);
+          } else if (eyes === 'hooded') {                        // heavy lids over a small eye
+            oval(dx, hy + 1.6, 2.4, 1.9, '#fff'); oval(dx, hy + 1.7, 1.5, 1.7, L.eye); oval(dx, hy + 1.8, .8, 1, INK); oval(dx - .6, hy + 1.1, .5, .5, '#fff');
+            line([[dx - 2.8, hy + .9], [dx, hy + .1], [dx + 2.8, hy + .9]], INK, lid);
+          } else {
+            oval(dx, hy + 1, 2.5, w ? 3 : 2.5, '#fff'); oval(dx, hy + 1.3, 2, w ? 2.5 : 2, L.eye); oval(dx, hy + 1.6, 1.1, 1.4, INK);
+            oval(dx - .8, hy + .2, .9, .9, '#fff'); oval(dx + .8, hy + 2.4, .4, .4, '#fff');
+            line([[dx - 2.8, hy - 1.3], [dx, hy - 2.3], [dx + 2.8, hy - 1.3]], INK, lid);
+          }
+          if (w) line([[dx + side * 2.6, hy - .4], [dx + side * 4.2, hy - 2.2]], INK, .8);
         }
-        line([[dx - 2.4, hy - 4.6 + (dx < 0 ? .4 : 0)], [dx + 2.4, hy - 4.6 + (dx < 0 ? 0 : .4)]], w ? L.brow || L.hair : L.old ? L.hair : INK, w ? .7 : 1.5);
-        oval(dx * 1.55, hy + 4.8, 2.2, 1.2, 'rgba(255,105,140,' + (w ? .55 : .3) + ')');
+        const bx = dx < 0 ? 1 : -1, tilt = boss ? .2 : sid ? -.9 : wes ? .4 : iris ? .9 : L.cut ? -.4 : .5, arch = w ? 1.1 : sid ? .7 : .2;
+        line([[dx - bx * 2.6, hy - 4.4 - tilt / 2], [dx, hy - 4.6 - arch], [dx + bx * 2.4, hy - 4.6 + tilt / 2]], w ? L.brow || L.hair : L.old ? L.hair : INK, w ? .75 : boss ? 1.7 : L.neat ? 1 : 1.4);
+        if (w) oval(dx * 1.55, hy + 4.8, 2.1, 1.1, 'rgba(255,105,140,.45)');
       });
       if (o.panic) { oval(0, hy + 7.2, 2.7, 2.2 + Math.abs(Math.sin(t / 120)), '#5a1426'); oval(0, hy + 8.4, 1.6, .8, '#ff7a90'); }
       else if (o.shut) line([[-1.6, hy + 6.6], [1.6, hy + 6.6]], '#8a3550', .8);
       else if (o.wave || o.talk) oval(0, hy + 6.6, 1.8, 1.4, '#8a2f4f');
-      else { g.strokeStyle = w ? '#c23b6a' : '#7c3b38'; g.lineWidth = w ? 1.3 : .9; g.beginPath(); g.arc(0, hy + 5, 2.4, .5, Math.PI - .5); g.stroke(); }
-      g.restore();
+      else if (sid) { g.fillStyle = '#6a2433'; g.beginPath(); g.moveTo(-2.9, hy + 6.2); g.quadraticCurveTo(0, hy + 10.2, 2.9, hy + 6.2); g.closePath(); g.fill(); line([[-2, hy + 6.7], [2, hy + 6.7]], '#fff', .9); }   // open grin
+      else if (boss) line([[-2.4, hy + 7.4], [.4, hy + 7.7], [2.8, hy + 6.4]], '#7c3b38', 1);                   // half smile
+      else if (w) { oval(0, hy + 7, 2.2, 1.1, iris ? '#b8475f' : '#a8324f'); line([[-2.3, hy + 6.6], [0, hy + 7], [2.3, hy + 6.6]], '#7c2740', .6); }
+      else { g.strokeStyle = '#7c3b38'; g.lineWidth = .9; g.beginPath(); g.arc(0, hy + (L.old ? 4.4 : 5), L.old ? 2.9 : 2.5, .55, Math.PI - .55); g.stroke(); }
+      if (!sx) {                                   // noses differ too
+        const shade = 'rgba(90,45,30,.45)';
+        if (boss || L.old) line([[.4, hy + 1.8], [1.3, hy + 4.6], [-.6, hy + 5]], shade, .8);
+        else if (wes) line([[-1.7, hy + 3.8], [0, hy + 4.7], [1.7, hy + 3.8]], shade, .9);
+        else if (sid) line([[.8, hy + 2.6], [1.1, hy + 4.4], [-.2, hy + 4.8]], shade, .75);
+        else line([[-.7, hy + 4.2], [0, hy + 4.7], [.7, hy + 4.2]], shade, .75);
+      }
+      });
       if (L.old) [-1, 1].forEach(d => {            // laugh lines and a little crease under the eyes
         line([[d * 3.4, hy + 4.4], [d * 4.4, hy + 7.4]], 'rgba(90,45,30,.38)', .7); line([[d * 2.8, hy + 4.2], [d * 6.6, hy + 3.9]], 'rgba(90,45,30,.25)', .6);
       });
       if (wes) {                                   // full beard, square glasses, short coils with a fade
         g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.4, hy + 2); g.quadraticCurveTo(-11, hy + 14, 0, hy + 14.5); g.quadraticCurveTo(11, hy + 14, 11.4, hy + 2);
         g.quadraticCurveTo(7, hy + 7, 3.5, hy + 4.6); g.quadraticCurveTo(0, hy + 3.6, -3.5, hy + 4.6); g.quadraticCurveTo(-7, hy + 7, -11.4, hy + 2); g.fill();
-        g.save(); g.translate(sx, 0); if (o.panic) oval(0, hy + 8, 2.7, 2.6, '#5a1426'); else if (o.wave || o.talk) oval(0, hy + 7.6, 2.4, 1.7, '#fff'); else line([[-2.4, hy + 7.4], [0, hy + 8.2], [2.4, hy + 7.4]], '#fff', 1); g.restore();
-        g.save(); g.translate(sx, 0); g.strokeStyle = '#ffd23f'; g.lineWidth = .9; [-4.6, 4.6].forEach(dx => { g.beginPath(); g.roundRect(dx - 3.6, hy - 2.4, 7.2, 6.4, 1.6); g.stroke(); }); line([[-1, hy], [1, hy]], '#ffd23f', .9); g.restore();
+        turned(() => { if (o.panic) oval(0, hy + 8, 2.7, 2.6, '#5a1426'); else if (o.wave || o.talk) oval(0, hy + 7.6, 2.4, 1.7, '#fff'); else line([[-2.4, hy + 7.4], [0, hy + 8.2], [2.4, hy + 7.4]], '#fff', 1); });
+        turned(() => { g.strokeStyle = '#ffd23f'; g.lineWidth = .9; [-4.6, 4.6].forEach(dx => { g.beginPath(); g.roundRect(dx - 3.6, hy - 2.4, 7.2, 6.4, 1.6); g.stroke(); }); line([[-1, hy], [1, hy]], '#ffd23f', .9); });
         rr(-11.6, hy - 8, 3, 7, L.hair2, 1.4); rr(8.6, hy - 8, 3, 7, L.hair2, 1.4);
         [[-8, -8.5], [-4.5, -11], [0, -12], [4.5, -11], [8, -8.5], [-2.5, -9], [2.5, -9], [-6, -8], [6, -8]].forEach(c => oval(c[0], hy + c[1], 3.4, 3.2, L.hair));
       } else if (iris) {                            // swept side fringe, tied-up crown, round glasses
         g.fillStyle = L.hair; g.beginPath(); g.moveTo(-11.4, hy + 3); g.bezierCurveTo(-15, hy - 17, 13, hy - 18, 11.2, hy + 1);
         g.bezierCurveTo(8, hy - 8, 0, hy - 3, -5, hy - 7); g.quadraticCurveTo(-9, hy - 4, -11.4, hy + 3); g.fill();
         oval(4, hy - 12.5, 4.2, 3, L.hair); rr(2, hy - 14.6, 6, 2, L.neon, 1); line([[-6, hy - 9], [3, hy - 9.5]], L.hair2, 1.3);
-        g.save(); g.translate(sx, 0); g.strokeStyle = '#3a2b55'; g.lineWidth = .75; [-4.6, 4.6].forEach(dx => { g.beginPath(); g.arc(dx, hy + 1.2, 3.8, 0, Math.PI * 2); g.stroke(); }); line([[-.8, hy + .6], [.8, hy + .6]], '#3a2b55', .75); g.restore();
+        turned(() => { g.strokeStyle = '#3a2b55'; g.lineWidth = .75; [-4.6, 4.6].forEach(dx => { g.beginPath(); g.arc(dx, hy + 1.2, 3.8, 0, Math.PI * 2); g.stroke(); }); line([[-.8, hy + .6], [.8, hy + .6]], '#3a2b55', .75); });
         oval(-10.8, hy + 5.5, 1.3, 1.3, '#ffc857'); oval(10.8, hy + 5.5, 1.3, 1.3, '#ffc857');
       } else {
       if (boss) {                                  // neat side part, swept over
@@ -672,7 +715,7 @@
     const using = act => all.some(w => w.present && !w.moving && w.act === act);
     // work stations
     DESKS.forEach((d, i) => {
-      const owner = all.filter(w => w.id !== 'boss' && w.slot % 6 === i)[0];
+      const owner = all.filter(w => w.id !== 'boss' && w.id !== 'website' && w.slot % 6 === i)[0];
       const busy = owner && owner.present && !owner.moving && owner.act === 'work';
       add(d[0], d[1] - .5, () => {
         [[-1, -.9], [.88, -.9], [-1, -.12], [.88, -.12]].forEach(q => block(d[0] + q[0], d[1] + q[1], .12, .12, 14, '#5c3b26', '#5c3b26', '#4a2e1c'));
@@ -721,7 +764,10 @@
     });
     add(2.6, 8.3, () => {
       block(1.7, 7.9, 2, .8, 19, '#f0e2c9', '#8a5a3b', '#73482f');
-      block(2.1, 8.05, .7, .12, 11, '#2c2538', '#2c2538', '#1d1828', 19);
+      const sid = all.find(w => w.id === 'website');
+      monitor(2.45, 8.1, 1, sid && sid.present && !sid.moving && sid.act === 'work', 7, t);
+      const tag = at(1.95, 8.7, 11);
+      label(sid ? sid.name.toUpperCase() : 'FRONT DESK', tag[0], tag[1], '#f8f2e7', '#35251a', 7);
       const b = at(3.3, 8.3, 20); oval(b[0], b[1], 3.5, 2.5, '#ffc857'); oval(b[0], b[1] - 2.5, 1, 1, '#fff');
     });
     add(2.6, 7.35, () => chair(2.6, 7.35, '#6b6273'), -.02);
@@ -749,7 +795,7 @@
       block(12.65, 9.6, 2.7, 1.4, 2.5, '#2f8a5f', '#236b49', '#1b573b', 13);
       line([at(12.7, 10.3, 16), at(15.3, 10.3, 16)], '#e9fff5', .8);
       poly([at(14, 9.6, 21), at(14, 11, 21), at(14, 11, 15.5), at(14, 9.6, 15.5)], 'rgba(255,255,255,.55)');
-      if (all.filter(w => w.present && !w.moving && w.act === 'tennis').length > 1) {          // the ball goes back and forth, with a bounce on each half
+      if (rally()) {          // the ball goes back and forth, with a bounce on each half
         const k = calm ? .3 : (t / 700) % 2, u = k < 1 ? k : 2 - k;
         const z = 16 + Math.abs(Math.sin(u * Math.PI * 1.5 + .2)) * 14;
         const p = at(12.55 + u * 2.9, 10.3, z), shade = at(12.55 + u * 2.9, 10.3, 15.6);
@@ -774,35 +820,63 @@
   /** Iris only walks over when there is something new for you and you're around to see it. */
   const hasNewBatch = () => HERE.includes(data.settings.status) && data.approvals.items.some(x => !seen.has(x.id));
   const onBreak = a => !data.stopped && ((a.state === 'idle' || a.state === 'waiting') && !(a.id === 'inbox' && (hasNewBatch() || Date.now() - approvedAt < 40000)) && Date.now() - a.lastRun >= 90000);
-  /** Table tennis always has two players: you and an assistant on your break, or two assistants. */
+  /**
+   * Table tennis is always exactly two: both are called to the table together, nobody else joins,
+   * and the ball only moves once both of them are standing at their own end.
+   */
+  let match = null, nextMatch = 0;
   function players(t) {
-    const free = Object.values(walkers).filter(o => o.id !== 'boss' && onBreak(o.agent)), slot = Math.floor(t / 45000);
-    if (data.settings.status === 'break' && bossBreak(t) === 'tennis') return free.length ? [walkers.boss, free[slot % free.length]] : [];
-    return free.length > 1 && slot % 3 === 0 ? free.slice(0, 2) : [];
+    const free = Object.values(walkers).filter(o => o.id !== 'boss' && onBreak(o.agent));
+    const yours = data.settings.status === 'break' && bossBreak(t) === 'tennis' && free.length > 0;
+    const end = () => {
+      match.ids.forEach((id, i) => { const o = walkers[id]; if (o) { o.spot = ''; o.holdUntil = t + i * (1200 + Math.random() * 2000); } });
+      match = null; nextMatch = t + 90000 + Math.random() * 150000;
+    };
+    if (match && (match.ids.some(id => !walkers[id] || (id !== 'boss' && !onBreak(walkers[id].agent))) || t >= match.until || (match.ids[0] === 'boss') !== yours)) end();
+    if (!match) {
+      const any = list => list.splice(Math.floor(Math.random() * list.length), 1)[0], pool = free.slice();
+      if (yours) match = { ids: ['boss', any(pool).id], until: Infinity };
+      else if (pool.length > 1 && t >= nextMatch) {
+        if (!nextMatch) nextMatch = t + 8000 + Math.random() * 30000;
+        else match = { ids: [any(pool).id, any(pool).id], until: t + 30000 + Math.random() * 30000 };
+      }
+    }
+    const pair = match ? match.ids.map(id => walkers[id]) : [];
+    if (match) Object.values(walkers).forEach(o => { if (o.shown === 'tennis' && !pair.includes(o)) o.shown = ''; });   // no third player at the table
+    return pair;
   }
-  // Each assistant keeps their own pace on breaks, and only one gets up at a time.
+  /** Both players have arrived, so the ball is in play. */
+  const rally = () => !!match && match.ids.every(id => { const w = walkers[id]; return w && w.present && !w.moving && w.act === 'tennis'; });
+  // Each assistant gets up in their own time: long stays, short stays, and never in a line.
   const LEISURE = ['sofa', 'coffee', 'beanbag', 'eat', 'board'];
-  let lastStroll = -1e9;
+  let nextStroll = 0;
   function leisure(w, t) {
     if (!w.spot || t >= w.until) {
       const taken = Object.values(walkers).filter(o => o !== w).map(o => o.id === 'boss' ? o.act : o.spot);
-      const open = LEISURE.filter(s => s !== w.spot && !taken.includes(s));
-      w.until = t + (w.spot ? 35000 + Math.random() * 40000 : 12000 + (w.slot || 0) * 15000 + Math.random() * 8000);
-      w.spot = open[Math.floor(Math.random() * open.length)] || w.spot || 'sofa';
+      const open = LEISURE.filter(s => s !== w.shown && !taken.includes(s));
+      w.until = t + (w.shown ? 22000 + Math.random() * 90000 : 4000 + Math.random() * 50000);
+      w.spot = open[Math.floor(Math.random() * open.length)] || 'sofa';
     }
     return w.spot;
   }
   function pace(w, next, t) {
     if (w.shown && w.shown !== next) {
-      if (t - lastStroll < 7000) return w.shown;        // someone has just got up; wait a moment
-      lastStroll = t;
+      if (w.shown === 'tennis') { if (t < (w.holdUntil || 0)) return w.shown; }   // the game is over: both leave, a moment apart
+      else {
+        if (t < nextStroll) return w.shown;
+        nextStroll = t + 2500 + Math.random() * 16000;
+      }
     }
     return (w.shown = next);
   }
+  /** Sid works the front desk by the door; everyone else has a desk in the rows. */
+  const FRONT = [2.6, 7.35];
+  const spotOf = (w, act) => w.id === 'website' && (act === 'work' || act === 'done' || act === 'help') ? FRONT
+    : ACTS[act].at(act === 'tennis' ? w.end : w.seat === undefined ? w.slot : w.seat);
   function activity(w, t) {
     if (!data) return null;
     const playing = players(t), end = playing.indexOf(w);
-    if (end >= 0) { w.end = end; return w.id === 'boss' ? 'tennis' : pace(w, 'tennis', t); }
+    if (end >= 0) { w.end = end; w.shown = 'tennis'; return 'tennis'; }   // the two of them set off together
     if (w.id === 'boss') {
       const s = data.settings.status;
       if (s !== 'break') { w.choice = ''; return s === 'off' || s === 'ooo' ? null : s === 'lunch' ? 'eat' : s === 'brb' ? 'sofa' : 'mydesk'; }
@@ -871,13 +945,13 @@
     const act = activity(w, t);
     if (w.first === undefined) {   // already here when the page opens
       w.first = false; w.present = !!act;
-      if (act) { w.act = act; [w.x, w.y] = ACTS[act].at(act === 'tennis' ? w.end : w.seat === undefined ? w.slot : w.seat); w.goal = [w.x, w.y].join(); }
+      if (act) { w.act = act; [w.x, w.y] = spotOf(w, act); w.goal = [w.x, w.y].join(); }
     }
     if (!act && w.present && !w.leaving) { w.leaving = true; w.path = route(w, DOOR); w.goal = 'door'; greet(w, false); }
     if (act) {
       if (!w.present) { w.present = true; [w.x, w.y] = DOOR; w.goal = ''; greet(w, true); }
       w.leaving = false;
-      const spot = ACTS[act].at(act === 'tennis' ? w.end : w.seat === undefined ? w.slot : w.seat), key = spot.join();
+      const spot = spotOf(w, act), key = spot.join();
       if (key !== w.goal) { w.goal = key; w.path = route(w, spot); }
       if (w.id === 'boss' && w.mood !== data.settings.status) {
         if (w.mood && data.settings.status === 'lunch') say2(w, pick(['Lunch time!', 'Grabbing a bite.']));
@@ -898,18 +972,18 @@
   const tagOf = w => w.id === 'boss' && w.act === 'tennis' && w.present ? { color: MINE.break[1], symbol: '🏓', label: 'Playing table tennis' }
     : w.id === 'boss' ? { color: MINE[data.settings.status][1], symbol: MINE[data.settings.status][2], label: MINE[data.settings.status][0] }
     : !w.present || w.leaving ? { color: COLOR.gone, symbol: '🌙', label: 'Off' }
-    : { color: COLOR[w.act] || COLOR.idle, symbol: w.moving ? '👣' : ACTS[w.act].symbol, label: ACTS[w.act].label };
+    : { color: COLOR[w.act] || COLOR.idle, symbol: w.moving ? '👣' : ACTS[w.act].symbol, label: w.act === 'tennis' && !w.moving && !rally() ? 'Waiting at the table' : ACTS[w.act].label };
 
   function drawPerson(w, t) {
     const p = at(w.x, w.y), A = ACTS[w.act] || ACTS.sofa, s = fit.s * 1.06;
     const moving = w.moving, pose = moving ? 'walk' : A.pose;
-    const dir = moving ? w.dir || [0, 1] : A.face;
+    const dir = moving ? w.dir || [0, 1] : w.id === 'website' && A.face[1] < 0 ? [0, 1] : A.face;   // Sid faces the room
     const lift = !moving && pose === 'sit' ? 6 * fit.s : 0;
     if (pose !== 'sit') oval(p[0], p[1], 11 * s, 4 * s, 'rgba(0,0,0,.28)');
     if (w.id === hovered) { floor.strokeStyle = '#ffd98e'; floor.lineWidth = 1.4; floor.beginPath(); floor.ellipse(p[0], p[1], 15 * s, 6 * s, 0, 0, Math.PI * 2); floor.stroke(); }
     const talking = w.bubble && Date.now() > w.bubble.from && Date.now() < w.bubble.until;
     chibi(floor, p[0], p[1] - lift, s, { look: w.look, t, seed: w.seed, pose, back: !toViewer(dir), hold: moving ? (w.act === 'queue' ? 'paper' : '') : A.hold,
-      typing: !moving && A.typing, shut: !moving && A.shut, wave: talking && !A.typing, panic: !moving && w.act === 'help', talk: talking, swing: Math.cos(t / 700 * Math.PI + (w.end || 0) * Math.PI) });
+      typing: !moving && A.typing, shut: !moving && A.shut, wave: talking && !A.typing, panic: !moving && w.act === 'help', talk: talking, swing: rally() ? Math.cos(t / 700 * Math.PI + (w.end || 0) * Math.PI) : 0 });
     w.box = [p[0] - 14 * s, p[1] - 52 * s, p[0] + 14 * s, p[1] + 3];
     w.top = [p[0], p[1] - lift - (pose === 'low' ? 45 : pose === 'sit' ? 50 : 54) * s];
   }
@@ -1010,11 +1084,13 @@
       // each camera watches its own end: one player faces right, the other faces left, sharing one ball
       const k = (t / 700) % 2, u = k < 1 ? k : 2 - k, far = w.end === 1, mine = far ? 1 - u : u;
       g.save(); if (far) { g.translate(400, 0); g.scale(-1, 1); }
-      me({ x: 112, hold: 'paddle', side: 1, swing: Math.cos(k * Math.PI) * (far ? -1 : 1), y: 318, s: 4.8 });
+      const live = rally();
+      me({ x: 112, hold: 'paddle', side: 1, swing: live ? Math.cos(k * Math.PI) * (far ? -1 : 1) : 0, y: 318, s: 4.8 });
       poly([[30, 262], [370, 262], [400, 300], [0, 300]], '#2f8a5f'); line([[30, 262], [370, 262]], '#e9fff5', 3); rr(266, 236, 4, 34, '#fff'); poly([[268, 236], [268, 270], [296, 286], [296, 252]], 'rgba(255,255,255,.4)');
       const bx = 188 + mine * 160, by = 250 - Math.abs(Math.sin(u * Math.PI * 1.5 + .2)) * 100;
-      oval(bx, 272, 8, 3, 'rgba(0,0,0,.3)'); oval(bx, by, 8, 8, '#fff');
+      if (live) { oval(bx, 272, 8, 3, 'rgba(0,0,0,.3)'); oval(bx, by, 8, 8, '#fff'); }
       g.restore();
+      if (!live) { g.fillStyle = '#e9fff5'; g.font = '700 16px Karla,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('Waiting for a partner', 200, 118); }
     } else if (act === 'board') {
       me({ y: 320, pose: 'sit' });
       poly([[86, 232], [314, 232], [344, 296], [56, 296]], '#e9dcc4');
@@ -1383,7 +1459,7 @@
     if (!mark) { line.textContent = text; return; }
     const [before, after] = text.split(mark + ' '), dot = el('i');
     dot.className = 'cdot' + (mark === '⚪' ? ' off' : mark === '🔴' ? ' help' : '');
-    line.replaceChildren(before, dot, after);
+    line.replaceChildren(before.trim(), dot, after);
   }
 
   // ---------- Camera cards ----------
@@ -1418,7 +1494,7 @@
       c.task.textContent = a.task;
       const off = d.stopped || a.state === 'paused';
       chats[a.id].status.textContent = a.role + ' · ' + (off ? 'off duty' : 'here');
-      chats[a.id].sub = a.role + ' · ' + (off ? '⚪ Offline' : '🟢 Live');
+      chats[a.id].sub = a.role + ' ' + (off ? '⚪ Offline' : '🟢 Live');
       if (talkingTo === a.id) paintSub(chats[a.id].sub);
       if (c.talk) c.talk.parentElement.hidden = off;        // no chat button on someone who is off
       const w = walkers[a.id] || (walkers[a.id] = { id: a.id, slot: i, seed: i + 1, x: 11, y: 8, path: [], look: LOOKS[a.id] || FUTURE[Math.max(0, i - 3) % FUTURE.length] });

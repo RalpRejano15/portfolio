@@ -21,7 +21,7 @@ if(performance.getEntriesByType('navigation')[0]?.type==='reload'){history.scrol
 body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* layout: sticky header, video hero with arched portrait, latte editorial sections, two espresso bands, big footer */
 :root{--latte:#eee3d3;--oat:#e3d2bb;--espresso:#2a1a11;--walnut:#5b3b27;--caramel:#d59a5f;--ink:#3a271b;--soft:#6e5645;--foam:#f7efe3;--rule:#cbb59a;color-scheme:light}
-html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 76px)}
 body{background:var(--latte);color:var(--ink);font:17px/1.65 Karla,system-ui,sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--espresso);z-index:10}
 h1,h2,h3,.serif{font-family:Newsreader,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
@@ -32,8 +32,6 @@ a{color:inherit}
 .in{max-width:1080px;margin:0 auto}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--espresso);color:var(--foam)}
 header .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;padding-block:12px;max-width:none}
-/* the arch logo sits halfway between the window edge and the headline; the right side matches */
-@media(min-width:761px){header .in{padding-inline:max(20px,env(safe-area-inset-left,0px),calc(25% - 298px))}}
 .brand{display:flex;gap:12px;align-items:center;margin-right:auto;text-decoration:none}
 .mono{width:40px;height:46px;border:1px solid var(--caramel);border-radius:20px 20px 3px 3px;display:grid;place-content:center;place-items:center;font:italic 20px/1 Newsreader,serif;box-sizing:border-box;padding-top:3px}
 .brand b{display:block;position:relative;top:2px;font:700 15px/1.38 Newsreader,Georgia,serif;letter-spacing:.14em;text-transform:uppercase}@media(max-width:480px){.brand b{letter-spacing:.05em}}.brand small{display:block;margin-top:7px;line-height:1.15;color:var(--rule)}
@@ -274,6 +272,26 @@ header nav a{padding:12px 20px}header nav #navcontact{display:block}
 #filters::-webkit-scrollbar{display:none}#filters .btn{flex:none}
 #d,#d.wide{width:calc(100% - 44px);max-width:calc(100% - 44px);max-height:82vh;max-height:82svh}
 }
+/* one shared edge: the header and everything under it start and end on the same two lines */
+@media(min-width:761px){
+.pad{padding-left:max(20px,env(safe-area-inset-left,0px),7%,calc(50% - 660px));padding-right:max(20px,env(safe-area-inset-right,0px),7%,calc(50% - 660px))}
+.in,header .in{max-width:none;padding-inline:0}
+/* once the opening picture has scrolled away, the header takes it on, shaded the same way */
+header{isolation:isolate}
+header::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s ease;
+background:linear-gradient(90deg,#2a1a11 0%,#2a1a11 22%,rgba(42,26,17,.88) 40%,rgba(42,26,17,.55) 60%,rgba(42,26,17,.4) 100%),url(hero.jpg) 50% 68%/cover no-repeat}
+header.pic::before{opacity:1}
+header.pic nav a{text-shadow:0 1px 4px rgba(20,10,4,.95)}
+}
+@media(max-width:760px){html{scroll-padding-top:env(safe-area-inset-top,0px)}}
+@media(prefers-reduced-motion:reduce){header::before{transition:none!important}}
+/* blog */
+.blogcard{background:var(--foam);border:1px dashed var(--rule);border-radius:14px;padding:28px 24px;text-align:center;color:var(--soft)}
+.blogcard b{display:block;font:400 1.5rem Newsreader,serif;color:var(--ink);margin-bottom:4px}
+/* Sid's status light in the chat header */
+#botmode .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 6px 0 10px;background:#2fd067;animation:cpulse 1.6s ease-out infinite}
+#botmode .cdot.off{background:#8d8d8d;animation:none}
+@keyframes cpulse{0%{box-shadow:0 0 0 0 rgba(47,208,103,.7)}100%{box-shadow:0 0 0 6px rgba(47,208,103,0)}}
 </style>
 </head>
 <body>
@@ -342,6 +360,11 @@ addEventListener('message', e => {
 </script>
 </div></section>
 
+<section class="pad" id="blog"><div class="in">
+  <h2>From the Desk. <em>Blog.</em></h2>
+  <div class="blogcard"><b>The first post is brewing</b>Notes on running a calmer business: operations, marketing and working with an executive partner.</div>
+</div></section>
+
 <section class="pad center" id="contact"><div class="in">
   <h2>Pull Up a Chair. <em>Let's Talk.</em></h2>
   <p>Tell me what's on your plate, and I'll help you sort it out over a good cup of tea.</p>
@@ -351,7 +374,7 @@ addEventListener('message', e => {
 <footer><div class="pad"><div class="in">
   <div class="cols">
     <div><h3>Lawrenz Rejano</h3><p>Your executive partner in marketing and operations.<br>You set the vision. I turn it into results.</p></div>
-    <div><b>Wander</b><a href="#services">Menu</a><a href="#work">Work</a><a href="#process">Process</a><a href="#about">About</a><a href="#ai-team">AI Team</a></div>
+    <div><b>Explore</b><a href="#services">Menu</a><a href="#work">Work</a><a href="#process">Process</a><a href="#about">About</a><a href="#ai-team">AI Team</a><a href="#blog">Blog</a></div>
     <div><b>Find me</b><button type="button" id="contactopen" aria-haspopup="dialog">Contact</button><a href="https://calendly.com/rlrejano/discovery-call" target="_blank" rel="noopener">Book a discovery call ↗</a><a href="https://www.linkedin.com/in/lawrenzrejano/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://wa.me/639652813334?text=Hi%20Lawrenz%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20chat." target="_blank" rel="noopener">WhatsApp ↗</a></div>
     
   </div>
@@ -412,11 +435,16 @@ dlg.addEventListener('cancel',e=>{e.preventDefault();shut()});
 dlg.addEventListener('submit',e=>{e.preventDefault();shut()});
 $('d').addEventListener('click',e=>{if(downOut&&out(e))shut()});
 addEventListener('scroll',()=>{const h=document.documentElement;$('fill').style.width=100*h.scrollTop/(h.scrollHeight-h.clientHeight||1)+'%'},{passive:true});
+// a header link lands its section right under the header, and the header wears the opening picture once that is out of sight
+(()=>{const head=document.querySelector('header'),hero=$('home');
+const pic=()=>head.classList.toggle('pic',hero.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-1);
+const pad=()=>{document.documentElement.style.scrollPaddingTop=getComputedStyle(head).position==='sticky'?'calc(env(safe-area-inset-top,0px) + '+Math.floor(head.getBoundingClientRect().height)+'px)':'env(safe-area-inset-top,0px)';pic()};
+addEventListener('scroll',pic,{passive:true});addEventListener('resize',pad);addEventListener('load',pad);document.fonts?.ready.then(pad);pad()})();
 
 </script>
 <button id="bothi" type="button">Questions? Ask Sid ☕</button>
 <button id="botbtn" type="button" aria-label="Ask Sid about Lawrenz's work" aria-expanded="false" aria-controls="bot"><img src="sid.png?v=4" alt=""></button>
-<div id="bot" role="dialog" aria-label="Chat with Sid" hidden><div class="bh"><div class="who"><img src="sid.png?v=4" alt=""><div><b>Sid</b><small id="botmode">Lawrenz's virtual assistant</small></div></div><button type="button" id="botx" aria-label="Close">✕</button></div><div id="botlog" aria-live="polite"><p>Hi, I'm Sid, Lawrenz's virtual assistant! What would you like to know about his work?</p></div><div id="botq"></div><form id="botf"><input id="boti" maxlength="200" autocomplete="off" placeholder="Ask (no private info)" aria-label="Your question"><button type="submit">Send</button></form><p id="botlegal">By using this chat, you agree to the <button type="button" id="termsopen" aria-haspopup="dialog">Terms and Conditions</button> and <button type="button" id="privacyopen" aria-haspopup="dialog">Privacy Policy</button>.</p></div>
+<div id="bot" role="dialog" aria-label="Chat with Sid" hidden><div class="bh"><div class="who"><img src="sid.png?v=4" alt=""><div><b>Sid</b><small id="botmode">Front desk<i class="cdot"></i>Live</small></div></div><button type="button" id="botx" aria-label="Close">✕</button></div><div id="botlog" aria-live="polite"><p>Hi, I'm Sid, the virtual front desk! What would you like to know about Lawrenz's work?</p></div><div id="botq"></div><form id="botf"><input id="boti" maxlength="200" autocomplete="off" placeholder="Ask (no private info)" aria-label="Your question"><button type="submit">Send</button></form><p id="botlegal">By using this chat, you agree to the <button type="button" id="termsopen" aria-haspopup="dialog">Terms and Conditions</button> and <button type="button" id="privacyopen" aria-haspopup="dialog">Privacy Policy</button>.</p></div>
 <dialog id="contactdlg" aria-labelledby="contacttitle"><button type="button" id="contactx" aria-label="Close">&times;</button><h2 id="contacttitle">Contact Me</h2>
 <form id="contactf" novalidate>
 <label>Name<input name="name" required maxlength="80" autocomplete="name"></label>
@@ -653,10 +681,20 @@ await new Promise(done=>setTimeout(done,Math.max(0,want-(performance.now()-since
 function later(r){busy=true;const d=dots(r);log.scrollTop=log.scrollHeight;think(r,d,performance.now()).then(()=>{busy=false;show(r)})}
 // shift and status are public on the team view; the team worker words the answer
 const HOURS=/\b(shift|schedule|timesheet|(working|office|business) hours|availability|time ?zone|day off)\b|\b(he|lawrenz)\b.{0,30}\b(available|online|around|working|in today|on duty|on break|busy|free|status)\b|\b(is|are) (he|lawrenz) (in|there|off|out|away)\b|\b(lawrenz'?s?|his) (status|hours)\b|\bwhen (does|will|is) (he|lawrenz)\b.{0,30}\b(work|start|finish|back|online|in)\b/i;
+// Sid's light follows the team: paused or shut down means he is off duty, though he still answers
+let offAt='',told=false,checked=0;
+async function duty(){if(Date.now()-checked<30000)return;checked=Date.now();
+try{const j=await(await fetch('https://team-public.rlrejano.workers.dev/status',{signal:AbortSignal.timeout(4000)})).json();if(!j.agents)return;
+const me=j.agents.find(a=>a.id==='website'),off=j.stopped||!!me&&me.state==='paused';
+if(!off){offAt='';told=false}else if(!offAt)offAt=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const dot=document.createElement('i');dot.className='cdot'+(off?' off':'');$('botmode').replaceChildren('Front desk',dot,off?'Off duty':'Live')}catch{}}
+setInterval(()=>{if(!bot.hidden)duty()},30000);
 async function ask(q,from){q=q.trim();if(!q||busy)return;
 if(offer&&/^(yes|yes please|ok|okay|sure|please|go|sige)[.!]*$/i.test(q)){add('u').textContent=q;return offer.click()}
 if(offer){offer.remove();offer=null}
-busy=true;const u=add(from?'note':'u');u.textContent=from?'You asked '+from+': “'+q+'”':q;const r=add(''),d=dots(r),t0=performance.now();log.scrollTop=log.scrollHeight;
+busy=true;const u=add(from?'note':'u');u.textContent=from?'You asked '+from+': “'+q+'”':q;await duty();
+if(offAt&&!told){told=true;add('').textContent='Just so you know, I’m off duty as of '+offAt+', but I can still answer your questions and inquiries.'}
+const r=add(''),d=dots(r),t0=performance.now();log.scrollTop=log.scrollHeight;
 const h=handoff(q,r);
 if(h){history.push({role:'user',content:h==='contacts'?'How can I contact Lawrenz?':'I want to send Lawrenz a message.'},{role:'assistant',content:h==='contacts'?r.textContent:'The visitor is preparing a message to send with the Send button.'});await think(r,d,t0);log.scrollTop=(step==='consent'?r:u).offsetTop-log.offsetTop;busy=false;return}
 if((!step||step==='review')&&HOURS.test(q)){
@@ -673,7 +711,6 @@ if(location.protocol.startsWith('http'))try{const res=await fetch('/api/ask',{me
 if(live){r.textContent=live;if(/discovery call|whatsapp/i.test(live)){const links=document.createElement('span');links.innerHTML='<br>'+cal+' · '+wa;r.append(links)}}
 else r.innerHTML=concern(q)||next(q,keywords(q));
 polish(r,q);
-$('botmode').textContent="Lawrenz's virtual assistant · "+(live?'live':'quick answers');
 history.push({role:'user',content:q},{role:'assistant',content:r.textContent});
 await think(r,d,t0);log.scrollTop=u.offsetTop-log.offsetTop;busy=false}
 const hi=$('bothi'),hide=()=>{hi.classList.add('bye');setTimeout(()=>hi.hidden=true,400)};
@@ -686,7 +723,7 @@ const genie=[{transform:'scale(.04,.06)',clipPath:'polygon(62% 40%,80% 40%,92% 1
 {transform:'scale(.9,1.07) skewX(5deg)',clipPath:'polygon(0% 0%,100% 0%,95% 100%,52% 100%)',offset:.68},
 {transform:'scale(1.02,.98) skewX(-1.5deg)',clipPath:full,offset:.86},
 {transform:'none',clipPath:full,offset:1}];
-const set=(o,refocus=true)=>{if(o)hi.hidden=true;if(o){toTeam({aiTeam:'close'});if(backFrom){add('').textContent='Welcome back! Did '+backFrom+' help you out? 😊';backFrom='';log.scrollTop=log.scrollHeight}}if(o===shown)return;shown=o;btn.setAttribute('aria-expanded',o);anim?.cancel();
+const set=(o,refocus=true)=>{if(o){hi.hidden=true;duty()}if(o){toTeam({aiTeam:'close'});if(backFrom){add('').textContent='Welcome back! Did '+backFrom+' help you out? 😊';backFrom='';log.scrollTop=log.scrollHeight}}if(o===shown)return;shown=o;btn.setAttribute('aria-expanded',o);anim?.cancel();
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches||!bot.animate;
 if(o)bot.hidden=false;
 if(still)bot.hidden=!o;else{
