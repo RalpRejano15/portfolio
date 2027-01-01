@@ -237,6 +237,22 @@ footer .base,footer .base a{color:var(--foam)}footer .base span a{display:inline
 .tbody p a{color:inherit}
 #boti:focus,#botcc:focus,#boti:focus-visible,#botcc:focus-visible,#contactf input:not([type=checkbox]):focus,#contactf textarea:focus,#contactf select:focus{outline:none}
 #bot{height:min(520px,calc(100vh - 120px));height:min(520px,calc(100svh - 120px))}
+/* footer: only the words themselves can be tapped; equal space between the three columns */
+footer .cols{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:32px}
+footer .cols a,footer #contactopen{display:block;width:fit-content}
+footer .cols h3{font-weight:700}footer .cols p{width:fit-content}
+footer .big{position:relative;top:var(--cozy,0px)}
+@media(max-width:760px){footer .cols{justify-content:flex-start;gap:44px}footer .cols>:first-child{width:100%}}
+#contactf textarea{height:104px;min-height:104px;resize:vertical}
+/* buttons lift and press; links, the work section and the folder samples stay as they were */
+@media(prefers-reduced-motion:no-preference){
+:is(.btn,#botbtn,#bothi,#bot button,#contactsend,#contactx,#termsx,#privacyx):not(#work *,#d *){transition:transform .16s ease,filter .16s ease,opacity .4s}
+:is(.btn,#botbtn,#bothi,#bot button,#contactsend,#termsx,#privacyx):not(#work *,#d *,:disabled):active{transform:scale(.93)}
+#contactx:active,#burger:active{transform:scale(.86)}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){:is(.btn,#botbtn,#bot button,#contactsend,#termsx,#privacyx):not(#work *,#d *,:disabled):hover:not(:active){transform:translateY(-2px);filter:brightness(1.08)}}
+/* the chat's shadow waits until it has finished opening, so it never shows square corners */
+#bot{transition:box-shadow .25s ease}#bot.genie{box-shadow:none;transition:none}
 #burger,header nav #navcontact{display:none}
 @media(max-width:760px){
 header{position:relative;z-index:30}
@@ -246,6 +262,11 @@ header .brand{min-width:0;gap:10px}header .brand small{display:block;font-size:c
 #burger{display:grid;place-items:center;flex:none;width:46px;height:46px;background:none;border:0;color:inherit;cursor:pointer;margin-right:-10px}
 #burger span,#burger span::before,#burger span::after{display:block;width:26px;height:3px;border-radius:3px;background:currentColor;content:""}
 #burger span{position:relative}#burger span::before{position:absolute;top:-8px}#burger span::after{position:absolute;top:8px}
+#burger{transition:transform .16s ease}
+#burger span,#burger span::before,#burger span::after{transition:top .25s ease,transform .25s ease,background-color .2s}
+#burger[aria-expanded=true] span{background:transparent}
+#burger[aria-expanded=true] span::before{top:0;transform:rotate(45deg)}
+#burger[aria-expanded=true] span::after{top:0;transform:rotate(-45deg)}
 header nav{display:none;position:absolute;top:100%;right:12px;width:min(240px,calc(100vw - 24px));flex-direction:column;flex-wrap:nowrap;gap:0;background:var(--espresso);border:1px solid var(--walnut);border-radius:14px;padding:6px 0;box-shadow:0 14px 34px rgba(10,4,0,.5);font-size:16px}
 header nav.open{display:flex}
 header nav a{padding:12px 20px}header nav #navcontact{display:block}
@@ -329,7 +350,7 @@ addEventListener('message', e => {
 
 <footer><div class="pad"><div class="in">
   <div class="cols">
-    <div><h3>Lawrenz Rejano</h3><p>Virtual assistant for executive support, marketing and operations, handled with care.</p></div>
+    <div><h3>Lawrenz Rejano</h3><p>Your executive partner in marketing and operations.<br>I handle the details, so you can lead.</p></div>
     <div><b>Wander</b><a href="#services">Menu</a><a href="#work">Work</a><a href="#process">Process</a><a href="#about">About</a><a href="#ai-team">AI Team</a></div>
     <div><b>Find me</b><button type="button" id="contactopen" aria-haspopup="dialog">Contact</button><a href="https://calendly.com/rlrejano/discovery-call" target="_blank" rel="noopener">Book a discovery call ↗</a><a href="https://www.linkedin.com/in/lawrenzrejano/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://wa.me/639652813334?text=Hi%20Lawrenz%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20chat." target="_blank" rel="noopener">WhatsApp ↗</a></div>
     
@@ -671,8 +692,9 @@ if(o)bot.hidden=false;
 if(still)bot.hidden=!o;else{
  const r=bot.getBoundingClientRect(),k=btn.getBoundingClientRect();
  bot.style.transformOrigin=(k.left+k.width/2-r.left)+'px '+(k.top+k.height/2-r.top)+'px';
+ bot.classList.add('genie');
  anim=bot.animate(genie,{duration:o?560:400,easing:o?'cubic-bezier(.3,.7,.3,1)':'linear',direction:o?'normal':'reverse'});
- if(!o)anim.onfinish=()=>{bot.hidden=true};
+ anim.onfinish=()=>{if(!o)bot.hidden=true;bot.classList.remove('genie')};
  btn.animate([{transform:'none'},{transform:'scale(.86,1.14)'},{transform:'scale(1.1,.9)'},{transform:'none'}],{duration:380,delay:o?0:260})}
 if(!o&&refocus)btn.focus()};
 // terms pop-up: the chat stays open behind it
@@ -692,6 +714,7 @@ const contact=$('contactdlg'),cf=$('contactf'),ok=$('contactok'),go=$('contactse
 const allow=()=>go.disabled=!ok.checked||sending;
 $('contactopen').onclick=e=>{e.stopPropagation();set(false,false);note.textContent='';ok.checked=false;$('contactpromo').checked=false;allow();contact.showModal()};
 $('contactx').onclick=()=>contact.close();
+contact.addEventListener('close',()=>{const t=cf.elements.message;if(!t.value.trim())t.style.height=''});
 contact.addEventListener('click',e=>{e.stopPropagation();if(e.target===contact){const b=contact.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)contact.close()}});
 ok.onchange=allow;$('contactterms').onclick=openTerms;$('contactpriv').onclick=openPrivacy;
 cf.onsubmit=async e=>{e.preventDefault();if(sending||!ok.checked)return;
@@ -710,10 +733,20 @@ privacy_receipt:receipt(new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila
 const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
 done=res.ok&&(await res.json()).success===true}catch{}
 sending=false;
-if(done){sent++;cf.reset();fit(fcc);note.textContent='\u2713 Sent. Thank you! Your message is on its way to me.'}
+if(done){sent++;cf.reset();cf.elements.message.style.height='';fit(fcc);note.textContent='\u2713 Sent. Thank you! Your message is on its way to me.'}
 else{note.textContent='Sorry, that didn\u2019t go through. You can send it yourself instead:\n';selfSend(note,text)}
 allow()};
 // phone menu: the three lines open it; a tap anywhere else, or on a link, closes it
+// "stay cozy" sits halfway between the columns above it and the line below, without adding space
+const cozy=()=>{const big=document.querySelector('footer .big'),cols=document.querySelector('footer .cols'),base=document.querySelector('footer .base');
+ const g=document.createElement('canvas').getContext('2d'),cs=getComputedStyle(big);g.font=cs.fontStyle+' '+cs.fontSize+' '+cs.fontFamily;
+ const m=g.measureText('stay cozy'),lh=parseFloat(cs.lineHeight),line=(lh-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent;
+ const low=Math.max(...[...cols.querySelectorAll('h3,p,b,a,button')].map(e=>e.getBoundingClientRect().bottom));
+ const now=parseFloat(big.style.getPropertyValue('--cozy'))||0,top=big.getBoundingClientRect().top-now;
+ const above=top+line-m.actualBoundingBoxAscent-low,below=base.getBoundingClientRect().top-(top+line+m.actualBoundingBoxDescent);
+ big.style.setProperty('--cozy',Math.round((below-above)/2)-3+'px')};
+document.fonts?.addEventListener('loadingdone',cozy);
+addEventListener('resize',cozy);addEventListener('load',cozy);document.fonts?.ready.then(cozy);cozy();
 const burger=$('burger'),menu=$('mainnav');
 const openMenu=v=>{menu.classList.toggle('open',v);burger.setAttribute('aria-expanded',v);burger.setAttribute('aria-label',v?'Close menu':'Open menu')};
 burger.onclick=e=>{e.stopPropagation();openMenu(!menu.classList.contains('open'))};

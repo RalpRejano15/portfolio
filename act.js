@@ -17,6 +17,7 @@ const money = n => '$' + Math.round(n).toLocaleString('en-US');
 const num = s => Number(String(s).replace(/[^0-9.]/g, ''));
 function tabs(names, fn) {
   const row = bar();
+  row.className += ' x-tabs';
   names.forEach(n => row.append(btn(n, () => pick(n))));
   function pick(n) { $$('button', row).forEach(b => b.setAttribute('aria-pressed', b.textContent === n)); fn(n); }
   queueMicrotask(() => pick(names[0]));
@@ -39,7 +40,9 @@ progress{width:100%;height:10px;accent-color:currentColor}
 .x-run{outline:3px solid currentColor;outline-offset:3px}
 .x-off{opacity:.35}
 .x-note{display:block;margin-top:6px;font-weight:700}
-.x-click{cursor:pointer}` }));
+.x-click{cursor:pointer}
+@media(max-width:600px){.x-tabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:3px}
+.x-tabs::-webkit-scrollbar{display:none}.x-tabs button{flex:none;white-space:nowrap}}` }));
 
 /* turn list items into tick boxes, with a progress line */
 function ticks(lists, label, host) {
@@ -96,7 +99,9 @@ if (AUTO[P]) {
       }
     }, 200 + i * 650)));
   };
-  h2('Workflow').after(bar(el('b', { textContent: 'Run a test:' }), ...AUTO[P].map(s => btn('▶ ' + s[0], () => run(s)))), out);
+  const pickTest = el('select', { className: 'x-field' }, el('option', { textContent: 'Choose a test', value: '' }), ...AUTO[P].map((s, i) => el('option', { textContent: s[0], value: i })));
+  pickTest.onchange = () => { if (pickTest.value !== '') run(AUTO[P][pickTest.value]); };
+  h2('Workflow').after(el('label', { className: 'x-bar' }, el('b', { textContent: 'Run a test:' }), pickTest), out);
   const list = h2('Test Before').nextElementSibling;
   ticks([list], 'checks');
 }
@@ -121,7 +126,7 @@ if (P === 'exec-inbox') {
     out.textContent = (n === right ? '✓ Yes. ' : 'Suggested lane instead: ') + names[right] + '.';
     i++; show();
   };
-  lanes[0].parentNode.before(el('p', {}, text), bar(...names.map((n, k) => btn(n, () => choose(k)))), out);
+  lanes[0].parentNode.before(el('p', {}, text), el('div', { className: 'x-bar x-tabs' }, ...names.map((n, k) => btn(n, () => choose(k)))), out);
   show();
 }
 

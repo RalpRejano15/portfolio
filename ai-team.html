@@ -177,6 +177,14 @@
   @media (max-width:560px){#team{grid-template-columns:repeat(2,minmax(0,1fr))} .card .name{font-size:18px} #team .hud{font-size:8px}}
   .hint{font-size:12px;color:var(--soft);margin:-2px 0 8px}
 
+  #stage,#team{touch-action:pan-y;user-select:none;-webkit-user-select:none} #floor{-webkit-user-drag:none}
+  .pick{display:flex;align-items:center;gap:22px;margin:0 0 10px} .pick .hint{margin:0;min-width:0} .pick .seg{flex:none}
+  @media (max-width:480px){.pick{gap:14px}.pick .hint{font-size:10.5px}.pick .seg button{padding:5px 7px;font-size:11px}}
+  /* room for the green dot to pulse as a full circle */
+  #office .bar{padding:6px 0 4px 10px}
+  @media (prefers-reduced-motion:no-preference){button:not(#termslink,#privlink){transition:transform .16s ease,filter .16s ease}
+    button:not(#termslink,#privlink,:disabled):active{transform:scale(.92)}}
+  @media (prefers-reduced-motion:no-preference) and (hover:hover){button:not(#termslink,#privlink,:disabled):hover:not(:active){transform:translateY(-2px);filter:brightness(1.1)}}
   /* website theme: colors, fonts, borders and corners only */
   body{background:transparent;margin:0}
   #widget{background:transparent;border:0;padding:0 6px}
@@ -198,8 +206,8 @@
 <div id="widget">
   <section id="office" aria-label="My AI team, live">
     <div class="bar"><div class="live"><span id="dot"></span><span id="summary">Connecting…</span></div>
-      <div class="right"><div id="views" class="seg" role="group" aria-label="View"></div></div></div>
-    <div class="legend" id="legend"></div><div class="hint">Tap a teammate to say hello 👋</div>
+      </div>
+    <div class="legend" id="legend"></div><div class="pick"><div class="hint">Tap a teammate to say hello 👋</div><div id="views" class="seg" role="group" aria-label="View"></div></div>
     <div id="stage"><canvas id="floor" role="img" aria-label="The office. Use the Cameras view for a keyboard friendly list."></canvas><div id="tip" hidden></div><div id="pop" hidden></div></div>
     <div id="team" hidden></div>
     <div class="under"><div id="zones"></div><div id="viewctl" role="group" aria-label="Adjust the view"></div></div>
@@ -1016,6 +1024,25 @@
   [['iso', '2.5D'], ['top', 'Top view'], ['cams', 'Cameras']].forEach(v => {
     const b = el('button', '', v[1]); b.type = 'button'; b.dataset.v = v[0]; b.onclick = () => setView(v[0]); $('views').append(b);
   });
+  // Swipe (or drag) left and right across the office to move between the views.
+  const VIEWS = ['iso', 'top', 'cams'];
+  let swipe = null, swiped = 0;
+  ['stage', 'team'].forEach(id => $(id).addEventListener('pointerdown', e => {
+    const panning = view !== 'cams' && zoom > 1;
+    swipe = e.isPrimary && !panning && !e.target.closest('#pop, input, textarea') ? { x: e.clientX, y: e.clientY } : null;
+  }));
+  addEventListener('pointercancel', () => swipe = null);
+  addEventListener('pointerup', e => {
+    if (!swipe) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    swiped = Date.now();
+    setView(VIEWS[(VIEWS.indexOf(view) + (dx < 0 ? 1 : 2)) % 3]);
+    const shown = $(view === 'cams' ? 'team' : 'stage');
+    if (shown.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) shown.animate([{ opacity: 0, transform: 'translateX(' + (dx < 0 ? 34 : -34) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
+  });
+  // a swipe is not also a tap on whoever was under the finger
+  addEventListener('click', e => { if (Date.now() - swiped < 350 && e.target.closest('#stage, #team')) { e.stopPropagation(); e.preventDefault(); } }, true);
   [['Working', COLOR.work], ['Just finished', COLOR.done], ['Waiting for you', COLOR.queue], ['On break', COLOR.idle], ['Needs help', COLOR.help], ['Off', COLOR.gone]].forEach(x => {
     const item = el('span'), dot = el('i'); dot.style.background = x[1]; item.append(dot, document.createTextNode(x[0])); $('legend').append(item);
   });
