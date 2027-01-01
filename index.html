@@ -231,8 +231,9 @@ footer .base,footer .base a{color:var(--foam)}footer .base span a{display:inline
 @font-face{font-family:"Twemoji Country Flags";src:url(flags.woff2) format("woff2");unicode-range:U+1F1E6-1F1FF;font-display:swap}
 #botcc,#contactcc{-webkit-appearance:none;-moz-appearance:none;appearance:none;max-width:none;cursor:pointer;font-family:"Twemoji Country Flags",Karla,sans-serif;text-overflow:clip;
   background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232b1a12' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center}
-#contactcc{padding:0 27px 0 10px}
-#botcc{padding:8px 27px 8px 10px;margin-right:-6px}
+#botcc,#contactcc{width:98px}
+#contactcc{padding:0}
+#botcc{padding:8px 0;margin-right:-6px}
 .tbody p a{color:inherit}
 #boti:focus,#botcc:focus,#boti:focus-visible,#botcc:focus-visible,#contactf input:not([type=checkbox]):focus,#contactf textarea:focus,#contactf select:focus{outline:none}
 #bot{height:min(520px,calc(100vh - 120px));height:min(520px,calc(100svh - 120px))}
@@ -242,7 +243,7 @@ header{position:relative;z-index:30}
 header .in{flex-wrap:nowrap;justify-content:space-between;gap:10px}
 header .in>a.btn,#fill{display:none}
 header .brand{min-width:0;gap:10px}header .brand small{display:block;font-size:clamp(9.5px,2.9vw,13px);white-space:nowrap;margin-top:5px}
-#burger{display:grid;place-items:center;flex:none;width:42px;height:42px;background:none;border:1px solid var(--caramel);border-radius:10px;color:inherit;cursor:pointer}
+#burger{display:grid;place-items:center;flex:none;width:42px;height:42px;background:none;border:0;color:inherit;cursor:pointer;margin-right:-12px}
 #burger span,#burger span::before,#burger span::after{display:block;width:18px;height:2px;border-radius:2px;background:currentColor;content:""}
 #burger span{position:relative}#burger span::before{position:absolute;top:-6px}#burger span::after{position:absolute;top:6px}
 header nav{display:none;position:absolute;top:100%;right:12px;width:min(240px,calc(100vw - 24px));flex-direction:column;flex-wrap:nowrap;gap:0;background:var(--espresso);border:1px solid var(--walnut);border-radius:14px;padding:6px 0;box-shadow:0 14px 34px rgba(10,4,0,.5);font-size:16px}
@@ -479,9 +480,10 @@ function reset(){step='';form={};ui('Ask (no private info)',200)}
 const cc=document.createElement('select');cc.id='botcc';cc.hidden=true;cc.setAttribute('aria-label','Country code');
 cc.add(new Option('Code',''));
 'PH +63,US +1,CA +1,GB +44,AU +61,NZ +64,SG +65,HK +852,MY +60,ID +62,TH +66,VN +84,JP +81,KR +82,CN +86,TW +886,IN +91,PK +92,BD +880,AE +971,SA +966,QA +974,KW +965,IL +972,TR +90,IE +353,DE +49,FR +33,ES +34,PT +351,IT +39,NL +31,BE +32,CH +41,AT +43,SE +46,NO +47,DK +45,FI +358,PL +48,RO +40,GR +30,CZ +420,HU +36,UA +380,ZA +27,NG +234,KE +254,GH +233,EG +20,MA +212,MX +52,BR +55,AR +54,CL +56,CO +57,PE +51'.split(',').forEach(x=>{const [iso,code]=x.split(' ');cc.add(new Option(String.fromCodePoint(...[...iso].map(c=>127397+c.charCodeAt()))+' '+code,code))});
-// the closed box is only as wide as what is picked, so the arrow sits evenly before the divider
+// the box keeps one width; the flag, code and arrow sit centred in it as a group, so both sides match
 const meter=document.createElement('canvas').getContext('2d');
-function fit(sel){meter.font='15px "Twemoji Country Flags",Karla,sans-serif';sel.style.width=Math.ceil(meter.measureText(sel.options[sel.selectedIndex].text).width)+(sel.id==='botcc'?39:38)+'px'}
+function fit(sel){meter.font='15px "Twemoji Country Flags",Karla,sans-serif';const t=Math.ceil(meter.measureText(sel.options[sel.selectedIndex].text).width),left=Math.max(6,Math.floor((97-t-18)/2));
+  sel.style.paddingLeft=left+'px';sel.style.backgroundPosition=(left+t+8)+'px center'}
 const fitAll=()=>{for(const id of ['botcc','contactcc']){const e=document.getElementById(id);if(e)fit(e)}};
 cc.onchange=()=>fit(cc);if(document.fonts)document.fonts.load('15px "Twemoji Country Flags"','\u{1F1F5}\u{1F1ED}').then(fitAll,fitAll);
 box().before(cc);
