@@ -178,21 +178,28 @@
   .hint{font-size:12px;color:var(--soft);margin:-2px 0 8px}
 
   #stage,#team{touch-action:pan-y;user-select:none;-webkit-user-select:none} #floor{-webkit-user-drag:none}
-  .pick{display:flex;align-items:center;gap:22px;margin:0 0 10px} .pick .hint{margin:0;white-space:nowrap} .pick .seg{flex:none;margin-left:auto}
+  .pick{display:flex;align-items:center;gap:18px;margin:0 0 10px} .pick .hint{margin:0;white-space:nowrap} .pick .seg{flex:none;margin-left:auto;align-self:flex-start}
+  .pick .legend{flex:1;min-width:0;margin:0;gap:4px 11px}
+  .card .key{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin-bottom:2px} .card .key i{width:9px;height:9px;border-radius:50%;flex:none}
   /* phones: the hint keeps one line, with the view buttons always just under it */
-  @media (max-width:560px){.pick{flex-direction:column;align-items:flex-start;gap:8px}.pick .seg{margin-left:0}}
+  @media (max-width:560px){.pick{flex-direction:column;align-items:flex-start;gap:8px}.pick .seg{order:-1;margin-left:0}.pick .legend{flex:none}}
+  /* larger lettering on computers, without making the rows taller */
+  @media (min-width:900px){#office .live{font-size:16.5px;line-height:18px}.pick .hint,.pick .legend{font-size:13px;line-height:20px}.pick .seg button{font-size:14px}}
+  @media (min-width:1070px){.pick .hint,.pick .legend{font-size:14px}}
+  /* the view buttons on computers stay put when pointed at or clicked */
+  @media (min-width:561px){#views button:hover,#views button:active{transform:none!important;filter:none!important}}
   /* times and shift: never cut in the middle; each part takes its own line when they cannot share one */
   #zones{max-width:100%} #zones .part,#zones .when{white-space:nowrap} #zones .two .part{display:block} #zones .two .sep{display:none} #zones .two .lead::after{content:":"}
   /* controls: when Say hi does not fit, spread the others across and centre it below */
   #viewctl.split{display:grid;width:100%;grid-template-columns:repeat(5,auto);justify-content:space-between;row-gap:8px} #viewctl.split button:last-child{grid-column:1/-1;justify-self:center}
   /* room for the green dot to pulse as a full circle */
-  #office .bar{padding:6px 0 4px 10px}
+  #office .bar{padding:6px 0 4px}
   @media (prefers-reduced-motion:no-preference){button:not(#termslink,#privlink){transition:transform .16s ease,filter .16s ease}
     button:not(#termslink,#privlink,:disabled):active{transform:scale(.92)}}
   @media (prefers-reduced-motion:no-preference) and (hover:hover){button:not(#termslink,#privlink,:disabled):hover:not(:active){transform:translateY(-2px);filter:brightness(1.1)}}
   /* website theme: colors, fonts, borders and corners only */
   body{background:transparent;margin:0}
-  #widget{background:transparent;border:0;padding:0 6px}
+  #widget{background:transparent;border:0;padding:0 10px}
   #office{margin:0;background:transparent;border:0}
   /* no leftover space under the office; keep room for the chat only while it is open */
   #widget{min-height:0} #widget:has(>#chatpanel:not([hidden])){min-height:528px}
@@ -212,7 +219,7 @@
   <section id="office" aria-label="My AI team, live">
     <div class="bar"><div class="live"><span id="dot"></span><span id="summary">Connecting…</span></div>
       </div>
-    <div class="pick"><div class="hint">Tap a teammate to say hello 👋</div><div id="views" class="seg" role="group" aria-label="View"></div></div><div class="legend" id="legend"></div>
+    <div class="pick"><div class="hint">Tap a teammate to say hello 👋</div><div class="legend" id="legend"></div><div id="views" class="seg" role="group" aria-label="View"></div></div>
     <div id="stage"><canvas id="floor" role="img" aria-label="The office. Use the Cameras view for a keyboard friendly list."></canvas><div id="tip" hidden></div><div id="pop" hidden></div></div>
     <div id="team" hidden></div>
     <div class="under"><div id="zones"></div><div id="viewctl" role="group" aria-label="Adjust the view"></div></div>
@@ -1007,6 +1014,9 @@
       if (!facesOnly && size(f.canvas, 400, 300)) {
         scene(f.g, calm ? 1000 : t, w);
         f.state.textContent = w.present ? (w.moving ? 'Walking' : ACTS[w.act].label) : 'Off';
+        const act = w.present ? w.act : 'gone';
+        f.dot.style.background = COLOR[act] || COLOR.idle;
+        f.word.textContent = { work: 'Working', done: 'Just finished', queue: 'Waiting for you', help: 'Needs help', gone: 'Off' }[act] || 'On break';
       }
       f.faces.forEach(c => {
         const g = c.getContext('2d'), k = c.width / 104, key = Math.floor(t / 300);
@@ -1340,8 +1350,9 @@
     const card = el('div', 'card'), cam = el('div', 'cam'), canvas = el('canvas'), hud = el('div', 'hud'), state = el('span'), task = el('div', 'task');
     canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', name + ' on camera');
     hud.append(el('b', '', '● ' + name.toUpperCase()), state); cam.append(canvas, hud);
-    card.append(cam, el('div', 'name', name), el('div', 'role', role), task);
-    feeds[id] = { canvas, g: canvas.getContext('2d'), state, faces: [] };
+    const key = el('div', 'key'), dot = el('i'), word = el('span'); key.append(dot, word); key.hidden = id === 'boss';
+    card.append(cam, el('div', 'name', name), el('div', 'role', role), key, task);
+    feeds[id] = { canvas, g: canvas.getContext('2d'), state, dot, word, faces: [] };
     if (id !== 'boss') {
       const actions = el('div', 'links'), talk = el('button', '', '💬 Chat'); talk.type = 'button';
       if (id === 'website') talk.dataset.sid = 1;
