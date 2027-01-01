@@ -181,6 +181,8 @@
   body{background:transparent;margin:0}
   #widget{background:transparent;border:0;padding:0 6px}
   #office{margin:0;background:transparent;border:0}
+  /* no leftover space under the office; keep room for the chat only while it is open */
+  #widget{min-height:0} #widget:has(>#chatpanel:not([hidden])){min-height:528px}
   h1,h2,h3,.name,.tile b,.chathead strong{font-family:Newsreader,Georgia,serif;font-weight:400}
   .card,.empty{border-radius:6px}
   .empty,.seg,.chip,#viewctl button{border-color:#5b3b27}

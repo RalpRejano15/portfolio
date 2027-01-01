@@ -58,7 +58,7 @@ h2{font-size:clamp(2rem,4vw,2.9rem);margin-bottom:24px}
 .two{display:grid;grid-template-columns:1fr 1.2fr;gap:56px}
 .two>*,.hero .in>*{min-width:0}
 .menu{list-style:none;margin:0;padding:0}
-.menu li{margin-bottom:24px}.menu .top{display:flex;align-items:baseline;gap:10px;font:1.45rem Newsreader,serif}
+.menu li{margin-bottom:24px}.menu li:last-child,.menu li:last-child p{margin-bottom:0}.menu .top{display:flex;align-items:baseline;gap:10px;font:1.45rem Newsreader,serif}
 .menu .top i{flex:1;border-bottom:2px dotted var(--rule)}.menu .top span:last-child{font:600 14px Karla,sans-serif;color:var(--walnut)}
 .menu p{margin:2px 0;color:var(--soft)}
 .band{background:var(--espresso);color:var(--foam)}
@@ -312,7 +312,7 @@ header nav a{padding:12px 20px}header nav #navcontact{display:block}
 
 <section class="pad band" id="ai-team"><div class="in">
   <h2>My AI <em>Team</em></h2>
-  <iframe id="ai-team-frame" src="/ai-team.html" title="My AI team" style="width:100%;border:0;height:900px"></iframe>
+  <iframe id="ai-team-frame" src="/ai-team.html" title="My AI team" style="display:block;width:100%;border:0;height:900px"></iframe>
 <script>
 addEventListener('message', e => {
   const f = document.getElementById('ai-team-frame');
