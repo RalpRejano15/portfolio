@@ -521,14 +521,32 @@ function ui(hint,max){box().placeholder=hint;box().inputMode='text';const c=$('b
 function reset(){step='';form={};ui('Ask (no private info)',200)}
 // country codes for the WhatsApp step
 const cc=document.createElement('select');cc.id='botcc';cc.hidden=true;cc.setAttribute('aria-label','Country code');
-cc.add(new Option('Code',''));
-'PH +63,US +1,CA +1,GB +44,AU +61,NZ +64,SG +65,HK +852,MY +60,ID +62,TH +66,VN +84,JP +81,KR +82,CN +86,TW +886,IN +91,PK +92,BD +880,AE +971,SA +966,QA +974,KW +965,IL +972,TR +90,IE +353,DE +49,FR +33,ES +34,PT +351,IT +39,NL +31,BE +32,CH +41,AT +43,SE +46,NO +47,DK +45,FI +358,PL +48,RO +40,GR +30,CZ +420,HU +36,UA +380,ZA +27,NG +234,KE +254,GH +233,EG +20,MA +212,MX +52,BR +55,AR +54,CL +56,CO +57,PE +51'.split(',').forEach(x=>{const [iso,code]=x.split(' ');cc.add(new Option(String.fromCodePoint(...[...iso].map(c=>127397+c.charCodeAt()))+' '+code,code))});
+cc.add(new Option('Code',''));const DIAL={};
+'PH +63 9652812345 10,US +1 2015550123 10,CA +1 4165550123 10,GB +44 7400123456 9-10,AU +61 412345678 9,NZ +64 211234567 8-10,SG +65 81234567 8,HK +852 51234567 8,MY +60 123456789 8-10,ID +62 81234567890 8-12,TH +66 812345678 8-9,VN +84 912345678 9-10,JP +81 9012345678 9-10,KR +82 1012345678 8-10,CN +86 13812345678 10-11,TW +886 912345678 8-9,IN +91 9812345678 10,PK +92 3012345678 9-10,BD +880 1812345678 10,AE +971 501234567 8-9,SA +966 512345678 8-9,QA +974 33123456 8,KW +965 50012345 8,IL +972 501234567 8-9,TR +90 5012345678 10,IE +353 851234567 7-9,DE +49 15123456789 7-11,FR +33 612345678 9,ES +34 612345678 9,PT +351 912345678 9,IT +39 3123456789 6-11,NL +31 612345678 9,BE +32 470123456 8-9,CH +41 781234567 9,AT +43 6641234567 7-13,SE +46 701234567 7-10,NO +47 41234567 8,DK +45 32123456 8,FI +358 412345678 6-11,PL +48 512345678 9,RO +40 712345678 9,GR +30 6912345678 10,CZ +420 601123456 9,HU +36 201234567 8-9,UA +380 501234567 9,ZA +27 711234567 9,NG +234 8021234567 8-10,KE +254 712123456 9,GH +233 231234567 9,EG +20 1001234567 9-10,MA +212 650123456 9,MX +52 2221234567 10,BR +55 11961234567 10-11,AR +54 91123456789 10-11,CL +56 961234567 9,CO +57 3211234567 10,PE +51 912345678 9'.split(',').forEach(x=>{const [iso,code,ex,len]=x.split(' '),[min,max=min]=len.split('-').map(Number);DIAL[code]??={ex,min,max};cc.add(new Option(String.fromCodePoint(...[...iso].map(c=>127397+c.charCodeAt()))+' '+code,code))});
+// the number follows its country code: digits only, no leading 0 (Italy keeps it) and no repeated code
+const bare=(n,code)=>code==='+39'?n:n.replace(/^0+/,'');
+const hint=(input,sel)=>input.placeholder=sel.value?'e.g. '+DIAL[sel.value].ex:'Pick a code';
+function tidy(input,sel){let v=input.value;if(/[a-z]/i.test(v))return;
+ if(v.trim().startsWith('+')){const d=v.replace(/\D/g,''),hit=Object.keys(DIAL).find(c=>d.startsWith(c.slice(1)));
+  if(!hit){input.value='+'+d;return}sel.value=hit;fit(sel);hint(input,sel);v=d.slice(hit.length-1)}
+ const code=sel.value;if(!code)return;let n=bare(v.replace(/\D/g,''),code);const {max}=DIAL[code];
+ if(n.length>max&&n.startsWith(code.slice(1)))n=bare(n.slice(code.length-1),code);
+ n=n.slice(0,max);if(n!==input.value)input.value=n}
+// returns the full number, or what to fix
+function phoneOf(typed,code){const t=typed.trim(),plus=t.startsWith('+');let n=t.replace(/\D/g,'');
+ if(!/^[\d\s().+-]+$/.test(t)||n.length<6||n.length>15)return{bad:"That number doesn't look right."};
+ if(plus)return{phone:'+'+n};
+ if(!code)return{bad:'Please pick your country code first.',pick:true};
+ n=bare(n,code);const {ex,min,max}=DIAL[code];
+ if(n.length<min||n.length>max)return{bad:'For '+code+', type '+(min===max?min:min+' to '+max)+' digits, like '+ex+'.'};
+ return{phone:code+' '+n}}
 // the box keeps one width; the flag, code and arrow sit centred in it as a group, so both sides match
 const meter=document.createElement('canvas').getContext('2d');
 function fit(sel){meter.font='15px "Twemoji Country Flags",Karla,sans-serif';const t=Math.ceil(meter.measureText(sel.options[sel.selectedIndex].text).width),left=Math.max(6,Math.floor((97-t-18)/2));
   sel.style.paddingLeft=left+'px';sel.style.backgroundPosition=(left+t+8)+'px center'}
 const fitAll=()=>{for(const id of ['botcc','contactcc']){const e=document.getElementById(id);if(e)fit(e)}};
-cc.onchange=()=>fit(cc);if(document.fonts)document.fonts.load('15px "Twemoji Country Flags"','\u{1F1F5}\u{1F1ED}').then(fitAll,fitAll);
+cc.onchange=()=>{fit(cc);if(step==='phone'){hint(box(),cc);tidy(box(),cc);box().focus()}};
+box().addEventListener('input',()=>{if(step==='phone')tidy(box(),cc)});if(document.fonts)document.fonts.load('15px "Twemoji Country Flags"','\u{1F1F5}\u{1F1ED}').then(fitAll,fitAll);
 box().before(cc);
 const askMessage=r=>{step='message';ui('Your message',800);r.textContent="Great, "+form.first+". What message would you like to send Lawrenz?"};
 function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.className='sendbtn';
@@ -591,17 +609,14 @@ if(step==='first'||step==='last'){if(/\?\s*$/.test(q)){reset();return false}
 if(step==='email'){if(/\?\s*$/.test(q)){reset();return false}
  const m=q.match(EMAIL);
  if(!m){r.textContent="That email doesn't look right. Could you type it again? For example, name@example.com.";return true}
- form.email=m[0];step='phone';ui('Number',20);box().inputMode='tel';cc.hidden=false;
+ form.email=m[0];step='phone';ui('',20);box().inputMode='tel';cc.hidden=false;hint(box(),cc);
  r.textContent="Got it, "+form.first+". Do you have a WhatsApp number? Pick your country code and type the number, or tap Skip.";
  r.append(document.createElement('br'),button('Skip',()=>{if(step==='phone')skip()}));return true}
 if(step==='phone'){
  if(/^\W*(skip|no|none|n\/a)\b/i.test(q)){form.phone='';askMessage(r);return true}
- const plus=q.trim().startsWith('+'),code=cc.value;let n=q.replace(/\D/g,'');
- if(!/^[\d\s().+-]+$/.test(q.trim())||n.length<6||n.length>15){r.textContent="That number doesn't look right. Please try again, or type skip.";return true}
- if(!plus&&!code){r.textContent="Please pick your country code from the list, then send the number again.";box().value=q;return true}
- // a leading 0 is dropped after a country code, except for Italy
- if(!plus&&code!=='+39')n=n.replace(/^0+/,'');
- form.phone=plus?'+'+n:code+' '+n;askMessage(r);return true}
+ const got=phoneOf(q,cc.value);
+ if(got.bad){r.textContent=got.bad+(got.pick?' Then send the number again.':' Please try again, or type skip.');box().value=q;return true}
+ form.phone=got.phone;askMessage(r);return true}
 if(step==='message'){form.message=q;preview(r);return true}
 if(ASKSID.test(q)){askConsent(r);return true}
 if(SEND.test(q)){reset();contacts(r,/\d{7}|\S@\S|\b(call|text) me\b/i.test(q));return 'contacts'}
@@ -740,7 +755,8 @@ $('termsopen').onclick=openTerms;$('privacyopen').onclick=openPrivacy;
 $('termsfoot').onclick=e=>{e.preventDefault();e.stopPropagation();openTerms()};
 $('privacyfoot').onclick=e=>{e.preventDefault();e.stopPropagation();openPrivacy()};
 // Contact Me form: the same email, in the same shape, as a message sent through Sid
-const fcc=$('contactcc');fcc.innerHTML=cc.innerHTML;fcc.onchange=()=>fit(fcc);fitAll();
+const fcc=$('contactcc');fcc.innerHTML=cc.innerHTML;fcc.onchange=()=>{fit(fcc);hint(fpn,fcc);tidy(fpn,fcc)};fitAll();
+const fpn=$('contactphone');fpn.oninput=()=>tidy(fpn,fcc);hint(fpn,fcc);$('contactf').addEventListener('reset',()=>setTimeout(()=>{fit(fcc);hint(fpn,fcc)}));
 const contact=$('contactdlg'),cf=$('contactf'),ok=$('contactok'),go=$('contactsend'),note=$('contactnote');let sending=false;
 const allow=()=>go.disabled=!ok.checked||sending;
 $('contactopen').onclick=e=>{e.stopPropagation();set(false,false);note.textContent='';ok.checked=false;$('contactpromo').checked=false;allow();contact.showModal()};
@@ -750,10 +766,9 @@ contact.addEventListener('click',e=>{e.stopPropagation();if(e.target===contact){
 ok.onchange=allow;$('contactterms').onclick=openTerms;$('contactpriv').onclick=openPrivacy;
 cf.onsubmit=async e=>{e.preventDefault();if(sending||!ok.checked)return;
 const v=n=>cf.elements[n].value.trim();const name=v('name').replace(/[|\s]+/g,' ').trim(),email=v('email'),typed=v('phone'),message=v('message');let phone='';
-if(typed){const plus=typed.startsWith('+');let n=typed.replace(/\D/g,'');
-if(!/^[\d\s().+-]+$/.test(typed)||n.length<6||n.length>15){note.textContent='Please check your phone number, or leave it blank.';cf.elements.phone.focus();return}
-if(!plus&&!fcc.value){note.textContent='Please pick your country code beside the number.';fcc.focus();return}
-if(!plus&&fcc.value!=='+39')n=n.replace(/^0+/,'');phone=plus?'+'+n:fcc.value+' '+n}
+if(typed){const got=phoneOf(typed,fcc.value);
+if(got.bad){note.textContent=got.bad;(got.pick?fcc:cf.elements.phone).focus();return}
+phone=got.phone}
 if(!name||!message||!/^[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}$/i.test(email)){note.textContent=!name?'Please enter your name.':!message?'Please write a message.':'Please check your email address.';if(!name||!message)cf.elements[!name?'name':'message'].focus();else cf.elements.email.focus();return}
 const text='Name: '+name+'\nEmail: '+email+'\nWhatsApp: '+(phone||'not given')+'\nMessage: '+message;
 if(sent>=3){note.textContent='You\u2019ve sent a few messages already. For anything more, reach me here:\n';selfSend(note,text);return}
