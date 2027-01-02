@@ -238,7 +238,8 @@ footer .base,footer .base a{color:var(--foam)}footer .base span a{display:inline
 /* footer: only the words themselves can be tapped; equal space between the three columns */
 footer .cols{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:32px}
 footer .cols a,footer #contactopen{display:block;width:fit-content}
-footer .cols h3{font-weight:700}footer .cols p{width:fit-content}
+@media(min-width:761px) and (max-width:1050px){footer .cols>div:first-child{flex-basis:100%}}
+#explore{position:relative}footer .cols h3{font-weight:700}footer .cols p{width:fit-content}
 footer .big{position:relative;top:var(--cozy,0px)}
 @media(max-width:760px){footer .cols{flex-direction:column}}
 #contactf textarea{height:104px;min-height:104px;resize:vertical}
@@ -251,7 +252,7 @@ footer .big{position:relative;top:var(--cozy,0px)}
 @media(prefers-reduced-motion:no-preference) and (hover:hover){:is(.btn,#botbtn,#bot button,#contactsend,#termsx,#privacyx):not(#work *,#d *,:disabled):hover:not(:active){transform:translateY(-2px);filter:brightness(1.08)}}
 /* the chat's shadow waits until it has finished opening, so it never shows square corners */
 #bot{transition:box-shadow .25s ease}#bot.genie{box-shadow:none;transition:none}
-#burger,header nav #navcontact{display:none}
+#burger,header nav #navcontact,header nav #navblog{display:none}
 @media(max-width:760px){
 header{position:relative;z-index:30}
 header .in{flex-wrap:nowrap;justify-content:space-between;gap:10px}
@@ -267,7 +268,7 @@ header .brand{min-width:0;gap:10px}header .brand small{display:block;font-size:c
 #burger[aria-expanded=true] span::after{top:0;transform:rotate(-45deg)}
 header nav{display:none;position:absolute;top:100%;right:12px;width:min(240px,calc(100vw - 24px));flex-direction:column;flex-wrap:nowrap;gap:0;background:var(--espresso);border:1px solid var(--walnut);border-radius:14px;padding:6px 0;box-shadow:0 14px 34px rgba(10,4,0,.5);font-size:16px}
 header nav.open{display:flex}
-header nav a{padding:12px 20px}header nav #navcontact{display:block}
+header nav a{padding:12px 20px}header nav #navcontact,header nav #navblog{display:block}
 #filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
 #filters::-webkit-scrollbar{display:none}#filters .btn{flex:none}
 #d,#d.wide{width:calc(100% - 44px);max-width:calc(100% - 44px);max-height:82vh;max-height:82svh}
@@ -296,7 +297,7 @@ header.pic nav a{text-shadow:0 1px 4px rgba(20,10,4,.95)}
 <header><div class="pad"><div class="in">
   <a class="brand" href="#home"><span class="mono">LR</span><span><b>Lawrenz Rejano</b><small>Executive Partner · Marketing · Operations</small></span></a>
   <button type="button" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mainnav"><span></span></button>
-  <nav id="mainnav" aria-label="Main"><a href="#services">Menu</a><a href="#work">Work</a><a href="#process">Process</a><a href="#about">About</a><a href="#ai-team">AI Team</a><a href="#contact" id="navcontact">Contact</a></nav>
+  <nav id="mainnav" aria-label="Main"><a href="#services">Menu</a><a href="#work">Work</a><a href="#process">Process</a><a href="#about">About</a><a href="#ai-team">AI Team</a><a href="#contact" id="navcontact">Contact</a><a href="blog.html" id="navblog">Blogs</a></nav>
   <a class="btn solid" href="#contact">Say hello</a>
 </div></div><div id="fill"></div></header>
 
@@ -368,7 +369,7 @@ addEventListener('message', e => {
     <div><h3>Lawrenz Rejano</h3><p>Your executive partner in marketing and operations.<br>You set the vision. I turn it into results.</p></div>
     <div><b>On this page</b><a href="#services">Menu</a><a href="#work">Work</a><a href="#process">Process</a><a href="#about">About</a><a href="#ai-team">AI Team</a></div>
     <div><b>Find me</b><button type="button" id="contactopen" aria-haspopup="dialog">Contact</button><a href="https://calendly.com/rlrejano/discovery-call" target="_blank" rel="noopener">Book a discovery call ↗</a><a href="https://www.linkedin.com/in/lawrenzrejano/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://wa.me/639652813334?text=Hi%20Lawrenz%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20chat." target="_blank" rel="noopener">WhatsApp ↗</a></div>
-    <div><b>Explore</b><a href="blog.html">Blogs</a></div>
+    <div id="explore"><b>Explore</b><a href="blog.html">Blogs</a></div>
     
   </div>
   <div class="big" aria-hidden="true">stay cozy</div>
@@ -436,8 +437,8 @@ addEventListener('scroll',pic,{passive:true});addEventListener('resize',pad);add
 
 </script>
 <button id="bothi" type="button">Questions? Ask Sid ☕</button>
-<button id="botbtn" type="button" aria-label="Ask Sid about Lawrenz's work" aria-expanded="false" aria-controls="bot"><img src="sid.png?v=5" alt=""></button>
-<div id="bot" role="dialog" aria-label="Chat with Sid" hidden><div class="bh"><div class="who"><img src="sid.png?v=5" alt=""><div><b>Sid</b><small id="botmode">Front desk<i class="cdot"></i>Live</small></div></div><button type="button" id="botx" aria-label="Close">✕</button></div><div id="botlog" aria-live="polite"><p>Hi, I'm Sid, the virtual front desk! What would you like to know about Lawrenz's work?</p></div><div id="botq"></div><form id="botf"><input id="boti" maxlength="200" autocomplete="off" placeholder="Ask (no private info)" aria-label="Your question"><button type="submit">Send</button></form><p id="botlegal">By using this chat, you agree to the <button type="button" id="termsopen" aria-haspopup="dialog">Terms and Conditions</button> and <button type="button" id="privacyopen" aria-haspopup="dialog">Privacy Policy</button>.</p></div>
+<button id="botbtn" type="button" aria-label="Ask Sid about Lawrenz's work" aria-expanded="false" aria-controls="bot"><img src="sid.png?v=6" alt=""></button>
+<div id="bot" role="dialog" aria-label="Chat with Sid" hidden><div class="bh"><div class="who"><img src="sid.png?v=6" alt=""><div><b>Sid</b><small id="botmode">Front desk<i class="cdot"></i>Live</small></div></div><button type="button" id="botx" aria-label="Close">✕</button></div><div id="botlog" aria-live="polite"><p>Hi, I'm Sid, the virtual front desk! What would you like to know about Lawrenz's work?</p></div><div id="botq"></div><form id="botf"><input id="boti" maxlength="200" autocomplete="off" placeholder="Ask (no private info)" aria-label="Your question"><button type="submit">Send</button></form><p id="botlegal">By using this chat, you agree to the <button type="button" id="termsopen" aria-haspopup="dialog">Terms and Conditions</button> and <button type="button" id="privacyopen" aria-haspopup="dialog">Privacy Policy</button>.</p></div>
 <dialog id="contactdlg" aria-labelledby="contacttitle"><button type="button" id="contactx" aria-label="Close">&times;</button><h2 id="contacttitle">Contact Me</h2>
 <form id="contactf" novalidate>
 <label>Name<input name="name" required maxlength="80" autocomplete="name"></label>
@@ -775,6 +776,11 @@ const cozy=()=>{const big=document.querySelector('footer .big'),cols=document.qu
  const now=parseFloat(big.style.getPropertyValue('--cozy'))||0,top=big.getBoundingClientRect().top-now;
  const above=top+line-m.actualBoundingBoxAscent-low,below=base.getBoundingClientRect().top-(top+line+m.actualBoundingBoxDescent);
  big.style.setProperty('--cozy',Math.round((below-above)/2)-3+'px')};
+// the blank space between the three titles is the same, whatever is listed under them
+const even=()=>{const ex=$('explore'),find=ex.previousElementSibling,page=find.previousElementSibling;ex.style.left='';
+ const text=d=>{const r=document.createRange();r.selectNodeContents(d.querySelector('b'));return r.getBoundingClientRect()};
+ const a=text(page),b=text(find),c=text(ex);if(Math.abs(c.top-b.top)<2&&Math.abs(a.top-b.top)<2)ex.style.left=Math.round((b.left-a.right)-(c.left-b.right))+'px'};
+document.fonts?.addEventListener('loadingdone',even);addEventListener('resize',even);addEventListener('load',even);document.fonts?.ready.then(even);even();
 document.fonts?.addEventListener('loadingdone',cozy);
 addEventListener('resize',cozy);addEventListener('load',cozy);document.fonts?.ready.then(cozy);cozy();
 const burger=$('burger'),menu=$('mainnav');

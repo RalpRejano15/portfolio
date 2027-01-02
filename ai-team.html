@@ -408,7 +408,7 @@
       if (o.panic) { oval(0, hy + 7.2, 2.7, 2.2 + Math.abs(Math.sin(t / 120)), '#5a1426'); oval(0, hy + 8.4, 1.6, .8, '#ff7a90'); }
       else if (o.shut) line([[-1.6, hy + 6.6], [1.6, hy + 6.6]], '#8a3550', .8);
       else if (o.wave || o.talk) oval(0, hy + 6.6, 1.8, 1.4, '#8a2f4f');
-      else if (sid) { g.fillStyle = '#6a2433'; g.beginPath(); g.moveTo(-2.9, hy + 6.2); g.quadraticCurveTo(0, hy + 10.2, 2.9, hy + 6.2); g.closePath(); g.fill(); line([[-2, hy + 6.7], [2, hy + 6.7]], '#fff', .9); }   // open grin
+      else if (sid) line([[-2.7, hy + 6.7], [-1.2, hy + 7.8], [1.2, hy + 7.8], [2.7, hy + 6.7]], '#7c3b38', 1.1);   // closed smile
       else if (boss) line([[-2.4, hy + 7.4], [.4, hy + 7.7], [2.8, hy + 6.4]], '#7c3b38', 1);                   // half smile
       else if (w) { oval(0, hy + 7, 2.2, 1.1, iris ? '#b8475f' : '#a8324f'); line([[-2.3, hy + 6.6], [0, hy + 7], [2.3, hy + 6.6]], '#7c2740', .6); }
       else { g.strokeStyle = '#7c3b38'; g.lineWidth = .9; g.beginPath(); g.arc(0, hy + (L.old ? 4.4 : 5), L.old ? 2.9 : 2.5, .55, Math.PI - .55); g.stroke(); }
