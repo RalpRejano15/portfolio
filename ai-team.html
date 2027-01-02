@@ -217,6 +217,10 @@
   #floor{border-radius:8px;border-color:#5b3b27}
   #chatpanel{border-radius:12px}
   #say{border-color:#cbb59a;border-radius:99px}
+  /* phones: every view control on one line */
+  @media (max-width:560px){#viewctl,#viewctl.split{display:flex;width:100%;flex-wrap:nowrap;justify-content:space-between;gap:4px}
+    #viewctl button,#viewctl.split button:last-child{min-width:0;flex:1 1 0;padding:5px 0;font-size:min(12px,3vw);white-space:nowrap;justify-self:auto}
+    #viewctl button:nth-last-child(2){flex:2.1 1 0} #viewctl button:last-child{flex:1.9 1 0}}
 </style>
 </head>
 <body>
@@ -363,32 +367,14 @@
     if (o.back) { if (o.typing) { line([[-half + 1, -23.5], [-half - 2, -18 + tap]], L.top, 4.6); line([[half - 1, -23.5], [half + 2, -18 - tap]], L.top, 4.6); } else { arm(-1, -half - 1.5, -14 + swing); arm(1, half + 1.5, -14 - swing); } }
     // head
     const hy = -37;
-    const shape = wes ? 'broad' : iris ? 'pointed' : sid ? 'tapered' : boss ? 'square' : w ? 'soft' : L.old ? 'long' : L.neat ? 'square' : L.cut === 'locs' ? 'long' : 'tapered';
     const eyes = wes ? 'hooded' : iris ? 'big' : sid ? 'almond' : boss ? 'keen' : w ? (L.cut === 'bun' ? 'almond' : 'big') : L.old ? 'hooded' : L.neat ? 'keen' : 'almond';
     /** Draws face features, turned and narrowed when the head is side on. */
     const turned = draw => { g.save(); if (sx) { g.translate(4.4, 0); g.scale(.76, 1); } draw(); g.restore(); };
-    // half the jaw from cheek to chin: [control x, control y, end x, end y]
-    const JAW = { square: [11, 8.6, 5, 11.6], broad: [12.2, 10, 5.5, 12.4], tapered: [9.6, 8.2, 2.8, 11.9], pointed: [8.4, 7.4, 1.6, 12.3], soft: [10.4, 9.6, 2.6, 11.4], long: [10.4, 10.4, 3.6, 13] }[shape];
     if (!o.back) {
-      rr(-3.6 + sx * .2, hy + 7, 7.2, 6, L.skin, 2); rr(-3.6 + sx * .2, hy + 10, 7.2, 2.4, 'rgba(0,0,0,.16)', 1);   // neck, shaded under the chin
-      const cx = sx * .75, half = shape === 'broad' ? 11.4 : shape === 'pointed' ? 10.4 : 10.8;
-      g.fillStyle = L.skin; g.beginPath(); g.moveTo(-half, hy);
-      g.bezierCurveTo(-half, hy - 14.4, half, hy - 14.4, half, hy);
-      if (sx) {                                     // profile: brow, nose, lips, then a chin that sticks out
-        g.lineTo(11, hy + 1); g.quadraticCurveTo(14.6, hy + 4.6, 11.2, hy + 5.4); g.lineTo(10.8, hy + 7.6);
-        g.quadraticCurveTo(11.4, hy + 11.8, cx + JAW[2] - 1, hy + JAW[3]); g.lineTo(cx - 1, hy + JAW[3] - .6); g.quadraticCurveTo(-half + 2, hy + 8, -half, hy);
-      } else {
-        g.quadraticCurveTo(JAW[0], hy + JAW[1], JAW[2], hy + JAW[3]);
-        g.quadraticCurveTo(0, hy + JAW[3] + (shape === 'pointed' ? 1.1 : .6), -JAW[2], hy + JAW[3]);
-        g.quadraticCurveTo(-JAW[0], hy + JAW[1], -half, hy);
-      }
-      g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(70,35,20,.3)'; g.lineWidth = .7; g.beginPath();   // the jawline
-      if (sx) { g.moveTo(11.1, hy + 9.6); g.quadraticCurveTo(10, hy + 12, cx, hy + JAW[3]); g.quadraticCurveTo(-4, hy + 9.5, -6.4, hy + 5); }
-      else { g.moveTo(half - .6, hy + 3); g.quadraticCurveTo(JAW[0] - .3, hy + JAW[1], JAW[2], hy + JAW[3]); g.quadraticCurveTo(0, hy + JAW[3] + (shape === 'pointed' ? 1.1 : .6), -JAW[2], hy + JAW[3]); g.quadraticCurveTo(-JAW[0] + .3, hy + JAW[1], -half + .6, hy + 3); }
-      g.stroke();
-      if (sx) { oval(-5.6, hy + 1.8, 2.1, 2.8, L.skin); oval(-5.4, hy + 2, 1, 1.5, 'rgba(0,0,0,.18)'); }
-      else { oval(-half, hy + 1.5, 1.7, 2.4, L.skin); oval(half, hy + 1.5, 1.7, 2.4, L.skin); }
+      if (wes) { rr(-11.4, hy - 10, 22.8, 21.6, L.skin, 8); } else if (iris) { oval(0, hy - .6, 10.8, 10.4, L.skin); poly([[-9.6, hy + 2], [9.6, hy + 2], [2.5, hy + 11.6], [-2.5, hy + 11.6]], L.skin); }
+      else oval(0, hy, 11.2, 10.8, L.skin);
+      oval(-10.8, hy + 1.5, 1.8, 2.4, L.skin);
+      if (sx) oval(11, hy + 3, 2.2, 1.8, L.skin); else oval(10.8, hy + 1.5, 1.8, 2.4, L.skin);   // nose in place of the far ear
       turned(() => {
       const blink = o.shut || ((t + seed * 911) % (3400 + seed * 500)) < 130;
       [-4.6, 4.6].forEach(dx => {
@@ -1170,7 +1156,7 @@
   [['Working', COLOR.work], ['Just finished', COLOR.done], ['Waiting for you', COLOR.queue], ['On break', COLOR.idle], ['Needs help', COLOR.help], ['Off', COLOR.gone]].forEach(x => {
     const item = el('span'), dot = el('i'); dot.style.background = x[1]; item.append(dot, document.createTextNode(x[0])); $('legend').append(item);
   });
-  const zoomTo = z => { zoom = Math.max(1, Math.min(2.4, z)); if (zoom === 1) pan = [0, 0]; };
+  const zoomTo = z => { zoom = Math.max(.5, Math.min(2.4, z)); if (zoom <= 1) pan = [0, 0]; };
   const turnTo = n => { turn = (n + 4) % 4; remember('turn', turn); };
   [['↺', 'Rotate left', () => turnTo(turn - 1)], ['↻', 'Rotate right', () => turnTo(turn + 1)], ['−', 'Zoom out', () => zoomTo(zoom - .25)], ['+', 'Zoom in (then drag to move around)', () => zoomTo(zoom + .25)],
    ['Reset view', 'Reset view', () => { turnTo(0); zoomTo(1); pan = [0, 0]; }], ['Say hi 👋', 'Say hi to the team', () => cheer() || Object.values(walkers).filter(w => w.present && w.id !== 'boss').forEach((w, i) => say2(w, ['Hi there! 👋', 'Welcome!', 'Hey, nice to see you!'][i % 3], i * 500))]].forEach(x => {

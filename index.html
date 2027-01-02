@@ -285,9 +285,6 @@ header.pic nav a{text-shadow:0 1px 4px rgba(20,10,4,.95)}
 }
 @media(max-width:760px){html{scroll-padding-top:env(safe-area-inset-top,0px)}}
 @media(prefers-reduced-motion:reduce){header::before{transition:none!important}}
-/* blog */
-.blogcard{background:var(--foam);border:1px dashed var(--rule);border-radius:14px;padding:28px 24px;text-align:center;color:var(--soft)}
-.blogcard b{display:block;font:400 1.5rem Newsreader,serif;color:var(--ink);margin-bottom:4px}
 /* Sid's status light in the chat header */
 #botmode .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 6px 0 10px;background:#2fd067;animation:cpulse 1.6s ease-out infinite}
 #botmode .cdot.off{background:#8d8d8d;animation:none}
@@ -360,11 +357,6 @@ addEventListener('message', e => {
 </script>
 </div></section>
 
-<section class="pad" id="blog"><div class="in">
-  <h2>From the Desk. <em>Blog.</em></h2>
-  <div class="blogcard"><b>The first post is brewing</b>Notes on running a calmer business: operations, marketing and working with an executive partner.</div>
-</div></section>
-
 <section class="pad center" id="contact"><div class="in">
   <h2>Pull Up a Chair. <em>Let's Talk.</em></h2>
   <p>Tell me what's on your plate, and I'll help you sort it out over a good cup of tea.</p>
@@ -374,7 +366,8 @@ addEventListener('message', e => {
 <footer><div class="pad"><div class="in">
   <div class="cols">
     <div><h3>Lawrenz Rejano</h3><p>Your executive partner in marketing and operations.<br>You set the vision. I turn it into results.</p></div>
-    <div><b>Explore</b><a href="#services">Menu</a><a href="#work">Work</a><a href="#process">Process</a><a href="#about">About</a><a href="#ai-team">AI Team</a><a href="#blog">Blog</a></div>
+    <div><b>Wander</b><a href="#services">Menu</a><a href="#work">Work</a><a href="#process">Process</a><a href="#about">About</a><a href="#ai-team">AI Team</a></div>
+    <div><b>Explore</b><a href="blog.html">Blogs</a></div>
     <div><b>Find me</b><button type="button" id="contactopen" aria-haspopup="dialog">Contact</button><a href="https://calendly.com/rlrejano/discovery-call" target="_blank" rel="noopener">Book a discovery call ↗</a><a href="https://www.linkedin.com/in/lawrenzrejano/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://wa.me/639652813334?text=Hi%20Lawrenz%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20chat." target="_blank" rel="noopener">WhatsApp ↗</a></div>
     
   </div>

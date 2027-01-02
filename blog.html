@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-site-verification" content="X2o4JhcMzOgi-R2mYVzXoAuHLqHaV9XJhdcbEa7wMuE" />
+<title>Blogs | Lawrenz Rejano</title>
+<meta name="description" content="Notes from Lawrenz Rejano on operations, marketing and working with an executive partner. Coming soon.">
+<link rel="canonical" href="https://lawrenzrejano.rlrejano.workers.dev/blog">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&family=Karla:wght@400;600;700&display=swap">
+<style>
+:root{--latte:#eee3d3;--espresso:#2a1a11;--walnut:#5b3b27;--caramel:#d59a5f;--ink:#3a271b;--soft:#6e5645;--foam:#f7efe3;--rule:#cbb59a;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--latte);color:var(--ink);font:17px/1.65 Karla,system-ui,sans-serif;overflow-x:hidden}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+a{color:inherit}:focus-visible{outline:3px solid var(--caramel);outline-offset:3px}
+.pad{padding-inline:max(16px,env(safe-area-inset-left,0px))}
+@media(min-width:761px){.pad{padding-inline:max(20px,7%,calc(50% - 660px))}}
+header{position:sticky;top:0;z-index:9;background:var(--espresso);color:var(--foam);border-bottom:3px solid var(--caramel)}
+header .in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px;min-height:73px}
+.brand{display:flex;gap:12px;align-items:center;text-decoration:none}
+.mono{width:40px;height:46px;flex:none;border:1px solid var(--caramel);border-radius:20px 20px 3px 3px;display:grid;place-items:center;font:italic 20px/1 Newsreader,serif}
+.brand b{font:700 15px/1.38 Newsreader,Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
+@media(max-width:480px){.brand b{letter-spacing:.05em;font-size:13px}}
+.home{white-space:nowrap;text-decoration:none;font-size:15px}.home:hover{color:var(--caramel)}
+.top{color:var(--foam);background:linear-gradient(90deg,#2a1a11 0%,#2a1a11 22%,rgba(42,26,17,.88) 40%,rgba(42,26,17,.4) 60%,rgba(42,26,17,.05) 100%),url(hero.jpg) 50% 68%/cover no-repeat}
+.top .in{padding-block:96px}.top h1{font-size:clamp(2.6rem,7vw,4.6rem)}.top h1 em{color:var(--caramel)}.top p{max-width:28em;margin:14px 0 0;text-shadow:0 1px 6px #14090399}
+.list{padding-block:56px}.list .in{display:grid;gap:20px}
+.card{background:var(--foam);border:1px dashed var(--rule);border-radius:14px;padding:36px 28px;min-height:230px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.card span{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#94592a;font-weight:700}.card h2{font-size:clamp(1.6rem,4vw,2.2rem)}.card p{margin:0;color:var(--soft)}
+footer{background:var(--espresso);color:var(--foam);padding-block:28px;font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}footer a{text-decoration:none;color:var(--rule)}footer a:hover{color:var(--caramel)}
+.wait{opacity:0;transform:translateY(34px)}.arrive{transition:opacity .8s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+</style>
+</head>
+<body>
+<header><div class="pad"><div class="in">
+  <a class="brand" href="./"><span class="mono">LR</span><b>Lawrenz Rejano</b></a>
+  <a class="home" href="./">← Back to the site</a>
+</div></div></header>
+<main>
+<section class="pad top"><div class="in"><h1>From the desk. <em>Blogs.</em></h1><p>The first post is still brewing. Coming soon.</p></div></section>
+<section class="pad list"><div class="in"><article class="card"><span>Coming soon</span><h2>Running the day</h2><p>Inbox, calendar and follow ups, and how to keep them from running you.</p></article><article class="card"><span>Coming soon</span><h2>Marketing that keeps moving</h2><p>Content, campaigns and the small habits that keep them going.</p></article><article class="card"><span>Coming soon</span><h2>Working with an executive partner</h2><p>What to hand over first, and what to keep.</p></article><article class="card"><span>Coming soon</span><h2>Systems and automation</h2><p>Simple setups that take repeat work off your plate.</p></article></div></section>
+</main>
+<footer><div class="pad"><div class="in"><span>© 2026 Lawrenz Rejano</span><a href="./">Back to the site</a></div></div></footer>
+<script>
+// Blocks wait just below the screen and glide up as they arrive, so nothing flashes first.
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+const rise=new IntersectionObserver(list=>list.forEach(x=>{const n=x.target;
+if(x.isIntersecting){if(n.classList.contains('wait')){n.classList.remove('wait');n.classList.add('arrive')}}
+else if(x.boundingClientRect.top>=innerHeight){n.classList.remove('arrive');n.classList.add('wait')}}));
+document.querySelectorAll('section .in > *:not(script), footer .in > *').forEach(n=>rise.observe(n))}
+</script>
+</body>
+</html>
