@@ -786,7 +786,7 @@ const v=n=>cf.elements[n].value.trim();const part=n=>v(n).replace(/[|\s]+/g,' ')
 if(!first||!last){note.textContent=first?'Please enter your last name.':'Please enter your first name.';cf.elements[first?'last':'first'].focus();return}
 if(!typed){note.className='bad';note.textContent='Please enter your phone number.';(fcc.value?cf.elements.phone:fcc).focus();return}
 const got=phoneOf(typed,fcc.value);
-if(got.bad){note.className='bad';note.textContent=got.bad;(got.pick?fcc:cf.elements.phone).focus();return}
+if(got.bad){note.className='bad';note.textContent='Please check your phone number.';(got.pick?fcc:cf.elements.phone).focus();return}
 phone=got.phone;
 if(!message||!/^[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}$/i.test(email)){note.className='bad';note.textContent=!message?'Please write a message.':'Please check your email address.';cf.elements[!message?'message':'email'].focus();return}
 if(!ok.checked){note.className='bad';note.textContent='Please tick the box to agree to the Terms and Conditions and the Privacy Policy.';ok.focus();return}
