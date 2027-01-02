@@ -199,6 +199,7 @@ footer .base,footer .base a{color:var(--foam)}footer .base span a{display:inline
 #contactnote{margin:0;font-size:14px;white-space:pre-line}#contactnote:empty{display:none}#contactnote a{display:inline}
 #contactsend{font:700 16px Karla,sans-serif;background:var(--walnut);color:var(--foam);border:0;border-radius:99px;padding:12px;cursor:pointer}
 #contactsend:disabled,#contactsend.off{opacity:.45;cursor:not-allowed}
+#contactnote.bad{color:#b3261e;font-weight:700}
 @media(max-width:760px){#contactf .names{grid-template-columns:minmax(0,1fr)}}
 #terms,#privacy{border:0;padding:0;width:min(560px,calc(100% - 28px));max-height:min(640px,calc(100% - 40px));border-radius:22px;background:var(--foam);color:#2b1a12;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
 #terms[open],#privacy[open]{display:flex;animation:tin .34s cubic-bezier(.2,.9,.3,1.25)}
@@ -775,7 +776,7 @@ const ready=()=>{const v=n=>cf.elements[n].value.trim();return ok.checked&&!!(v(
  /^[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}$/i.test(v('email'))&&!!v('phone')&&!phoneOf(v('phone'),$('contactcc').value).bad};
 const allow=()=>{go.disabled=sending;const off=!ready();go.classList.toggle('off',off);go.setAttribute('aria-disabled',off||sending)};
 cf.addEventListener('input',allow);cf.addEventListener('change',allow);cf.addEventListener('reset',()=>setTimeout(allow));
-$('contactopen').onclick=e=>{e.stopPropagation();set(false,false);note.textContent='';ok.checked=false;$('contactpromo').checked=false;allow();contact.showModal()};
+$('contactopen').onclick=e=>{e.stopPropagation();set(false,false);note.textContent='';note.className='';ok.checked=false;$('contactpromo').checked=false;allow();contact.showModal()};
 $('contactx').onclick=()=>contact.close();
 contact.addEventListener('close',()=>{const t=cf.elements.message;if(!t.value.trim())t.style.height=''});
 contact.addEventListener('click',e=>{e.stopPropagation();if(e.target===contact){const b=contact.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)contact.close()}});
@@ -783,22 +784,22 @@ ok.onchange=allow;$('contactterms').onclick=openTerms;$('contactpriv').onclick=o
 cf.onsubmit=async e=>{e.preventDefault();if(sending)return;
 const v=n=>cf.elements[n].value.trim();const part=n=>v(n).replace(/[|\s]+/g,' ').trim(),first=part('first'),last=part('last'),name=(first+' '+last).trim(),email=v('email'),typed=v('phone'),message=v('message');let phone='';
 if(!first||!last){note.textContent=first?'Please enter your last name.':'Please enter your first name.';cf.elements[first?'last':'first'].focus();return}
-if(!typed){note.textContent='Please enter your phone number.';(fcc.value?cf.elements.phone:fcc).focus();return}
+if(!typed){note.className='bad';note.textContent='Please enter your phone number.';(fcc.value?cf.elements.phone:fcc).focus();return}
 const got=phoneOf(typed,fcc.value);
-if(got.bad){note.textContent=got.bad;(got.pick?fcc:cf.elements.phone).focus();return}
+if(got.bad){note.className='bad';note.textContent=got.bad;(got.pick?fcc:cf.elements.phone).focus();return}
 phone=got.phone;
-if(!message||!/^[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}$/i.test(email)){note.textContent=!message?'Please write a message.':'Please check your email address.';cf.elements[!message?'message':'email'].focus();return}
-if(!ok.checked){note.textContent='Please tick the box to agree to the Terms and Conditions and the Privacy Policy.';ok.focus();return}
+if(!message||!/^[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}$/i.test(email)){note.className='bad';note.textContent=!message?'Please write a message.':'Please check your email address.';cf.elements[!message?'message':'email'].focus();return}
+if(!ok.checked){note.className='bad';note.textContent='Please tick the box to agree to the Terms and Conditions and the Privacy Policy.';ok.focus();return}
 const text='Name: '+name+'\nEmail: '+email+'\nPhone: '+phone+'\nMessage: '+message;
-if(sent>=3){note.textContent='You\u2019ve sent a few messages already. For anything more, reach me here:\n';selfSend(note,text);return}
-sending=true;allow();note.textContent='Sending\u2026';let done=false;
+if(sent>=3){note.className='bad';note.textContent='You\u2019ve sent a few messages already. For anything more, reach me here:\n';selfSend(note,text);return}
+sending=true;allow();note.className='';note.textContent='Sending\u2026';let done=false;
 if(cf.elements.botcheck.checked)done=true;else try{const body={access_key:KEY,subject:'New message from '+first+' | '+last,from_name:'Portfolio contact form',name,email,phone,message,
 privacy_receipt:receipt(new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'long',timeStyle:'short'})+' (Manila time)'),promotional_emails:$('contactpromo').checked?'Yes':'No',lead_record:leadRecord('Contact form',$('contactpromo').checked,phone)};
 const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
 done=res.ok&&(await res.json()).success===true}catch{}
 sending=false;
-if(done){sent++;cf.reset();cf.elements.message.style.height='';fit(fcc);note.textContent='\u2713 Sent. Thank you! Your message is on its way to me.'}
-else{note.textContent='Sorry, that didn\u2019t go through. You can send it yourself instead:\n';selfSend(note,text)}
+if(done){note.className='';sent++;cf.reset();cf.elements.message.style.height='';fit(fcc);note.textContent='\u2713 Sent. Thank you! Your message is on its way to me.'}
+else{note.className='bad';note.textContent='Sorry, that didn\u2019t go through. You can send it yourself instead:\n';selfSend(note,text)}
 allow()};
 // phone menu: the three lines open it; a tap anywhere else, or on a link, closes it
 // "stay cozy" sits halfway between the columns above it and the line below, without adding space
