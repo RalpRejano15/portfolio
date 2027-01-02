@@ -522,19 +522,22 @@ function reset(){step='';form={};ui('Ask (no private info)',200)}
 // country codes for the WhatsApp step
 const cc=document.createElement('select');cc.id='botcc';cc.hidden=true;cc.setAttribute('aria-label','Country code');
 cc.add(new Option('Code',''));const DIAL={};
-'PH|+63|(965) 281-2345|10;US|+1|(201) 555-0123|10;CA|+1|(416) 555-0123|10;GB|+44|(7400) 123-456|9-10;AU|+61|(412) 345-678|9;NZ|+64|(21) 123-4567|8-10;SG|+65|8123-4567|8;HK|+852|5123-4567|8;MY|+60|(12) 345-6789|8-10;ID|+62|(812) 3456-7890|8-12;TH|+66|(81) 234-5678|8-9;VN|+84|(91) 234-5678|9-10;JP|+81|(90) 1234-5678|9-10;KR|+82|(10) 1234-5678|8-10;CN|+86|(138) 1234-5678|10-11;TW|+886|(912) 345-678|8-9;IN|+91|(981) 234-5678|10;PK|+92|(301) 234-5678|9-10;BD|+880|(181) 234-5678|10;AE|+971|(50) 123-4567|8-9;SA|+966|(51) 234-5678|8-9;QA|+974|3312-3456|8;KW|+965|5001-2345|8;IL|+972|(50) 123-4567|8-9;TR|+90|(501) 234-5678|10;IE|+353|(85) 123-4567|7-9;DE|+49|(151) 2345-6789|7-11;FR|+33|(6) 12-34-56-78|9;ES|+34|(612) 345-678|9;PT|+351|(912) 345-678|9;IT|+39|(312) 345-6789|6-11;NL|+31|(6) 1234-5678|9;BE|+32|(470) 12-34-56|8-9;CH|+41|(78) 123-4567|9;AT|+43|(664) 123-4567|7-13;SE|+46|(70) 123-4567|7-10;NO|+47|412-34-567|8;DK|+45|32-12-34-56|8;FI|+358|(41) 234-5678|6-11;PL|+48|(512) 345-678|9;RO|+40|(712) 345-678|9;GR|+30|(691) 234-5678|10;CZ|+420|(601) 123-456|9;HU|+36|(20) 123-4567|8-9;UA|+380|(50) 123-4567|9;ZA|+27|(71) 123-4567|9;NG|+234|(802) 123-4567|8-10;KE|+254|(712) 123-456|9;GH|+233|(23) 123-4567|9;EG|+20|(100) 123-4567|9-10;MA|+212|(650) 123-456|9;MX|+52|(222) 123-4567|10;BR|+55|(11) 96123-4567|10-11;AR|+54|(9) 11-2345-6789|10-11;CL|+56|(9) 6123-4567|9;CO|+57|(321) 123-4567|10;PE|+51|(912) 345-678|9'.split(';').forEach(x=>{const [iso,code,ex,len]=x.split('|'),[min,max=min]=len.split('-').map(Number);DIAL[code]??={ex,min,max};cc.add(new Option(String.fromCodePoint(...[...iso].map(c=>127397+c.charCodeAt()))+' '+code,code))});
-// digits laid out like the country's example; a separator shows only once a digit follows it
-function shape(n,ex){let out='',k=0,wait='';for(const c of ex){if(k>=n.length)break;if(/\d/.test(c)){out+=wait+n[k++];wait=''}else wait+=c}return out+n.slice(k)}
+'PH|+63|(912) 345-6789|10;US|+1|(201) 555-0123|10;CA|+1|(416) 555-0123|10;GB|+44|(7400) 123-456|9-10;AU|+61|(412) 345-678|9;NZ|+64|(21) 123-4567|8-10;SG|+65|8123-4567|8;HK|+852|5123-4567|8;MY|+60|(12) 345-6789|8-10;ID|+62|(812) 3456-7890|8-12;TH|+66|(81) 234-5678|8-9;VN|+84|(91) 234-5678|9-10;JP|+81|(90) 1234-5678|9-10;KR|+82|(10) 1234-5678|8-10;CN|+86|(138) 1234-5678|10-11;TW|+886|(912) 345-678|8-9;IN|+91|(981) 234-5678|10;PK|+92|(301) 234-5678|9-10;BD|+880|(181) 234-5678|10;AE|+971|(50) 123-4567|8-9;SA|+966|(51) 234-5678|8-9;QA|+974|3312-3456|8;KW|+965|5001-2345|8;IL|+972|(50) 123-4567|8-9;TR|+90|(501) 234-5678|10;IE|+353|(85) 123-4567|7-9;DE|+49|(151) 2345-6789|7-11;FR|+33|(6) 12-34-56-78|9;ES|+34|(612) 345-678|9;PT|+351|(912) 345-678|9;IT|+39|(312) 345-6789|6-11;NL|+31|(6) 1234-5678|9;BE|+32|(470) 12-34-56|8-9;CH|+41|(78) 123-4567|9;AT|+43|(664) 123-4567|7-13;SE|+46|(70) 123-4567|7-10;NO|+47|412-34-567|8;DK|+45|32-12-34-56|8;FI|+358|(41) 234-5678|6-11;PL|+48|(512) 345-678|9;RO|+40|(712) 345-678|9;GR|+30|(691) 234-5678|10;CZ|+420|(601) 123-456|9;HU|+36|(20) 123-4567|8-9;UA|+380|(50) 123-4567|9;ZA|+27|(71) 123-4567|9;NG|+234|(802) 123-4567|8-10;KE|+254|(712) 123-456|9;GH|+233|(23) 123-4567|9;EG|+20|(100) 123-4567|9-10;MA|+212|(650) 123-456|9;MX|+52|(222) 123-4567|10;BR|+55|(11) 96123-4567|10-11;AR|+54|(9) 11-2345-6789|10-11;CL|+56|(9) 6123-4567|9;CO|+57|(321) 123-4567|10;PE|+51|(912) 345-678|9'.split(';').forEach(x=>{const [iso,code,ex,len]=x.split('|'),[min,max=min]=len.split('-').map(Number);DIAL[code]??={ex,min,max};cc.add(new Option(String.fromCodePoint(...[...iso].map(c=>127397+c.charCodeAt()))+' '+code,code))});
+// digits laid out like the country's example; brackets and hyphens appear only when their part is complete
+function shape(n,ex){let out='',k=0;for(const part of ex.match(/\(?\d+\)?[^\d(]*/g)){const size=part.replace(/\D/g,'').length;
+ if(n.length-k<size)break;out+=part.replace(/\d/g,()=>n[k++])}return(out+n.slice(k)).trimEnd()}
 // the number follows its country code: digits only, no leading 0 (Italy keeps it) and no repeated code
 const bare=(n,code)=>code==='+39'?n:n.replace(/^0+/,'');
 const hint=(input,sel)=>input.placeholder=sel.value?DIAL[sel.value].ex:'';
-function tidy(input,sel){let v=input.value;if(/[a-z]/i.test(v))return;
+function tidy(input,sel,how=''){let v=input.value;if(/[a-z]/i.test(v))return;
  if(v.trim().startsWith('+')){const d=v.replace(/\D/g,''),hit=Object.keys(DIAL).find(c=>d.startsWith(c.slice(1)));
   if(!hit){input.value='+'+d;return}sel.value=hit;fit(sel);hint(input,sel);v=d.slice(hit.length-1)}
  const code=sel.value;if(!code)return;let n=bare(v.replace(/\D/g,''),code);const {ex,max}=DIAL[code];
  const at=input.selectionStart??input.value.length,atEnd=at>=input.value.length;let before=input.value.slice(0,at).replace(/\D/g,'').length;
+ // deleting a bracket or hyphen takes the digit beside it too, so backspace never gets stuck
+ if(how.startsWith('delete')&&n===input.dataset.n){const i=how.endsWith('Forward')?before:before-1;if(i>=0){n=n.slice(0,i)+n.slice(i+1);before=i}}
  if(n.length>max&&n.startsWith(code.slice(1)))n=bare(n.slice(code.length-1),code);
- n=n.slice(0,max);
+ n=n.slice(0,max);input.dataset.n=n;
  const out=shape(n,ex);if(out===input.value)return;input.value=out;
  if(!atEnd&&document.activeElement===input){let p=0;while(p<out.length&&before>0)if(/\d/.test(out[p++]))before--;input.setSelectionRange(p,p)}}
 // returns the full number, or what to fix
@@ -551,7 +554,7 @@ function fit(sel){meter.font='15px "Twemoji Country Flags",Karla,sans-serif';con
   sel.style.paddingLeft=left+'px';sel.style.backgroundPosition=(left+t+8)+'px center'}
 const fitAll=()=>{for(const id of ['botcc','contactcc']){const e=document.getElementById(id);if(e)fit(e)}};
 cc.onchange=()=>{fit(cc);if(step==='phone'){hint(box(),cc);tidy(box(),cc);box().focus()}};
-box().addEventListener('input',()=>{if(step==='phone')tidy(box(),cc)});if(document.fonts)document.fonts.load('15px "Twemoji Country Flags"','\u{1F1F5}\u{1F1ED}').then(fitAll,fitAll);
+box().addEventListener('input',e=>{if(step==='phone')tidy(box(),cc,e.inputType)});if(document.fonts)document.fonts.load('15px "Twemoji Country Flags"','\u{1F1F5}\u{1F1ED}').then(fitAll,fitAll);
 box().before(cc);
 const askMessage=r=>{step='message';ui('Your message',800);r.textContent="Great, "+form.first+". What message would you like to send Lawrenz?"};
 function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.className='sendbtn';
@@ -761,7 +764,7 @@ $('termsfoot').onclick=e=>{e.preventDefault();e.stopPropagation();openTerms()};
 $('privacyfoot').onclick=e=>{e.preventDefault();e.stopPropagation();openPrivacy()};
 // Contact Me form: the same email, in the same shape, as a message sent through Sid
 const fcc=$('contactcc');fcc.innerHTML=cc.innerHTML;fcc.onchange=()=>{fit(fcc);hint(fpn,fcc);tidy(fpn,fcc)};fitAll();
-const fpn=$('contactphone');fpn.oninput=()=>tidy(fpn,fcc);hint(fpn,fcc);$('contactf').addEventListener('reset',()=>setTimeout(()=>{fit(fcc);hint(fpn,fcc)}));
+const fpn=$('contactphone');fpn.oninput=e=>tidy(fpn,fcc,e.inputType);hint(fpn,fcc);$('contactf').addEventListener('reset',()=>setTimeout(()=>{fit(fcc);hint(fpn,fcc)}));
 const contact=$('contactdlg'),cf=$('contactf'),ok=$('contactok'),go=$('contactsend'),note=$('contactnote');let sending=false;
 const allow=()=>go.disabled=!ok.checked||sending;
 $('contactopen').onclick=e=>{e.stopPropagation();set(false,false);note.textContent='';ok.checked=false;$('contactpromo').checked=false;allow();contact.showModal()};
