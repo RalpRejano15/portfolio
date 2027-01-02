@@ -521,7 +521,7 @@
 
 
   // ---------- The office: one floor plan, drawn in 2.5D or top-down, at any of four angles ----------
-  const PW = 18, PH = 12, CW = 720, CH = 420, AISLE = 6.1, DOOR = [.35, 7.1], FRONT = [2.6, 9.25];
+  const PW = 18, PH = 12, CW = 720, CH = 420, AISLE = 6.1, DOOR = [.35, 7.1], FRONT = [1.9, 10.05];
   const DESKS = [[2.2, 2.4], [5, 2.4], [7.8, 2.4], [2.2, 5], [5, 5], [7.8, 5]];
   const ACTS = {
     sofa:    { symbol: '📱', label: 'On the sofa',       hold: 'phone',  pose: 'sit',   face: [0, 1], at: i => [[10.9, 7.15], [12.1, 7.15]][i % 2] },
@@ -634,6 +634,7 @@
     tile(9.6, 6.2, 17.9, 11.9, '#8c3f5a'); tile(9.85, 6.45, 17.65, 11.65, '#a04d66');                                // lounge rug
     tile(12.4, 0, 18, 4.6, '#b08a66'); tile(13.4, 1, 17.6, 4, '#7a5a86');                                          // your office
     tile(4, 8, 9, 12, '#b9a58c'); for (let x = 4; x < 9; x++) for (let y = 8; y < 12; y++) if ((x + y) % 2) tile(x, y, x + 1, y + 1, '#cdbba3');   // pantry tiles
+    tile(.55, 8.35, 3.45, 10.75, '#3f6f66'); tile(.75, 8.55, 3.25, 10.55, '#d9b98a'); tile(.9, 8.7, 3.1, 10.4, '#4d837a');   // front desk rug
     // far walls, with windows and the board
     const wall = 62;
     poly([P(0, 0, 0), P(rw(), 0, 0), P(rw(), 0, wall), P(0, 0, wall)], '#b98f6e');
@@ -748,13 +749,13 @@
       poly(q(0, 1, 0, 1), '#8a5a3b'); poly(q(.14, .86, .55, .9), '#a6dcf2'); poly(q(.14, .86, .1, .45), '#734a30');
       const knob = q(.82, .82, .48, .48)[0]; oval(knob[0], knob[1], 1.8, 1.8, '#ffd08a');
     });
-    add(2.6, 8.3, () => {
-      block(1.7, 7.9, 2, .8, 19, '#f0e2c9', '#8a5a3b', '#73482f');
+    add(1.9, 9.1, () => {
+      block(1, 8.7, 2, .8, 19, '#f0e2c9', '#8a5a3b', '#73482f');
       const sid = all.find(w => w.id === 'website');
-      monitor(2.45, 8.1, 1, sid && sid.present && !sid.moving && sid.act === 'work', 7, t);
-      const tag = at(1.95, 8.7, 11);
+      monitor(1.75, 8.9, 1, sid && sid.present && !sid.moving && sid.act === 'work', 7, t);
+      const tag = at(1.25, 9.5, 11);
       label(sid ? sid.name.toUpperCase() : 'FRONT DESK', tag[0], tag[1], '#f8f2e7', '#35251a', 7);
-      const b = at(3.3, 8.3, 20); oval(b[0], b[1], 3.5, 2.5, '#ffc857'); oval(b[0], b[1] - 2.5, 1, 1, '#fff');
+      const b = at(2.6, 9.1, 20); oval(b[0], b[1], 3.5, 2.5, '#ffc857'); oval(b[0], b[1] - 2.5, 1, 1, '#fff');
     });
     add(FRONT[0], FRONT[1], () => chair(FRONT[0], FRONT[1], '#6b6273'), -.02);
     // pantry
@@ -880,21 +881,80 @@
     if (a.state !== 'resting' && Date.now() - a.lastRun < 90000) return 'done';
     return pace(w, leisure(w, t), t);
   }
-  const inOffice = (x, y) => x > 12.4 && y < 4.6;
+  // ---------- Walking: round the furniture, never through it ----------
+  const CELL = .25, GW = PW / CELL, GH = PH / CELL;
+  /** What it costs to step on each little square: 1 is open floor, seats are for sitting on, the rest is solid. */
+  const floorPlan = (() => {
+    const plan = new Float32Array(GW * GH).fill(1);
+    const fill = (x1, y1, x2, y2, cost, pad) => {
+      for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+        const x = (i + .5) * CELL, y = (j + .5) * CELL, p = pad === undefined ? .15 : pad;
+        if (x > x1 - p && x < x2 + p && y > y1 - p && y < y2 + p) plan[j * GW + i] = Math.max(plan[j * GW + i], cost);
+      }
+    };
+    const SOLID = 400, WALL = 5000, SEAT = 40;
+    const seat = (x, y) => fill(x - .3, y - .25, x + .3, y + .25, SEAT, 0);
+    const pot = (x, y) => fill(x - .3, y - .3, x + .3, y + .3, SOLID, .05);
+    DESKS.forEach(d => { fill(d[0] - 1.05, d[1] - .95, d[0] + 1.05, d[1], SOLID, .1); seat(d[0], d[1] + .5); });
+    fill(FRONT[0] - .9, FRONT[1] - 1.35, FRONT[0] + 1.1, FRONT[1] - .55, SOLID, .1); seat(FRONT[0], FRONT[1]);   // front desk
+    fill(14.4, 2, 16.8, 2.8, SOLID); seat(15.6, 1.45); fill(16.2, .12, 17.8, .62, SOLID);                      // your desk and shelf
+    fill(12.35, 0, 12.45, 4.6, WALL); fill(12.4, 4.55, 14.1, 4.65, WALL); fill(15.8, 4.55, 18, 4.65, WALL);     // glass walls
+    fill(4.2, 11.2, 5.1, 12, SOLID); fill(5.1, 11.2, 8.5, 12, SOLID);                                           // fridge and counter
+    fill(5.5, 8.95, 7.4, 9.85, SOLID); seat(5.6, 8.7); seat(7.3, 8.7);                                          // eating table
+    fill(10.2, 6.3, 12.8, 6.75, WALL); fill(10, 6.3, 10.25, 7.5, WALL); fill(12.75, 6.3, 13, 7.5, WALL);        // sofa back and arms
+    fill(10.25, 6.75, 12.75, 7.5, SOLID, 0);                                                                    // sofa seat
+    fill(11, 8.25, 12.1, 8.8, SOLID);                                                                           // coffee table
+    fill(16, 6.6, 16.8, 7.4, SEAT, 0); fill(16.8, 8, 17.6, 8.8, SEAT, 0);                                       // bean bags
+    fill(12.65, 9.6, 15.35, 11, SOLID);                                                                         // table tennis
+    fill(14.2, 6.95, 15, 7.65, SOLID, .05); seat(13.95, 7.35); seat(15.3, 7.65);                                // board game
+    [[.7, .7], [17.4, 3.9], [12.2, 11.5], [.6, 4.8], [9.2, 11.4]].forEach(q => pot(q[0], q[1]));
+    return plan;
+  })();
+  const cellOf = (x, y) => Math.max(0, Math.min(GH - 1, Math.floor(y / CELL))) * GW + Math.max(0, Math.min(GW - 1, Math.floor(x / CELL)));
+  /** True when you could walk straight from a to b on open floor. */
+  function clearLine(a, b) {
+    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .06);
+    for (let k = 0; k <= n; k++) if (floorPlan[cellOf(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)] > 1) return false;
+    return true;
+  }
+  /** The cheapest walk from where someone is to where they are going (A* over the floor plan), then straightened. */
   function route(w, goal) {
-    const path = [];
-    let x = w.x;
-    if (inOffice(w.x, w.y) && inOffice(goal[0], goal[1])) return [goal];
-    // Sid's seat is behind the front desk, so the way in and out goes round its end, never through it.
-    const behind = (px, py) => px > 1.5 && px < 4.4 && py > 8.7;
-    if (inOffice(w.x, w.y)) { path.push([13.6, w.y], [13.6, 3.8], [14.9, 3.8], [14.9, AISLE]); x = 14.9; }
-    else if (behind(w.x, w.y)) { path.push([4.4, w.y], [4.4, AISLE]); x = 4.4; }
-    else if (w.x < .9) { path.push([.9, DOOR[1]], [.9, AISLE]); x = .9; }
-    else path.push([x, AISLE]);
-    if (inOffice(goal[0], goal[1])) path.push([14.9, AISLE], [14.9, 3.8], [13.6, 3.8], [13.6, goal[1]], goal);
-    else if (goal === DOOR) path.push([.9, AISLE], [.9, DOOR[1]], DOOR);
-    else if (behind(goal[0], goal[1])) path.push([4.4, AISLE], [4.4, goal[1]], goal);
-    else path.push([goal[0], AISLE], goal);
+    const from = cellOf(w.x, w.y), to = cellOf(goal[0], goal[1]), best = new Float64Array(GW * GH).fill(Infinity), came = new Int32Array(GW * GH).fill(-1);
+    const open = [];                                   // a small binary heap of [estimate, cell, cost so far]
+    const push = item => { let i = open.push(item) - 1; while (i) { const p = (i - 1) >> 1; if (open[p][0] <= item[0]) break; open[i] = open[p]; i = p; } open[i] = item; };
+    const pop = () => {
+      const top = open[0], last = open.pop();
+      if (open.length) {
+        let i = 0;
+        for (;;) { let c = i * 2 + 1; if (c >= open.length) break; if (c + 1 < open.length && open[c + 1][0] < open[c][0]) c++; if (open[c][0] >= last[0]) break; open[i] = open[c]; i = c; }
+        open[i] = last;
+      }
+      return top;
+    };
+    const left = n => Math.hypot(n % GW - to % GW, Math.floor(n / GW) - Math.floor(to / GW));
+    best[from] = 0; push([left(from), from, 0]);
+    while (open.length) {
+      const [, n, so] = pop();
+      if (n === to) break;
+      if (so > best[n]) continue;
+      const i = n % GW, j = Math.floor(n / GW);
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const x = i + di, y = j + dj;
+        if ((!di && !dj) || x < 0 || y < 0 || x >= GW || y >= GH) continue;
+        const m = y * GW + x, across = di && dj;        // a diagonal step must not clip a corner
+        const cost = so + (across ? 1.4142 * Math.max(floorPlan[m], floorPlan[j * GW + x], floorPlan[y * GW + i]) : floorPlan[m]);
+        if (cost < best[m]) { best[m] = cost; came[m] = n; push([cost + left(m), m, cost]); }
+      }
+    }
+    const cells = [];
+    for (let n = came[to]; n !== -1 && n !== from; n = came[n]) cells.unshift([(n % GW + .5) * CELL, (Math.floor(n / GW) + .5) * CELL]);
+    const points = [[w.x, w.y], ...cells, goal], path = [];
+    for (let i = 0; i < points.length - 1;) {
+      let j = points.length - 1;
+      while (j > i + 1 && !clearLine(points[i], points[j])) j--;
+      path.push(points[j]);
+      i = j;
+    }
     return path;
   }
   const say2 = (w, text, delay) => {
