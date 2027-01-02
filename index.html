@@ -188,6 +188,7 @@ footer .base,footer .base a{color:var(--foam)}footer .base span a{display:inline
 #contactf label{font-weight:700;font-size:14px}#contactf label small{font-weight:400;opacity:.7}
 #contactf input:not([type=checkbox]),#contactf textarea{display:block;box-sizing:border-box;width:100%;margin-top:4px;font:400 16px Karla,sans-serif;color:#2b1a12;background:#fff;border:1px solid var(--rule);border-radius:10px;padding:9px 12px}
 #contactf textarea{resize:vertical}
+#contactf .names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #contactf .hp{position:absolute;left:-9999px}
 #contactf .fine{margin:0;font-size:12.5px;line-height:1.45;opacity:.75}
 #contactf .agree{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.45}#contactf .agree input{margin:3px 0 0;width:17px;height:17px;flex:none}
@@ -441,7 +442,7 @@ addEventListener('scroll',pic,{passive:true});addEventListener('resize',pad);add
 <div id="bot" role="dialog" aria-label="Chat with Sid" hidden><div class="bh"><div class="who"><img src="sid.png?v=6" alt=""><div><b>Sid</b><small id="botmode">Front desk<i class="cdot"></i>Live</small></div></div><button type="button" id="botx" aria-label="Close">✕</button></div><div id="botlog" aria-live="polite"><p>Hi, I'm Sid, the virtual front desk! What would you like to know about Lawrenz's work?</p></div><div id="botq"></div><form id="botf"><input id="boti" maxlength="200" autocomplete="off" placeholder="Ask (no private info)" aria-label="Your question"><button type="submit">Send</button></form><p id="botlegal">By using this chat, you agree to the <button type="button" id="termsopen" aria-haspopup="dialog">Terms and Conditions</button> and <button type="button" id="privacyopen" aria-haspopup="dialog">Privacy Policy</button>.</p></div>
 <dialog id="contactdlg" aria-labelledby="contacttitle"><button type="button" id="contactx" aria-label="Close">&times;</button><h2 id="contacttitle">Contact Me</h2>
 <form id="contactf" novalidate>
-<label>Name<input name="name" required maxlength="80" autocomplete="name"></label>
+<div class="names"><label>First name<input name="first" required maxlength="40" autocomplete="given-name"></label><label>Last name<input name="last" required maxlength="40" autocomplete="family-name"></label></div>
 <label for="contactphone">Phone</label>
 <div class="phonebox"><select id="contactcc" aria-label="Country code"></select><input id="contactphone" name="phone" required type="tel" maxlength="30" autocomplete="tel-national"></div>
 <label>Email<input name="email" type="email" required maxlength="100" autocomplete="email"></label>
@@ -775,18 +776,17 @@ contact.addEventListener('close',()=>{const t=cf.elements.message;if(!t.value.tr
 contact.addEventListener('click',e=>{e.stopPropagation();if(e.target===contact){const b=contact.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)contact.close()}});
 ok.onchange=allow;$('contactterms').onclick=openTerms;$('contactpriv').onclick=openPrivacy;
 cf.onsubmit=async e=>{e.preventDefault();if(sending||!ok.checked)return;
-const v=n=>cf.elements[n].value.trim();const name=v('name').replace(/[|\s]+/g,' ').trim(),email=v('email'),typed=v('phone'),message=v('message');let phone='';
-if(!name){note.textContent='Please enter your name.';cf.elements.name.focus();return}
+const v=n=>cf.elements[n].value.trim();const part=n=>v(n).replace(/[|\s]+/g,' ').trim(),first=part('first'),last=part('last'),name=(first+' '+last).trim(),email=v('email'),typed=v('phone'),message=v('message');let phone='';
+if(!first||!last){note.textContent=first?'Please enter your last name.':'Please enter your first name.';cf.elements[first?'last':'first'].focus();return}
 if(!typed){note.textContent='Please enter your phone number.';(fcc.value?cf.elements.phone:fcc).focus();return}
 const got=phoneOf(typed,fcc.value);
 if(got.bad){note.textContent=got.bad;(got.pick?fcc:cf.elements.phone).focus();return}
 phone=got.phone;
-if(!name||!message||!/^[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}$/i.test(email)){note.textContent=!name?'Please enter your name.':!message?'Please write a message.':'Please check your email address.';if(!name||!message)cf.elements[!name?'name':'message'].focus();else cf.elements.email.focus();return}
+if(!message||!/^[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}$/i.test(email)){note.textContent=!message?'Please write a message.':'Please check your email address.';cf.elements[!message?'message':'email'].focus();return}
 const text='Name: '+name+'\nEmail: '+email+'\nPhone: '+phone+'\nMessage: '+message;
 if(sent>=3){note.textContent='You\u2019ve sent a few messages already. For anything more, reach me here:\n';selfSend(note,text);return}
 sending=true;allow();note.textContent='Sending\u2026';let done=false;
-if(cf.elements.botcheck.checked)done=true;else try{const first=name.split(' ')[0];
-const body={access_key:KEY,subject:'New message from '+first+' | '+name.slice(first.length+1),from_name:'Portfolio contact form',name,email,phone,message,
+if(cf.elements.botcheck.checked)done=true;else try{const body={access_key:KEY,subject:'New message from '+first+' | '+last,from_name:'Portfolio contact form',name,email,phone,message,
 privacy_receipt:receipt(new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'long',timeStyle:'short'})+' (Manila time)'),promotional_emails:$('contactpromo').checked?'Yes':'No',lead_record:leadRecord('Contact form',$('contactpromo').checked,phone)};
 const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
 done=res.ok&&(await res.json()).success===true}catch{}
